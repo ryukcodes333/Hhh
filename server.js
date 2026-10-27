@@ -1,0 +1,170 @@
+'use strict';
+
+// Black Knights web portal. Run from the project root with:
+// PORTAL_SESSION_SECRET=... node portal/server.js
+// Expects the existing root database.js and its MongoDB configuration.
+const express = require('express');
+const crypto = require('node:crypto');
+const path = require('node:path');
+const db = require('../database');
+
+const app = express();
+const PORT = Number(process.env.PORT || 3000);
+const SESSION_SECRET = process.env.PORTAL_SESSION_SECRET;
+const COOKIE_NAME = 'bk_session';
+const SESSION_TTL = 7 * 24 * 60 * 60;
+
+if (!SESSION_SECRET || SESSION_SECRET.length < 32) {
+  console.warn('[portal] Set PORTAL_SESSION_SECRET to a random secret of at least 32 characters.');
+}
+app.disable('x-powered-by');
+app.use(express.json({ limit: '20kb' }));
+app.use(express.urlencoded({ extended: false, limit: '20kb' }));
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'same-origin');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  next();
+});
+
+const normalizePhone = value => String(value || '').replace(/[^0-9]/g, '').replace(/^0(?=\d{7,14}$)/, '234');
+const safeEqual = (a, b) => {
+  const aa = Buffer.from(String(a)); const bb = Buffer.from(String(b));
+  return aa.length === bb.length && crypto.timingSafeEqual(aa, bb);
+};
+function hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {
+  return new Promise((resolve, reject) => crypto.scrypt(password, salt, 64, (err, key) => err ? reject(err) : resolve(`${salt}:${key.toString('hex')}`)));
+}
+async function verifyPassword(password, stored) {
+  if (!stored || !stored.includes(':')) return false;
+  const [salt, hash] = stored.split(':');
+  const candidate = await hashPassword(password, salt);
+  return safeEqual(candidate, stored);
+}
+function sign(value) {
+  return crypto.createHmac('sha256', SESSION_SECRET || 'missing-secret-change-me').update(value).digest('hex');
+}
+function makeSession(phone) {
+  const payload = Buffer.from(JSON.stringify({ phone, exp: Math.floor(Date.now() / 1000) + SESSION_TTL })).toString('base64url');
+  return `${payload}.${sign(payload)}`;
+}
+function readSession(req) {
+  const raw = String(req.headers.cookie || '').split(';').map(v => v.trim()).find(v => v.startsWith(`${COOKIE_NAME}=`))?.slice(COOKIE_NAME.length + 1);
+  if (!raw) return null;
+  const [payload, signature] = raw.split('.');
+  if (!payload || !signature || !safeEqual(signature, sign(payload))) return null;
+  try {
+    const data = JSON.parse(Buffer.from(payload, 'base64url').toString());
+    if (!data.phone || data.exp < Math.floor(Date.now() / 1000)) return null;
+    return data;
+  } catch { return null; }
+}
+function setSession(res, phone) {
+  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
+  res.setHeader('Set-Cookie', `${COOKIE_NAME}=${makeSession(phone)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${SESSION_TTL}${secure}`);
+}
+function clearSession(res) {
+  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
+  res.setHeader('Set-Cookie', `${COOKIE_NAME}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${secure}`);
+}
+function clientIp(req) {
+  // Only trust forwarded headers when your deployment proxy is configured and trusted.
+  return req.socket?.remoteAddress || '';
+}
+function requireSession(req, res, next) {
+  const session = readSession(req);
+  if (!session) return res.status(401).json({ error: 'Please sign in to continue.' });
+  req.sessionUser = session;
+  next();
+}
+function publicUser(user) {
+  return {
+    phone: user.phone,
+    name: user.name,
+    wallet: user.wallet ?? 0,
+    bank: user.bank ?? 0,
+    gems: user.gems ?? 0,
+    xp: user.xp ?? 0,
+    level: user.level ?? 1,
+    role: user.role || 'member',
+    premium: Boolean(user.premium),
+    linked: Boolean(user.jid),
+    created_at: user.created_at || user.createdAt || null,
+  };
+}
+
+app.post('/api/auth/signup', async (req, res) => {
+  try {
+    const name = String(req.body.name || '').trim().slice(0, 32);
+    const phone = normalizePhone(req.body.phone);
+    const password = String(req.body.password || '');
+    if (name.length < 2) return res.status(400).json({ error: 'Enter a name with at least 2 characters.' });
+    if (!/^\d{8,15}$/.test(phone)) return res.status(400).json({ error: 'Enter a valid phone number with country code.' });
+    if (password.length < 10 || password.length > 128) return res.status(400).json({ error: 'Password must be 10–128 characters long.' });
+
+    const existing = await db.getUser(phone);
+    if (existing?.password) return res.status(409).json({ error: 'An account with that phone number already exists. Sign in instead.' });
+    // Never claim an existing bot profile without proving ownership. Link it through WhatsApp first.
+    if (existing) return res.status(409).json({ error: 'A bot profile already exists for this number. Send .reg ' + phone + ' to the bot, then follow the OTP instructions to link your WhatsApp before setting up web access.' });
+
+    const passwordHash = await hashPassword(password);
+    const user = await db.updateUser(phone, { name, password: passwordHash });
+    if (!user) return res.status(500).json({ error: 'Could not create your account. Please try again.' });
+    if (typeof db.recordUserIp === 'function') await db.recordUserIp(phone, clientIp(req)).catch(() => {});
+    setSession(res, phone);
+    return res.status(201).json({ user: publicUser(user) });
+  } catch (error) {
+    if (error?.code === 11000) return res.status(409).json({ error: 'An account with those details already exists.' });
+    console.error('[portal signup]', error.message);
+    return res.status(500).json({ error: 'Something went wrong. Please try again.' });
+  }
+});
+
+app.post('/api/auth/login', async (req, res) => {
+  try {
+    const phone = normalizePhone(req.body.phone);
+    const password = String(req.body.password || '');
+    if (!/^\d{8,15}$/.test(phone) || !password) return res.status(400).json({ error: 'Enter your phone number and password.' });
+    const user = await db.getUser(phone);
+    if (!user?.password || !(await verifyPassword(password, user.password))) return res.status(401).json({ error: 'Incorrect phone number or password.' });
+    if (user.banned) return res.status(403).json({ error: 'This account is currently restricted.' });
+    if (typeof db.recordUserIp === 'function') await db.recordUserIp(phone, clientIp(req)).catch(() => {});
+    setSession(res, phone);
+    return res.json({ user: publicUser(user) });
+  } catch (error) {
+    console.error('[portal login]', error.message);
+    return res.status(500).json({ error: 'Could not sign you in right now.' });
+  }
+});
+
+app.post('/api/auth/logout', (req, res) => { clearSession(res); res.json({ ok: true }); });
+app.get('/api/me', requireSession, async (req, res) => {
+  try {
+    const user = await db.getUser(req.sessionUser.phone);
+    if (!user) { clearSession(res); return res.status(401).json({ error: 'Account not found. Please sign in again.' }); }
+    res.json({ user: publicUser(user) });
+  } catch (error) {
+    console.error('[portal me]', error.message);
+    res.status(500).json({ error: 'Could not load your account.' });
+  }
+});
+app.get('/api/dashboard', requireSession, async (req, res) => {
+  try {
+    const user = await db.getUser(req.sessionUser.phone);
+    if (!user) return res.status(404).json({ error: 'Account not found.' });
+    res.json({ user: publicUser(user) });
+  } catch (error) { res.status(500).json({ error: 'Could not load dashboard.' }); }
+});
+
+app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
+app.get('/dashboard', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'dashboard.html')));
+app.get('/signup', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
+app.get('/login', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
+app.get('/', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
+app.get('/health', (_req, res) => res.json({ ok: true, service: 'black-knights-portal' }));
+
+if (require.main === module) {
+  app.listen(PORT, () => console.log(`[portal] listening on port ${PORT}`));
+}
+module.exports = app;

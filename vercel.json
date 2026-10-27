@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/pokemon",
+      "destination": "/pokemon/index.html"
+    },
+    {
+      "source": "/pokemon/:path*",
+      "destination": "/pokemon/:path*"
+    }
+  ]
+}

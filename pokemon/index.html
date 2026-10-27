@@ -53,6 +53,20 @@ async function getPokemon(id){
  if(!response.ok)throw new Error('Could not load Pokémon details');
  const p=await response.json();detailsCache.set(id,p);return p;
 }
+function normalizePokemon(p){
+ // Keep the detail renderer resilient if a cached list entry only has summary fields.
+ return {
+  id:p.id,
+  name:p.name,
+  types:p.types||[],
+  stats:p.stats||[],
+  sprites:p.sprites||{},
+  height:p.height??0,
+  weight:p.weight??0,
+  base_experience:p.base_experience??null,
+  abilities:p.abilities||[]
+ };
+}
 async function loadPage(){
  grid.innerHTML='';message.style.display='block';message.className='loading';message.textContent='Loading Pokémon…';
  const start=page*pageSize,end=Math.min(start+pageSize,shownPokemon.length);
@@ -89,11 +103,17 @@ async function openDetails(p){
  const backdrop=document.getElementById('detailBackdrop'),content=document.getElementById('detailContent');
  backdrop.classList.add('open');content.innerHTML='<div class="loading">Loading Pokémon profile…</div>';
  try{
-  const full=p.stats?p:await getPokemon(p.id),art=sprite(full);
-  const abilities=full.abilities.map(a=>a.ability.name.replaceAll('-',' ')+(a.is_hidden?' (hidden)':'')).join(', ');
-  const statHtml=full.stats.map(s=>`<div class="stat"><span>${s.stat.name.replace('special-','sp. ')}</span><strong>${s.base_stat}</strong><div class="bar"><span style="width:${Math.min(100,s.base_stat/255*100)}%"></span></div></div>`).join('');
-  content.innerHTML=`<div class="detail-main">${art?`<img src="${art}" alt="${full.name}">`:'<div></div>'}<div><div class="kicker">Pokédex No. ${String(full.id).padStart(3,'0')}</div><h2 id="detailName">${full.name}</h2><div class="types detail-types">${full.types.map(t=>`<span class="type">${t.type.name}</span>`).join('')}</div><div class="detail-sub">Height ${(full.height/10).toFixed(1)} m · Weight ${(full.weight/10).toFixed(1)} kg</div></div></div><div class="stat-list">${statHtml}</div><div class="extra-stats"><span>Base experience: ${full.base_experience??'—'}</span><span>Abilities: ${abilities||'Unknown'}</span></div>`;
- }catch(e){content.innerHTML='<p class="error">Could not load this profile. Please try again.</p>'}
+  // Always request the complete record for the detail view. A card/list record
+  // can be partial, and rendering it directly caused profile errors.
+  const full=normalizePokemon(await getPokemon(p.id));
+  const art=sprite(full);
+  const abilities=full.abilities.map(a=>(a.ability?.name||'unknown').replaceAll('-',' ')+(a.is_hidden?' (hidden)':'')).join(', ');
+  const statHtml=full.stats.map(s=>`<div class="stat"><span>${(s.stat?.name||'stat').replace('special-','sp. ')}</span><strong>${s.base_stat}</strong><div class="bar"><span style="width:${Math.min(100,s.base_stat/255*100)}%"></span></div></div>`).join('');
+  content.innerHTML=`<div class="detail-main">${art?`<img src="${art}" alt="${full.name}">`:'<div></div>'}<div><div class="kicker">Pokédex No. ${String(full.id).padStart(3,'0')}</div><h2 id="detailName">${full.name}</h2><div class="types detail-types">${full.types.map(t=>`<span class="type">${t.type.name}</span>`).join('')}</div><div class="detail-sub">Height ${(full.height/10).toFixed(1)} m · Weight ${(full.weight/10).toFixed(1)} kg</div></div></div><div class="stat-list">${statHtml||'<p class="status">Stats are unavailable for this entry.</p>'}</div><div class="extra-stats"><span>Base experience: ${full.base_experience??'—'}</span><span>Abilities: ${abilities||'Unknown'}</span></div>`;
+ }catch(e){
+  content.innerHTML=`<p class="error">Could not load this profile. Check your connection and try again.</p><button class="btn btn-primary" id="retryProfile">Retry profile</button>`;
+  document.getElementById('retryProfile')?.addEventListener('click',()=>{detailsCache.delete(p.id);openDetails(p)});
+ }
 }
 search.addEventListener('input',applyFilters);typeFilter.addEventListener('change',applyFilters);
 prevBtn.addEventListener('click',()=>{if(page>0){page--;loadPage();window.scrollTo({top:0,behavior:'smooth'})}});

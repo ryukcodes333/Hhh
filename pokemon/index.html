@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090909">
+<meta name="description" content="Browse Pokémon, types, stats, and abilities in The Black Knights Pokédex.">
+<title>Pokédex — The Black Knights</title>
+<style>
+:root{--bg:#090909;--panel:#111;--panel2:#151515;--line:#292929;--white:#f4f2f0;--muted:#a19b9b;--red:#b71932;--red2:#e52d49;--green:#8bc9a0}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.6}a{color:inherit;text-decoration:none}button,input,select{font:inherit}.wrap{width:min(1120px,calc(100% - 32px));margin:auto}.topline{height:3px;background:linear-gradient(90deg,#5c0918,var(--red2),#5c0918)}header{position:sticky;top:0;z-index:10;background:rgba(9,9,9,.92);backdrop-filter:blur(14px);border-bottom:1px solid #202020}.nav{min-height:70px;display:flex;align-items:center;gap:18px;position:relative}.brand{display:flex;align-items:center;gap:11px;font-weight:850;letter-spacing:.1em;font-size:12px}.sigil{display:grid;place-items:center;width:36px;height:36px;border:1px solid #702033;color:#f3dce0;font-family:Georgia,serif;font-size:21px;background:#170b0e;border-radius:10px}.navlinks{display:flex;align-items:center;gap:23px;margin-left:auto;color:#c1baba;font-size:13px}.navlinks a:hover{color:white}.nav-cta,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #393333;padding:10px 15px;font-size:12px;font-weight:750;transition:.2s;cursor:pointer;background:transparent;color:var(--white);border-radius:12px}.btn-primary{background:var(--red);border-color:var(--red)}.btn:hover,.nav-cta:hover{border-color:var(--red2);transform:translateY(-1px)}.menu-toggle{display:none;width:42px;height:42px;border:1px solid #3a2b2f;background:#111;border-radius:12px;align-items:center;justify-content:center;flex-direction:column;gap:5px;cursor:pointer}.menu-toggle span{width:17px;height:2px;background:#f2e9eb;border-radius:2px}.mobile-menu{display:none}.mobile-menu.open{display:grid;position:absolute;top:100%;left:0;right:0;padding:12px;background:#0c0c0c;border:1px solid #302127;border-radius:0 0 14px 14px}.mobile-menu a{padding:12px;border-radius:9px}.hero{padding:62px 0 36px;background:radial-gradient(ellipse at 80% 10%,rgba(139,13,39,.16),transparent 40%)}.kicker{color:var(--red2);font-size:10px;font-weight:850;letter-spacing:.2em;text-transform:uppercase}.hero h1{font-size:clamp(38px,6vw,64px);line-height:1.04;letter-spacing:-.055em;margin:12px 0}.hero h1 em{font-style:normal;color:var(--red2)}.hero p{max-width:650px;color:#b6aeae;font-size:14px}.tools{display:flex;gap:10px;flex-wrap:wrap;margin:28px 0 18px}.search,.type-filter{background:#101010;border:1px solid #333;color:white;padding:12px 14px;outline:none;border-radius:12px}.search{flex:1;min-width:190px}.type-filter{min-width:145px}.search:focus,.type-filter:focus{border-color:var(--red2)}.meta-row{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:12px;margin-bottom:18px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;padding-bottom:60px}.card{position:relative;overflow:hidden;border:1px solid #2b2526;border-radius:15px;background:linear-gradient(145deg,#151313,#0e0e0e);padding:16px;cursor:pointer;transition:transform .18s,border-color .18s}.card:hover{transform:translateY(-3px);border-color:#713040}.dexnum{color:#8d8383;font-size:10px;letter-spacing:.1em}.sprite-wrap{display:grid;place-items:center;margin:5px auto 8px;min-height:145px;background:radial-gradient(circle,rgba(184,25,50,.13),transparent 67%)}.sprite-wrap img{width:135px;height:135px;object-fit:contain;image-rendering:auto}.card h2{text-transform:capitalize;font-size:17px;line-height:1.2;margin:8px 0 10px}.types{display:flex;gap:6px;flex-wrap:wrap}.type{font-size:10px;text-transform:uppercase;letter-spacing:.06em;padding:4px 8px;border-radius:999px;border:1px solid #403034;background:#1c1114;color:#f0c8d0}.card-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:14px;color:#bcb3b3;font-size:11px}.stat-chip{color:#f3a0ae}.status{color:var(--muted);font-size:12px}.error{border:1px solid #54202c;background:#1b0d11;color:#e9b6c0;padding:15px;border-radius:12px}.loading{padding:35px 0;color:#c1baba}.pagination{display:flex;justify-content:center;gap:10px;padding:0 0 65px}.detail-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(7px);z-index:30;place-items:center;padding:18px;overflow:auto}.detail-backdrop.open{display:grid}.detail{position:relative;width:min(650px,100%);background:#111;border:1px solid #4b242d;border-radius:18px;padding:24px;max-height:90vh;overflow:auto}.detail-close{position:absolute;right:14px;top:14px;background:#1a1a1a;border:1px solid #3a3032;color:white;border-radius:50%;width:36px;height:36px;cursor:pointer}.detail-main{display:grid;grid-template-columns:180px 1fr;gap:20px;align-items:center}.detail-main img{width:100%;max-width:180px;filter:drop-shadow(0 10px 20px #000)}.detail h2{text-transform:capitalize;font-size:30px;margin:0}.detail-sub{color:var(--muted);font-size:12px}.detail-types{margin:10px 0}.stat-list{display:grid;gap:9px;margin-top:20px}.stat{display:grid;grid-template-columns:100px 32px 1fr;gap:8px;align-items:center;font-size:11px;text-transform:capitalize}.bar{height:7px;background:#2a2425;border-radius:99px;overflow:hidden}.bar span{display:block;height:100%;background:linear-gradient(90deg,#9b142c,#ed4963);border-radius:99px}.extra-stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}.extra-stats span{font-size:11px;color:#bdb3b3;border:1px solid #30282a;border-radius:9px;padding:7px 10px}.foot{border-top:1px solid #222;padding:22px 0;color:#807878;font-size:11px}.foot-inner{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.navlinks{gap:14px}}
+@media(max-width:650px){.wrap{width:calc(100% - 26px)}.nav{min-height:64px;gap:10px}.navlinks{display:none}.menu-toggle{display:flex;margin-left:auto}.mobile-menu.open{display:grid}.hero{padding-top:46px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:12px}.sprite-wrap{min-height:120px}.sprite-wrap img{width:115px;height:115px}.card h2{font-size:15px}.detail{padding:19px}.detail-main{grid-template-columns:115px 1fr;gap:12px}.detail-main img{max-width:115px}.detail h2{font-size:24px}.stat{grid-template-columns:84px 27px 1fr}}
+@media(max-width:360px){.grid{grid-template-columns:1fr 1fr}.sprite-wrap img{width:100px;height:100px}.meta-row{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="topline"></div>
+<header><div class="wrap nav">
+<a class="brand" href="../"><span class="sigil">♞</span><span>Tʜᴇ Bʟᴀᴄᴋ Kɴɪɢʜᴛꜱ</span></a>
+<nav class="navlinks" aria-label="Main navigation"><a href="../#about">About</a><a href="../#features">Features</a><a href="../#commands">Commands</a><a href="./">Pokédex</a></nav>
+<button class="menu-toggle" id="menuToggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span><span></span></button>
+<div class="mobile-menu" id="mobileMenu"><a href="../#about">About</a><a href="../#features">Features</a><a href="../#commands">Commands</a><a href="./">Pokédex</a><a href="../#credits">Credits</a></div>
+</div></header>
+<main class="wrap">
+<section class="hero"><div class="kicker">Field database / 001–151</div><h1>The <em>Pokédex.</em></h1><p>Browse Pokémon, check their types, base stats, abilities, height, and weight. Select any entry to open its full profile.</p></section>
+<div class="tools"><input class="search" id="search" type="search" placeholder="Search by name or Pokédex number..." aria-label="Search Pokémon"><select class="type-filter" id="typeFilter" aria-label="Filter by type"><option value="">All types</option></select></div>
+<div class="meta-row"><span id="resultCount">Loading Pokédex…</span><span>Data and sprites provided by PokéAPI</span></div>
+<div id="message" class="loading">Connecting to the Pokédex…</div>
+<section class="grid" id="pokemonGrid" aria-label="Pokémon list"></section>
+<div class="pagination"><button class="btn" id="prevBtn" disabled>← Previous</button><button class="btn btn-primary" id="nextBtn" disabled>Next →</button></div>
+</main>
+<footer class="foot"><div class="wrap foot-inner"><span>Tʜᴇ Bʟᴀᴄᴋ Kɴɪɢʜᴛꜱ</span><span>Fan-made companion page · Pokémon belongs to its respective owners</span><a href="../">← Back to main site</a></div></footer>
+<div class="detail-backdrop" id="detailBackdrop" role="dialog" aria-modal="true" aria-labelledby="detailName"><article class="detail"><button class="detail-close" id="detailClose" aria-label="Close Pokémon details">×</button><div id="detailContent"></div></article></div>
+<script>
+const API='https://pokeapi.co/api/v2';
+const grid=document.getElementById('pokemonGrid'),message=document.getElementById('message'),search=document.getElementById('search'),typeFilter=document.getElementById('typeFilter');
+const resultCount=document.getElementById('resultCount'),prevBtn=document.getElementById('prevBtn'),nextBtn=document.getElementById('nextBtn');
+let allPokemon=[],shownPokemon=[],page=0,pageSize=24,detailsCache=new Map(),typesLoaded=false;
+const typeNames=['normal','fire','water','electric','grass','ice','fighting','poison','ground','flying','psychic','bug','rock','ghost','dragon','dark','steel','fairy'];
+const capitalize=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function sprite(p){return p.sprites?.other?.['official-artwork']?.front_default||p.sprites?.front_default||''}
+function makeCard(p){
+ const el=document.createElement('article');el.className='card';el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label','View '+p.name+' details');
+ const image=sprite(p);
+ el.innerHTML=`<div class="dexnum">NO. ${String(p.id).padStart(3,'0')}</div><div class="sprite-wrap">${image?`<img loading="lazy" src="${image}" alt="${p.name}" onerror="this.style.display='none'">`:'<span class="status">No artwork</span>'}</div><h2>${p.name}</h2><div class="types">${p.types.map(t=>`<span class="type">${t.type.name}</span>`).join('')}</div><div class="card-bottom"><span>Base stats</span><span class="stat-chip">${p.stats.reduce((n,s)=>n+s.base_stat,0)}</span></div>`;
+ el.addEventListener('click',()=>openDetails(p));el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openDetails(p)}});
+ return el;
+}
+async function getPokemon(id){
+ if(detailsCache.has(id))return detailsCache.get(id);
+ const response=await fetch(`${API}/pokemon/${id}`);
+ if(!response.ok)throw new Error('Could not load Pokémon details');
+ const p=await response.json();detailsCache.set(id,p);return p;
+}
+async function loadPage(){
+ grid.innerHTML='';message.style.display='block';message.className='loading';message.textContent='Loading Pokémon…';
+ const start=page*pageSize,end=Math.min(start+pageSize,shownPokemon.length);
+ try{
+  const subset=shownPokemon.slice(start,end);
+  const list=await Promise.all(subset.map(async p=>p.stats?p:await getPokemon(p.id)));
+  list.forEach(p=>grid.appendChild(makeCard(p)));
+  message.style.display=list.length?'none':'block';
+  if(!list.length){message.className='status';message.textContent='No Pokémon match those filters.'}
+  resultCount.textContent=`Showing ${list.length?start+1+'–'+(start+list.length):'0'} of ${shownPokemon.length} matches · Generation I`;
+  prevBtn.disabled=page===0;nextBtn.disabled=(page+1)*pageSize>=shownPokemon.length;
+ }catch(error){message.style.display='block';message.className='error';message.textContent='The Pokédex could not load. Check your internet connection and try again.'}
+}
+function applyFilters(){
+ const q=search.value.trim().toLowerCase(),type=typeFilter.value;
+ shownPokemon=allPokemon.filter(p=>(p.name.includes(q)||String(p.id)===q||String(p.id).padStart(3,'0')===q)&&(!type||p.types.some(t=>t.type.name===type)));
+ page=0;loadPage();
+}
+async function init(){
+ try{
+  const res=await fetch(`${API}/pokemon?limit=151&offset=0`);if(!res.ok)throw new Error();
+  const data=await res.json();
+  const results=await Promise.all(data.results.map(async item=>{
+   const id=Number(item.url.split('/').filter(Boolean).pop());
+   const cached=await getPokemon(id);
+   return {id,name:cached.name,types:cached.types,stats:cached.stats,sprites:cached.sprites};
+  }));
+  allPokemon=results;shownPokemon=allPokemon;
+  typeNames.forEach(t=>{const opt=document.createElement('option');opt.value=t;opt.textContent=capitalize(t);typeFilter.appendChild(opt)});
+  typesLoaded=true;await loadPage();
+ }catch(e){message.className='error';message.innerHTML='Could not reach the Pokédex API. Please check your internet connection, then <button class="btn" id="retry">Try again</button>.';document.getElementById('retry')?.addEventListener('click',init);resultCount.textContent='Offline';}
+}
+async function openDetails(p){
+ const backdrop=document.getElementById('detailBackdrop'),content=document.getElementById('detailContent');
+ backdrop.classList.add('open');content.innerHTML='<div class="loading">Loading Pokémon profile…</div>';
+ try{
+  const full=p.stats?p:await getPokemon(p.id),art=sprite(full);
+  const abilities=full.abilities.map(a=>a.ability.name.replaceAll('-',' ')+(a.is_hidden?' (hidden)':'')).join(', ');
+  const statHtml=full.stats.map(s=>`<div class="stat"><span>${s.stat.name.replace('special-','sp. ')}</span><strong>${s.base_stat}</strong><div class="bar"><span style="width:${Math.min(100,s.base_stat/255*100)}%"></span></div></div>`).join('');
+  content.innerHTML=`<div class="detail-main">${art?`<img src="${art}" alt="${full.name}">`:'<div></div>'}<div><div class="kicker">Pokédex No. ${String(full.id).padStart(3,'0')}</div><h2 id="detailName">${full.name}</h2><div class="types detail-types">${full.types.map(t=>`<span class="type">${t.type.name}</span>`).join('')}</div><div class="detail-sub">Height ${(full.height/10).toFixed(1)} m · Weight ${(full.weight/10).toFixed(1)} kg</div></div></div><div class="stat-list">${statHtml}</div><div class="extra-stats"><span>Base experience: ${full.base_experience??'—'}</span><span>Abilities: ${abilities||'Unknown'}</span></div>`;
+ }catch(e){content.innerHTML='<p class="error">Could not load this profile. Please try again.</p>'}
+}
+search.addEventListener('input',applyFilters);typeFilter.addEventListener('change',applyFilters);
+prevBtn.addEventListener('click',()=>{if(page>0){page--;loadPage();window.scrollTo({top:0,behavior:'smooth'})}});
+nextBtn.addEventListener('click',()=>{if((page+1)*pageSize<shownPokemon.length){page++;loadPage();window.scrollTo({top:0,behavior:'smooth'})}});
+const detailBackdrop=document.getElementById('detailBackdrop');
+document.getElementById('detailClose').addEventListener('click',()=>detailBackdrop.classList.remove('open'));
+detailBackdrop.addEventListener('click',e=>{if(e.target===detailBackdrop)detailBackdrop.classList.remove('open')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')detailBackdrop.classList.remove('open')});
+const menuToggle=document.getElementById('menuToggle'),mobileMenu=document.getElementById('mobileMenu');
+menuToggle.addEventListener('click',()=>{const expanded=menuToggle.getAttribute('aria-expanded')==='true';menuToggle.setAttribute('aria-expanded',String(!expanded));mobileMenu.classList.toggle('open',!expanded)});
+mobileMenu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{menuToggle.setAttribute('aria-expanded','false');mobileMenu.classList.remove('open')}));
+init();
+</script>
+</body></html>

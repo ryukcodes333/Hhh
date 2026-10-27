@@ -1,12 +1,9 @@
 {
   "rewrites": [
-    {
-      "source": "/pokemon",
-      "destination": "/pokemon/index.html"
-    },
-    {
-      "source": "/pokemon/:path*",
-      "destination": "/pokemon/:path*"
-    }
+    { "source": "/api/:path*", "destination": "https://black-knights-portal-api.onrender.com/api/:path*" },
+    { "source": "/health", "destination": "https://black-knights-portal-api.onrender.com/health" },
+    { "source": "/dashboard", "destination": "/dashboard.html" },
+    { "source": "/login", "destination": "/index.html" },
+    { "source": "/signup", "destination": "/index.html" }
   ]
 }

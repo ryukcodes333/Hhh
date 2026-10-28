@@ -236,7 +236,7 @@ async function resolve(ids) {
 
   await connect();
   let doc = pj.length ? await User.findOne({ jid: { $in: pj } }).lean() : null;
-  if (!doc && ls.length) doc = await User.findOne({ lid: { $in: ls } }).lean();
+  if (!doc && ls.length) doc = await User.findOne({ lid: { $in: ls.map(l => l + '@lid') } }).lean();
   if (!doc || !doc.jid) {
     if (hit) evict(hit.id);
     negative.set(nkey, now + NEG_TTL);

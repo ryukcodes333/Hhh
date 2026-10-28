@@ -6,7 +6,7 @@
 const express = require('express');
 const crypto = require('node:crypto');
 const path = require('node:path');
-const db = require('./database');
+const db = require('./db');
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);

@@ -14,8 +14,36 @@
     if (!response.ok) throw new Error(data.error || `Request failed (${response.status}).`);
     return data;
   }
-  async function load() {
-    $('error').hidden = true; $('refresh').disabled = true; $('refresh').textContent = 'LOADING…';
+  let countdown = null, poll = null;
+  function stopTimers() { clearInterval(countdown); clearInterval(poll); countdown = poll = null; }
+  function setLinked(linked) {
+    $('getCode').hidden = linked;
+    if (linked) {
+      stopTimers(); $('codeBox').hidden = true;
+      $('nextTitle').textContent = "You're all set.";
+      $('nextText').textContent = 'Your WhatsApp is connected. Send .menu to the bot to get started.';
+    }
+  }
+  async function getCode() {
+    $('error').hidden = true; $('getCode').disabled = true;
+    try {
+      const data = await apiJson(await fetch('/api/link-code', { method: 'POST', credentials: 'same-origin' }));
+      const end = new Date(data.expiresAt).getTime();
+      $('codeValue').textContent = data.code.replace(/(\d{4})(\d{4})/, '$1 $2');
+      $('codeBox').hidden = false;
+      stopTimers();
+      const tick = () => {
+        const left = Math.max(0, Math.round((end - Date.now()) / 1000));
+        $('codeHint').textContent = left ? `Send  .link ${data.code}  to the bot in WhatsApp — expires in ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : 'This code expired. Tap Get link code for a new one.';
+        if (!left) stopTimers();
+      };
+      tick(); countdown = setInterval(tick, 1000);
+      poll = setInterval(() => load(true), 4000);   // flips to "connected" as soon as the bot links you
+    } catch (err) { $('error').textContent = err.message; $('error').hidden = false; }
+    finally { $('getCode').disabled = false; }
+  }
+  async function load(silent) {
+    if (!silent) { $('error').hidden = true; $('refresh').disabled = true; $('refresh').textContent = 'LOADING…'; }
     try {
       const data = await apiJson(await fetch('/api/dashboard', { credentials: 'same-origin' }));
       const u = data.user;
@@ -28,12 +56,14 @@
       $('linkDescription').textContent = u.linked ? 'Your bot profile is linked to this account.' : 'Link the WhatsApp account you use with the bot to connect your bot profile.';
       $('linkStatus').textContent = u.linked ? 'CONNECTED' : 'NOT LINKED';
       $('linkStatus').classList.toggle('online', u.linked);
+      setLinked(u.linked);
     } catch (err) {
       if (err.message.includes('sign in') || err.message.includes('Please sign in')) { location.href = '/login'; return; }
-      $('error').textContent = err.message; $('error').hidden = false;
+      if (!silent) { $('error').textContent = err.message; $('error').hidden = false; }
     } finally { $('refresh').disabled = false; $('refresh').textContent = 'REFRESH ACCOUNT ↻'; }
   }
-  $('refresh').addEventListener('click', load);
+  $('refresh').addEventListener('click', () => load());
+  $('getCode').addEventListener('click', getCode);
   $('logout').addEventListener('click', async () => {
     try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }); }
     finally { location.href = '/login'; }

@@ -7,14 +7,14 @@
 // users collection (compatible with the portal):
 //   phone     unique   web/primary key (digits, country code, no +)
 //   password  scrypt hash set by the website (never touched by the bot)
-//   jid       unique   "<phone>@s.whatsapp.net" — set ONLY by the OTP link flow.
+//   jid       unique   "<phone>@s.whatsapp.net" — set ONLY by the link-code flow.
 //                      This is the registration check: no jid = not registered.
 //   lid       alias    the account's WhatsApp LID, learned so group mentions /
 //                      LID-only messages can be matched. NEVER counts as registration.
 //   bk        bot game state (wallet, inventory, cards …); mirrored wallet/bank/xp/level
 //
 // Bot: `await init()` once, then use db / user / group / save like before.
-// Portal: just use getUser / createUser / updateUser / recordUserIp (lazy connect).
+// Portal: getUser / createUser / updateUser / recordUserIp / createLinkCode (lazy connect).
 // ─────────────────────────────────────────────────────────────────────────────
 try { require('dotenv').config(); } catch {}
 const crypto = require('crypto');
@@ -68,18 +68,16 @@ const userSchema = new mongoose.Schema({
 }, { strict: false, collection: 'users' });
 const User = mongoose.models.User || mongoose.model('User', userSchema);
 
+// one-time link codes created on the website dashboard (never sent over WhatsApp)
 const otpSchema = new mongoose.Schema({
-  ids:       { type: [String], index: true },   // every identity the requester messaged from (phone jid and/or lid)
-  phone:     { type: String, required: true },
-  jid:       { type: String, required: true },  // jid that will be linked: <phone>@s.whatsapp.net
-  lid:       { type: String, default: null },   // requester's lid, if known
-  otpHash:   { type: String, required: true },
-  attempts:  { type: Number, default: 0 },
+  phone:     { type: String, required: true, index: true },
+  jid:       { type: String, required: true },                 // jid that will be linked: <phone>@s.whatsapp.net
+  codeHash:  { type: String, required: true, index: true },
   createdAt: { type: Date, default: Date.now },
   expiresAt: { type: Date, required: true },
-}, { collection: 'bk_link_otps' });
+}, { collection: 'bk_link_codes' });
 otpSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
-const LinkOtp = mongoose.models.BkLinkOtp || mongoose.model('BkLinkOtp', otpSchema);
+const LinkOtp = mongoose.models.BkLinkCode || mongoose.model('BkLinkCode', otpSchema);
 
 async function prepareIndexes() {
   try {
@@ -275,47 +273,58 @@ function group(jid) {
   return g;
 }
 
-// ── registration: .reg -> OTP -> .link ───────────────────────────────────────
-const OTP_TTL_MS = 5 * 60 * 1000, REQ_COOLDOWN_MS = 60 * 1000, MAX_ATTEMPTS = 5;
-const hashOtp = (code, phone) => crypto.createHash('sha256').update(`${phone}:${code}`).digest('hex');
+// ── registration: website "Get link code" -> .link <code> in WhatsApp ───────
+// The code is shown on the website dashboard to a signed-in user, so only the owner of that
+// website account can ever have it. It is never sent through WhatsApp.
+const CODE_TTL_MS = 5 * 60 * 1000, MAX_ATTEMPTS = 5, LOCK_MS = 10 * 60 * 1000;
+const hashCode = code => crypto.createHash('sha256').update(String(code)).digest('hex');
 const uniq = a => [...new Set(a.filter(Boolean))];
 
-// ids: every identity of the requester (phone jid and/or lid). Returns { otp, jid, phone }.
-// The caller must DELIVER the otp to `jid` (the phone's own WhatsApp) — never print it in chat —
-// so only the real owner of that number can complete the link.
-async function requestLink(ids, rawPhone) {
-  const phone = String(rawPhone || '').replace(/[\s+\-()]/g, '');
-  if (!PHONE_RE.test(phone) || phone.startsWith('0')) throw new Error('Invalid number. Use digits only with the country code, e.g. .reg 2348012345678');
-  const { pj, ls } = split(ids);
-  const jid = toJid(phone);
-  if (pj.length && !pj.includes(jid)) throw new Error('That number is not the WhatsApp account you are messaging from. Use your own number.');
+// PORTAL: create a one-time 8-digit code for the signed-in website account.
+async function createLinkCode(rawPhone) {
   await connect();
-  const main = await User.findOne({ phone }).lean();
-  if (main?.jid && main.jid !== jid) throw new Error('That number is already linked to a different WhatsApp account.');
-
-  const mine = uniq([...pj, ...ls.map(l => l + '@lid')]);
-  const recent = await LinkOtp.findOne({ $or: [{ ids: { $in: mine } }, { phone }], createdAt: { $gt: new Date(Date.now() - REQ_COOLDOWN_MS) } }).lean();
-  if (recent) throw new Error(`Please wait ${Math.ceil((new Date(recent.createdAt).getTime() + REQ_COOLDOWN_MS - Date.now()) / 1000)}s before requesting another code.`);
-
-  const otp = String(crypto.randomInt(100000, 1000000));
-  await LinkOtp.deleteMany({ $or: [{ ids: { $in: mine } }, { phone }] });
-  await LinkOtp.create({ ids: mine, phone, jid, lid: ls[0] ? ls[0] + '@lid' : null, otpHash: hashOtp(otp, phone), expiresAt: new Date(Date.now() + OTP_TTL_MS) });
-  return { otp, jid, phone };
+  const phone = num(rawPhone);
+  const u = await User.findOne({ phone }).lean();
+  if (!u) throw new Error('Account not found.');
+  if (u.jid) throw new Error('Your WhatsApp is already linked.');
+  const recent = await LinkOtp.findOne({ phone }).lean();
+  if (recent && Date.now() - new Date(recent.createdAt).getTime() < 5000) throw new Error('Please wait a few seconds before asking for a new code.');
+  await LinkOtp.deleteMany({ phone });
+  let code, tries = 0;
+  do { code = String(crypto.randomInt(10000000, 100000000)); }
+  while (await LinkOtp.findOne({ codeHash: hashCode(code) }).lean() && ++tries < 10);
+  const expiresAt = new Date(Date.now() + CODE_TTL_MS);
+  await LinkOtp.create({ phone, jid: toJid(phone), codeHash: hashCode(code), expiresAt });
+  return { code, expiresAt };
 }
 
-async function verifyAndLink(ids, code, pushName) {
+// BOT: `.link <code>` — ids are every identity WhatsApp gave us for the sender (phone jid and/or lid).
+const fails = new Map(); // sender -> { n, until }
+async function linkWithCode(ids, rawCode, pushName) {
   const { pj, ls } = split(ids);
-  const mine = uniq([...pj, ...ls.map(l => l + '@lid')]);
+  if (!pj.length && !ls.length) throw new Error('I could not identify your WhatsApp account. Try again.');
+  const key = [...pj, ...ls].join('|');
+  const f = fails.get(key);
+  if (f && f.until > Date.now()) throw new Error(`Too many wrong codes. Try again in ${Math.ceil((f.until - Date.now()) / 60000)} min.`);
+  const bad = msg => {
+    const x = fails.get(key) || { n: 0, until: 0 };
+    if (++x.n >= MAX_ATTEMPTS) { x.n = 0; x.until = Date.now() + LOCK_MS; }
+    fails.set(key, x);
+    return new Error(msg);
+  };
+  const code = String(rawCode || '').replace(/\D/g, '');
+  if (code.length !== 8) throw new Error('Link codes are 8 digits. Get yours from the website dashboard → "Get link code".');
   await connect();
-  const rec = await LinkOtp.findOne({ ids: { $in: mine } });
-  if (!rec) throw new Error('No pending link request. Use .reg <number> first.');
-  if (new Date(rec.expiresAt).getTime() < Date.now()) { await rec.deleteOne(); throw new Error('That code expired. Use .reg <number> to get a new one.'); }
-  if (rec.attempts >= MAX_ATTEMPTS) { await rec.deleteOne(); throw new Error('Too many wrong tries. Use .reg <number> to start again.'); }
-  const given = hashOtp(String(code || '').trim(), rec.phone);
-  const ok = given.length === rec.otpHash.length && crypto.timingSafeEqual(Buffer.from(given), Buffer.from(rec.otpHash));
-  if (!ok) { rec.attempts++; await rec.save(); throw new Error(`Incorrect code. ${MAX_ATTEMPTS - rec.attempts} tries left.`); }
+  const rec = await LinkOtp.findOne({ codeHash: hashCode(code) });
+  if (!rec || new Date(rec.expiresAt).getTime() < Date.now()) {
+    if (rec) await rec.deleteOne();
+    throw bad('That code is invalid or expired. Get a new one from the website dashboard.');
+  }
+  // if WhatsApp told us the sender's real number it must be the account's number
+  if (pj.length && !pj.includes(rec.jid)) throw bad('That code belongs to a different WhatsApp number than the one you are messaging from.');
   await rec.deleteOne();
-  return linkJid({ phone: rec.phone, jid: rec.jid, lid: rec.lid, name: pushName });
+  fails.delete(key);
+  return linkJid({ phone: rec.phone, jid: rec.jid, lid: ls[0] ? ls[0] + '@lid' : null, name: pushName });
 }
 
 // Attach `jid` (+ lid alias) to the main record for `phone`, merging any duplicate bot account.
@@ -405,7 +414,7 @@ async function recordUserIp(phone, ip) {
 
 module.exports = {
   db, user, group, save, flush, num, init, connect,
-  NotRegistered, resolve, peek, requestLink, verifyAndLink, linkJid, mergeBk,
+  NotRegistered, resolve, peek, createLinkCode, linkWithCode, linkJid, mergeBk,
   getUser, createUser, updateUser, recordUserIp,
   cleanPhone, toJid, User, LinkOtp,
 };

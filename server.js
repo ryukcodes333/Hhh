@@ -161,6 +161,18 @@ app.get('/api/dashboard', requireSession, async (req, res) => {
   } catch (error) { res.status(500).json({ error: 'Could not load dashboard.' }); }
 });
 
+app.post('/api/link-code', requireSession, async (req, res) => {
+  try {
+    const { code, expiresAt } = await db.createLinkCode(req.sessionUser.phone);
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ code, expiresAt });
+  } catch (error) {
+    const known = /already linked|wait a few|not found/i.test(error.message);
+    if (!known) console.error('[portal link-code]', error.message);
+    res.status(known ? 400 : 500).json({ error: known ? error.message : 'Could not create a link code right now.' });
+  }
+});
+
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
 app.get('/dashboard', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'dashboard.html')));
 app.get('/signup', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));

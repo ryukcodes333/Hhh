@@ -2,11 +2,11 @@
 
 // Black Knights web portal. Run from the project root with:
 // PORTAL_SESSION_SECRET=... node portal/server.js
-// Expects the existing root database.js and its MongoDB configuration.
+// Uses the shared db.js (same file as the bot) — set MONGO_URI.
 const express = require('express');
 const crypto = require('node:crypto');
 const path = require('node:path');
-const db = require('../database');
+const db = require('../db');
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);

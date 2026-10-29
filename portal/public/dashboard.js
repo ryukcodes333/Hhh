@@ -52,6 +52,12 @@
       $('avatar').textContent = (u.name || 'BK').trim().split(/\s+/).slice(0, 2).map(s => s[0]).join('').toUpperCase();
       $('role').textContent = String(u.role || 'member').toUpperCase();
       $('wallet').textContent = money(u.wallet); $('bank').textContent = money(u.bank); $('level').textContent = money(u.level); $('xp').textContent = money(u.xp);
+      $('levelBadge').textContent = money(u.level || 1);
+      const xpValue = Math.max(0, Number(u.xp) || 0);
+      const xpPercent = xpValue % 100;
+      $('xpPercent').textContent = `${xpPercent}%`;
+      $('xpProgress').style.width = `${xpPercent}%`;
+      $('xpProgressText').textContent = `${money(xpValue)} XP EARNED`;
       $('linkTitle').textContent = u.linked ? 'WhatsApp connected' : 'Connect your WhatsApp';
       $('linkDescription').textContent = u.linked ? 'Your bot profile is linked to this account.' : 'Link the WhatsApp account you use with the bot to connect your bot profile.';
       $('linkStatus').textContent = u.linked ? 'CONNECTED' : 'NOT LINKED';

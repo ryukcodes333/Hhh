@@ -1,8 +1,42 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090909"><title>Member Dashboard — The Black Knights</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/dashboard.css"></head>
-<body><header class="top"><a class="brand" href="/"><span class="mark">♞</span><span>Tʜᴇ Bʟᴀᴄᴋ Kɴɪɢʜᴛꜱ<small>MEMBER DASHBOARD</small></span></a><button id="logout" class="outline">SIGN OUT ↗</button></header>
-<main class="wrap"><div class="intro"><div><p class="kicker">MEMBER AREA / 01</p><h1>Your command center<span>.</span></h1><p class="muted">Your account details and connection status, all in one place.</p></div><div class="member" id="role">MEMBER</div></div>
-<section class="welcome"><div><p class="kicker">WELCOME TO THE ORDER</p><h2 id="welcomeName">Loading your profile…</h2><p class="muted" id="phoneText">Fetching account details.</p></div><div class="avatar" id="avatar">♞</div></section>
-<section class="stats"><article><p>WALLET</p><strong id="wallet">—</strong><small>Available game balance</small></article><article><p>BANK</p><strong id="bank">—</strong><small>Stored funds</small></article><article><p>LEVEL</p><strong id="level">—</strong><small>Your current level</small></article><article><p>EXPERIENCE</p><strong id="xp">—</strong><small>Total XP</small></article></section>
-<section class="connection"><div><p class="kicker">ACCOUNT CONNECTION</p><h2 id="linkTitle">Checking WhatsApp status…</h2><p class="muted" id="linkDescription">One moment.</p></div><span class="status" id="linkStatus">CHECKING</span></section>
-<section class="next"><p class="kicker">NEXT STEP</p><h2 id="nextTitle">Connect your WhatsApp account.</h2><p class="muted" id="nextText">Tap <b>Get link code</b>, then send <code>.link</code> followed by the code to the bot in WhatsApp. The code lasts 5 minutes and works once. Never share it with anyone.</p><div class="codebox" id="codeBox" hidden><strong id="codeValue">--------</strong><small id="codeHint"></small></div><div class="actions"><button id="getCode" class="outline">GET LINK CODE</button><button id="refresh" class="outline">REFRESH ACCOUNT ↻</button></div></section><p id="error" class="error" hidden></p><footer>THE BLACK KNIGHTS <span>•</span> ACCOUNT SERVICES</footer></main><script src="/dashboard.js" defer></script></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#120708">
+<title>Member Dashboard — The Black Knights</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/dashboard.css">
+</head>
+<body>
+<div class="scene" aria-hidden="true"><div class="moon"></div><div class="roof roof-one"></div><div class="roof roof-two"></div><div class="tree tree-left"></div><div class="tree tree-right"></div><div class="ground"></div></div>
+<div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<header class="top"><a class="brand" href="/"><span class="mark">♞</span><span>Tʜᴇ Bʟᴀᴄᴋ Kɴɪɢʜᴛꜱ<small>MEMBER DASHBOARD</small></span></a><button id="logout" class="outline">SIGN OUT ↗</button></header>
+<main class="wrap">
+  <section class="hero">
+    <div class="profile-side">
+      <div class="avatar-ring"><div class="avatar" id="avatar">♞</div><span class="level-badge"><small>LVL</small><b id="levelBadge">1</b></span></div>
+      <div class="rank-block"><p class="eyebrow">GLOBAL RANK</p><strong class="rank-number">#<span id="rank">224</span></strong><div class="rank-label">THE BLACK KNIGHTS <span>·</span> PROFILE</div><span class="member" id="role">MEMBER</span><p class="joined">MEMBER ACCOUNT <span>·</span> ACTIVE PROFILE</p></div>
+    </div>
+    <div class="identity"><p class="eyebrow">WELCOME TO THE ORDER</p><h1 id="welcomeName">Loading your profile<span>.</span></h1><span class="rank-pill">INITIATE</span><p class="quote"><span>“</span><span id="phoneText">Preparing your account…</span></p><div class="identity-line"></div><p class="identity-note">YOUR PLACE IN THE ORDER STARTS HERE.</p></div>
+  </section>
+  <section class="bottom-grid">
+    <div class="left-column">
+      <section class="stats">
+        <article><p>WALLET</p><strong id="wallet">—</strong><small>Available game balance</small></article>
+        <article><p>BANK</p><strong id="bank">—</strong><small>Stored funds</small></article>
+        <article><p>LEVEL</p><strong id="level">—</strong><small>Your current level</small></article>
+        <article><p>EXPERIENCE</p><strong id="xp">—</strong><small>Total XP earned</small></article>
+      </section>
+      <section class="experience panel"><div class="exp-head"><div><p class="eyebrow">EXPERIENCE</p><small>Keep playing to rise through the ranks</small></div><strong id="xpPercent">0%</strong></div><div class="progress-track"><span id="xpProgress"></span></div><div class="exp-foot"><span id="xpProgressText">0 XP EARNED</span><span>THE ORDER</span></div></section>
+    </div>
+    <div class="right-column">
+      <section class="streak panel"><div class="streak-icon">✦</div><div><p class="eyebrow">STREAK</p><strong id="streak">0 days</strong><small>Build your daily run</small></div></section>
+      <section class="connection panel"><div><p class="eyebrow">ACCOUNT CONNECTION</p><h2 id="linkTitle">Checking WhatsApp status…</h2><p class="muted" id="linkDescription">One moment.</p></div><span class="status" id="linkStatus">CHECKING</span></section>
+      <section class="next panel"><p class="eyebrow">NEXT STEP</p><h2 id="nextTitle">Connect your WhatsApp account.</h2><p class="muted" id="nextText">Tap <b>Get link code</b>, then send <code>.link</code> followed by the code to the bot in WhatsApp. The code lasts 5 minutes and works once. Never share it with anyone.</p><div class="codebox" id="codeBox" hidden><strong id="codeValue">--------</strong><small id="codeHint"></small></div><div class="actions"><button id="getCode" class="primary">GET LINK CODE</button><button id="refresh" class="outline">REFRESH ↻</button></div></section>
+    </div>
+  </section>
+  <p id="error" class="error" hidden></p>
+  <footer>THE BLACK KNIGHTS <span>•</span> ACCOUNT SERVICES</footer>
+</main>
+<script src="/dashboard.js" defer></script>
+</body></html>

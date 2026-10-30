@@ -298,6 +298,35 @@ async function createLinkCode(rawPhone) {
   return { code, expiresAt };
 }
 
+// BOT: silent registration. A person who signed up on the website (phone + password, no WhatsApp linked yet)
+// is linked the first time that same phone number messages the bot. Only a real phone JID counts —
+// a LID alone is never enough. Nothing is ever sent from the website; the bot just replies in the chat.
+const autoNeg = new Map(); // phone -> don't re-query Mongo until then
+async function autoLink(ids, pushName) {
+  const { pj, ls } = split(ids);
+  for (const j of pj) {
+    const phone = num(j), now = Date.now();
+    if ((autoNeg.get(phone) || 0) > now) continue;
+    await connect();
+    const doc = await User.findOne({ phone, password: { $type: 'string' }, $or: [{ jid: null }, { jid: { $exists: false } }] }).lean();
+    if (!doc) { autoNeg.set(phone, now + 15000); if (autoNeg.size > 5000) autoNeg.clear(); continue; }
+    await LinkOtp.deleteMany({ phone });
+    const r = await linkJid({ phone, jid: j, lid: ls[0] ? ls[0] + '@lid' : null, name: doc.name || pushName });
+    return r.user ? { user: r.user, web: doc.name || phone, merged: r.merged } : null;
+  }
+  return null;
+}
+
+// BOT: `.unlink` — undo a (wrong) link: drops the WhatsApp ids and the web password. Game data is kept.
+async function unlinkWeb(phone) {
+  await connect(); phone = num(phone);
+  if (initialised) await flush();
+  await User.collection.updateOne({ phone }, { $unset: { password: '', jid: '', lid: '' } });
+  await LinkOtp.deleteMany({ phone });
+  if (initialised) { evict(phone); negative.clear(); }
+  autoNeg.delete(phone);
+}
+
 // BOT: `.link <code>` — ids are every identity WhatsApp gave us for the sender (phone jid and/or lid).
 const fails = new Map(); // sender -> { n, until }
 async function linkWithCode(ids, rawCode, pushName) {
@@ -414,7 +443,7 @@ async function recordUserIp(phone, ip) {
 
 module.exports = {
   db, user, group, save, flush, num, init, connect,
-  NotRegistered, resolve, peek, createLinkCode, linkWithCode, linkJid, mergeBk,
+  NotRegistered, resolve, peek, createLinkCode, linkWithCode, autoLink, unlinkWeb, linkJid, mergeBk,
   getUser, createUser, updateUser, recordUserIp,
   cleanPhone, toJid, User, LinkOtp,
 };

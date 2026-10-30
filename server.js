@@ -15,7 +15,8 @@ const COOKIE_NAME = 'bk_session';
 const SESSION_TTL = 7 * 24 * 60 * 60;
 
 if (!SESSION_SECRET || SESSION_SECRET.length < 32) {
-  console.warn('[portal] Set PORTAL_SESSION_SECRET to a random secret of at least 32 characters.');
+  console.error('[portal] Set PORTAL_SESSION_SECRET to a random secret of at least 32 characters.');
+  if (process.env.NODE_ENV === 'production') process.exit(1); // never sign sessions with a default secret
 }
 app.disable('x-powered-by');
 app.use(express.json({ limit: '20kb' }));
@@ -105,19 +106,15 @@ app.post('/api/auth/signup', async (req, res) => {
 
     const existing = await db.getUser(phone);
     if (existing?.password) return res.status(409).json({ error: 'A web account already exists for this number. Sign in instead.' });
-
-    // Existing bot profiles may set up web access only after the WhatsApp link
-    // has been completed. Preserve all bot data and add only the web password/name.
-    if (existing && !existing.jid) {
-      return res.status(409).json({ error: 'A bot profile already exists for this number. Send .reg ' + phone + ' to the bot and complete the WhatsApp linking steps before creating web access.' });
-    }
+    // A profile already linked to a WhatsApp account can't be claimed from the website (nobody has proven they own it).
+    if (existing?.jid) return res.status(409).json({ error: 'This number is already registered through WhatsApp. Contact an admin to enable web access.' });
 
     const passwordHash = await hashPassword(password);
     const user = await db.updateUser(phone, { name, password: passwordHash });
     if (!user) return res.status(500).json({ error: 'Could not create your account. Please try again.' });
     if (typeof db.recordUserIp === 'function') await db.recordUserIp(phone, clientIp(req)).catch(() => {});
     setSession(res, phone);
-    return res.status(existing ? 200 : 201).json({ user: publicUser(user) });
+    return res.status(201).json({ user: publicUser(user) });
   } catch (error) {
     if (error?.code === 11000) return res.status(409).json({ error: 'An account with those details already exists.' });
     console.error('[portal signup]', error.message);

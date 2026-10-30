@@ -175,6 +175,7 @@ app.post('/api/link-code', requireSession, async (req, res) => {
 
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
 app.get('/dashboard', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'dashboard.html')));
+app.get('/poke-battle', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'poke-battle.html')));
 app.get('/signup', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 app.get('/login', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 app.get('/', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));

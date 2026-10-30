@@ -3,6 +3,7 @@
     { "source": "/api/:path*", "destination": "https://black-knights-portal-api.onrender.com/api/:path*" },
     { "source": "/health", "destination": "https://black-knights-portal-api.onrender.com/health" },
     { "source": "/dashboard", "destination": "/dashboard.html" },
+    { "source": "/poke-battle", "destination": "/poke-battle.html" },
     { "source": "/login", "destination": "/index.html" },
     { "source": "/signup", "destination": "/index.html" }
   ]

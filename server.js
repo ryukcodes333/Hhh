@@ -170,6 +170,15 @@ app.post('/api/link-code', requireSession, async (req, res) => {
   }
 });
 
+// Battle rooms run inside the bot. If BOT_URL is set, forward /bapi/* to it (so the website and bot share one origin).
+if (process.env.BOT_URL) {
+  app.use('/bapi', express.raw({ type: '*/*', limit: '4kb' }), async (req, res) => {
+    try {
+      const r = await fetch(process.env.BOT_URL.replace(/\/$/, '') + '/bapi' + req.url, { method: req.method, headers: { 'content-type': req.headers['content-type'] || 'application/json', cookie: req.headers.cookie || '' }, body: ['GET', 'HEAD'].includes(req.method) ? undefined : (req.body && req.body.length ? req.body : undefined) });
+      res.status(r.status).type('application/json').send(await r.text());
+    } catch { res.status(502).json({ error: 'The battle server is not reachable right now.' }); }
+  });
+}
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
 app.get('/dashboard', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'dashboard.html')));
 app.get('/poke-battle', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'poke-battle.html')));

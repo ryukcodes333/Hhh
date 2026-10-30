@@ -22,6 +22,7 @@
   async function load() {
     try {
       const { user: u } = await apiJson(await fetch('/api/dashboard', { credentials: 'same-origin' }));
+      if (!u) throw new Error('The profile server sent the wrong data. Your /api address may be pointing at the bot instead of the website API.');
       try { localStorage.setItem('bk_in', '1'); } catch {}
       const name = u.name || u.phone;
       $('welcomeName').textContent = name;

@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const money = v => Number(v || 0).toLocaleString('en-NG', { maximumFractionDigits: 0 });
+  const money = v => Number(v || 0).toLocaleString('en-US', { maximumFractionDigits: 0 });
   async function apiJson(r) {
     const raw = await r.text(); let d;
     try { d = JSON.parse(raw); } catch { throw new Error('Could not reach the server. Please refresh and try again.'); }

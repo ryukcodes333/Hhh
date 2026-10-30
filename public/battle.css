@@ -2,8 +2,7 @@
 .b-head h1{font-size:clamp(34px,5.4vw,66px);margin:0;letter-spacing:-.045em}
 .b-head p{margin:10px 0 0;color:var(--mute);max-width:460px}
 .demo{padding:7px 14px;border-radius:999px;border:1px solid rgba(217,178,106,.35);background:rgba(217,178,106,.1);color:var(--gold);font-size:13px;font-weight:700}
-.arena{position:relative;overflow:hidden;border-radius:28px;border:1px solid rgba(255,74,103,.28);min-height:clamp(430px,52vw,540px);background:radial-gradient(520px 320px at 78% 22%,rgba(225,29,63,.3),transparent 70%),radial-gradient(500px 300px at 18% 90%,rgba(122,76,194,.28),transparent 70%),linear-gradient(180deg,#0e0a18,#08080d)}
-.arena:before{content:"";position:absolute;left:-20%;right:-20%;bottom:-6%;height:55%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,transparent 1px 70px),repeating-linear-gradient(0deg,rgba(255,255,255,.06) 0 1px,transparent 1px 46px);transform:perspective(380px) rotateX(62deg);transform-origin:bottom;mask-image:linear-gradient(0deg,#000,transparent 90%);-webkit-mask-image:linear-gradient(0deg,#000,transparent 90%)}
+.arena{position:relative;overflow:hidden;border-radius:28px;border:1px solid rgba(255,74,103,.28);min-height:clamp(430px,52vw,540px);background:linear-gradient(180deg,rgba(6,6,9,.18),rgba(6,6,9,.38)),url(/assets/poke-arena.jpg) center/cover no-repeat}
 .arena-top{position:absolute;top:16px;left:20px;right:20px;display:flex;justify-content:space-between;z-index:3;font-size:12px;font-weight:700;color:#cfc9d6}
 .arena-top span{padding:6px 12px;border-radius:999px;background:rgba(14,14,21,.7);border:1px solid var(--line);backdrop-filter:blur(8px)}
 .fighter{position:absolute;display:flex;flex-direction:column;align-items:center;gap:6px;width:clamp(150px,34%,290px);z-index:2}
@@ -32,12 +31,12 @@
 .panel{padding:24px;border-radius:var(--r);border:1px solid var(--line);background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.015))}
 .panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}.panel-head h2{font-size:17px;letter-spacing:-.02em}.panel-head span{font-size:12px;color:var(--mute)}
 .moves{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.move{--t:#e11d3f;display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;border:1px solid color-mix(in srgb,var(--t) 40%,transparent);background:color-mix(in srgb,var(--t) 11%,#0d0d14);cursor:pointer;text-align:left;transition:transform .15s,background .2s,box-shadow .2s}
-.move:hover:not(:disabled){transform:translateY(-3px);background:color-mix(in srgb,var(--t) 20%,#0d0d14);box-shadow:0 10px 30px color-mix(in srgb,var(--t) 25%,transparent)}
+.move{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;border:1px solid var(--line);background:#101010;cursor:pointer;text-align:left;transition:transform .15s,border-color .2s,background .2s}
+.move:hover:not(:disabled){transform:translateY(-3px);border-color:rgba(255,74,103,.5);background:#171217}
 .move:active:not(:disabled){transform:scale(.97)}.move:disabled{opacity:.4;cursor:not-allowed}
-.type-icon{width:38px;height:38px;flex:none;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--t) 28%,transparent);font-size:17px}
+.type-icon{width:38px;height:38px;flex:none;border-radius:11px;display:grid;place-items:center;background:rgba(225,29,63,.14);font-size:17px}
 .move-copy{flex:1;min-width:0}.move-copy strong{display:block;font-size:15px;line-height:1.25}.move-copy small{color:var(--mute);font-size:12px}
-.power{font-size:12px;font-weight:800;color:color-mix(in srgb,var(--t) 40%,#fff);white-space:nowrap}
+.power{font-size:12px;font-weight:800;color:#ff8da0;white-space:nowrap}
 .status-box{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line);margin-bottom:10px}.status-box small{display:block;font-size:11px;font-weight:700;color:var(--mute)}.status-box strong{font-size:15px}
 .log{height:150px;overflow-y:auto;padding:12px 14px;border-radius:14px;background:#08080d;border:1px solid var(--line);font-size:13.5px;color:#cfc9d6}.log p{margin:0 0 7px}.log b{color:#fff}
 .side-actions{display:flex;gap:10px;margin-top:12px}.side-actions .btn{flex:1;padding:12px 10px}

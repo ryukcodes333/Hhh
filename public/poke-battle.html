@@ -28,52 +28,117 @@
   <a class="btn primary" id="drawerProfile" href="/dashboard" hidden>Open my profile</a>
 </div>
 <main class="wrap">
-<section class="b-head"><div><h1>Battle Arena</h1><p>Pick a move, outplay your opponent and claim the win. No stakes, just battle.</p></div><span class="demo">Demo mode</span></section>
+<section class="b-head"><div><h1 id="title">Battle room</h1><p id="sub">Loading the room…</p></div><span class="demo" id="who">Live</span></section>
 <section class="arena" aria-label="Pokémon battle arena">
- <div class="arena-top"><span>Wild encounter</span><span id="roundLabel">Round 01</span></div>
- <div class="fighter enemy" id="enemyFighter"><div class="nameplate"><div class="name-line"><span id="enemyName">Pikachu</span><span class="level">Lv. 7</span></div><div class="hp-row"><span class="hp-label">HP</span><div class="hp-track"><div class="hp-fill" id="enemyHpBar"></div></div><span class="hp-number" id="enemyHpText">48/48</span></div></div><img class="pokemon-art" id="enemySprite" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png" alt="Pikachu"><div class="platform"></div><span class="damage" id="enemyDamage"></span></div>
- <div class="fighter player" id="playerFighter"><span class="damage" id="playerDamage"></span><img class="pokemon-art" id="playerSprite" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/4.png" alt="Charmander"><div class="platform"></div><div class="nameplate"><div class="name-line"><span id="playerName">Charmander</span><span class="level">Lv. 8</span></div><div class="hp-row"><span class="hp-label">HP</span><div class="hp-track"><div class="hp-fill" id="playerHpBar"></div></div><span class="hp-number" id="playerHpText">52/52</span></div></div></div>
- <div class="arena-toast" id="arenaToast">Let’s battle!</div>
+ <div class="arena-top"><span id="topLabel">Trainer battle</span><span id="roundLabel">Turn 1</span></div>
+ <div class="fighter enemy" id="enemyFighter"><div class="nameplate"><div class="name-line"><span id="enemyName">–</span><span class="level" id="enemyLv"></span></div><div class="hp-row"><span class="hp-label">HP</span><div class="hp-track"><div class="hp-fill" id="enemyHpBar"></div></div><span class="hp-number" id="enemyHpText"></span></div></div><img class="pokemon-art" id="enemySprite" alt=""><div class="platform"></div><span class="damage" id="enemyDamage"></span></div>
+ <div class="fighter player" id="playerFighter"><span class="damage" id="playerDamage"></span><img class="pokemon-art" id="playerSprite" alt=""><div class="platform"></div><div class="nameplate"><div class="name-line"><span id="playerName">–</span><span class="level" id="playerLv"></span></div><div class="hp-row"><span class="hp-label">HP</span><div class="hp-track"><div class="hp-fill" id="playerHpBar"></div></div><span class="hp-number" id="playerHpText"></span></div></div></div>
+ <div class="arena-toast" id="arenaToast"></div>
 </section>
 <section class="controls">
- <div class="panel"><div class="panel-head"><h2>Choose your move</h2><span id="turnHint">Your turn · Select an attack</span></div><div class="moves" id="moves"><button class="move" data-move="0"><span class="type-icon">✦</span><span class="move-copy"><strong>–</strong><small>–</small></span><span class="power">–</span></button><button class="move" data-move="1"><span class="type-icon">✦</span><span class="move-copy"><strong>–</strong><small>–</small></span><span class="power">–</span></button><button class="move" data-move="2"><span class="type-icon">✦</span><span class="move-copy"><strong>–</strong><small>–</small></span><span class="power">–</span></button><button class="move" data-move="3"><span class="type-icon">✦</span><span class="move-copy"><strong>–</strong><small>–</small></span><span class="power">–</span></button></div></div>
+ <div class="panel"><div class="panel-head"><h2>Choose your move</h2><span id="turnHint">Loading…</span></div><div class="moves" id="moves"></div></div>
  <aside class="panel"><div class="panel-head"><h2>Battle status</h2><span>Live</span></div>
-  <div class="status-box"><small>Your Pokémon</small><strong id="playerStatus">Charmander · Ready</strong></div>
-  <div class="status-box"><small>Opponent</small><strong id="enemyStatus">Pikachu · Ready</strong></div>
+  <div class="status-box"><small id="youLabel">You</small><strong id="playerStatus">–</strong></div>
+  <div class="status-box"><small id="foeLabel">Opponent</small><strong id="enemyStatus">–</strong></div>
   <div class="log" id="battleLog" aria-live="polite"></div>
-  <div class="side-actions"><button class="btn" id="switchBtn">Switch</button><button class="btn primary" id="newBattleBtn">New battle</button></div>
+  <div class="side-actions"><button class="btn" id="switchBtn">Switch</button><button class="btn" id="forfeitBtn">Forfeit</button></div>
  </aside>
 </section>
-<p class="note">Fan-made demo battle. Pokémon and related names belong to their respective owners. <a href="/pokemon/">Open the Pokédex</a></p>
+<p class="note" id="note">Fan-made Pokémon battles. Start one in a WhatsApp group with <b>.challenge @user</b>. <a href="/pokemon/">Open the Pokédex</a></p>
 </main>
-<div class="modal" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle"><div class="modal-card"><div class="result-icon" id="resultIcon">🏆</div><h2 id="resultTitle">Victory!</h2><p id="resultText">You won the battle.</p><div class="modal-actions"><button class="btn primary" id="rematchBtn">Rematch</button><button class="btn" id="closeModalBtn">Back to arena</button></div></div></div>
-<div class="modal" id="switchModal" role="dialog" aria-modal="true" aria-labelledby="switchTitle"><div class="modal-card"><h2 id="switchTitle" style="font-size:26px">Choose your Pokémon</h2><p>Switching uses your turn.</p><div class="starter-select" id="starterSelect"></div><div class="modal-actions"><button class="btn" id="cancelSwitch">Cancel</button></div></div></div>
+<div class="modal" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle"><div class="modal-card"><div class="result-icon" id="resultIcon">🏆</div><h2 id="resultTitle">Victory!</h2><p id="resultText"></p><div class="modal-actions"><a class="btn primary" href="/dashboard">Back to profile</a><button class="btn" id="closeModalBtn">View arena</button></div></div></div>
+<div class="modal" id="switchModal" role="dialog" aria-modal="true" aria-labelledby="switchTitle"><div class="modal-card"><h2 id="switchTitle" style="font-size:26px">Choose your Pokémon</h2><p id="switchHint">Switching uses your turn.</p><div class="starter-select" id="starterSelect"></div><div class="modal-actions"><button class="btn" id="cancelSwitch">Cancel</button></div></div></div>
 <script src="/nav.js"></script>
 <script>
-const $=id=>document.getElementById(id);
-const pokemonPool=[
- {name:'Charmander',id:4,hp:52,attacks:[['Flame Burst',18,'FIRE · Special'],['Scratch',12,'NORMAL · Physical'],['Ember Rush',15,'FIRE · Quick'],['Power Focus',0,'BOOST · Next attack']]},
- {name:'Bulbasaur',id:1,hp:58,attacks:[['Vine Whip',16,'GRASS · Physical'],['Tackle',12,'NORMAL · Physical'],['Razor Leaf',19,'GRASS · Special'],['Power Focus',0,'BOOST · Next attack']]},
- {name:'Squirtle',id:7,hp:62,attacks:[['Water Pulse',18,'WATER · Special'],['Tackle',12,'NORMAL · Physical'],['Bubble Beam',16,'WATER · Quick'],['Power Focus',0,'BOOST · Next attack']]},
- {name:'Pikachu',id:25,hp:48,attacks:[['Thunderbolt',19,'ELECTRIC · Special'],['Quick Attack',13,'NORMAL · Quick'],['Electro Ball',17,'ELECTRIC · Special'],['Power Focus',0,'BOOST · Next attack']]},
- {name:'Eevee',id:133,hp:54,attacks:[['Swift',16,'NORMAL · Special'],['Quick Attack',13,'NORMAL · Quick'],['Bite',17,'DARK · Physical'],['Power Focus',0,'BOOST · Next attack']]},
- {name:'Jigglypuff',id:39,hp:60,attacks:[['Pound',13,'NORMAL · Physical'],['Disarming Voice',17,'FAIRY · Special'],['Double Slap',15,'NORMAL · Quick'],['Power Focus',0,'BOOST · Next attack']]}
-];
-const enemyPool=[{name:'Pikachu',id:25,hp:48,level:7},{name:'Meowth',id:52,hp:50,level:7},{name:'Pidgeotto',id:17,hp:56,level:8},{name:'Psyduck',id:54,hp:60,level:8},{name:'Gengar',id:94,hp:66,level:10},{name:'Machop',id:66,hp:62,level:9}];
-let player={...pokemonPool[0],current:52,boost:false},enemy={...enemyPool[0],current:48},round=1,locked=false,teamIndex=0;
-const TC={FIRE:'#ee8130',WATER:'#6390f0',GRASS:'#7ac74c',ELECTRIC:'#f7d02c',NORMAL:'#a8a77a',DARK:'#8a6a55',FAIRY:'#d685ad',BOOST:'#d9b26a'};
-const moveColor=(label,i)=>TC[String(label).split(' ')[0]]||'#e11d3f';
-const art=id=>`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
-function hpUI(side){const p=side==='player'?player:enemy,bar=$(side+'HpBar'),txt=$(side+'HpText');bar.style.width=Math.max(0,p.current/p.hp*100)+'%';bar.className='hp-fill'+(p.current/p.hp<=.25?' low':p.current/p.hp<=.5?' mid':'');txt.textContent=`${Math.max(0,p.current)}/${p.hp}`}
-function log(message){const el=$('battleLog'),p=document.createElement('p');p.innerHTML=message;el.appendChild(p);el.scrollTop=el.scrollHeight;while(el.children.length>12)el.firstElementChild.remove()}
-function damageFX(side,amount){const fighter=$(side+'Fighter'),number=$(side+'Damage');fighter.classList.remove('shake','hit');void fighter.offsetWidth;fighter.classList.add('shake','hit');number.textContent='−'+amount;number.classList.remove('show');void number.offsetWidth;number.classList.add('show');setTimeout(()=>fighter.classList.remove('shake','hit'),500)}
-function toast(text){const el=$('arenaToast');el.textContent=text;el.classList.remove('show');void el.offsetWidth;el.classList.add('show')}
-function render(){ $('playerName').textContent=player.name;$('playerSprite').src=art(player.id);$('playerSprite').alt=player.name;$('enemyName').textContent=enemy.name;$('enemySprite').src=art(enemy.id);$('enemySprite').alt=enemy.name;$('enemyFighter').classList.remove('faint');$('playerFighter').classList.remove('faint');hpUI('player');hpUI('enemy');$('playerStatus').textContent=player.name+' · '+(player.current?(player.boost?'Powered up':'Ready'):'Fainted');$('enemyStatus').textContent=enemy.name+' · '+(enemy.current?'Ready':'Fainted');$('roundLabel').textContent='ROUND '+String(round).padStart(2,'0');$('turnHint').textContent=locked?'Opponent is thinking…':'Your turn · Select an attack';document.querySelectorAll('.move').forEach((b,i)=>{const a=player.attacks[i];b.querySelector('strong').textContent=a[0];b.querySelector('small').textContent=a[2];b.querySelector('.power').textContent=i===3?'BOOST':a[1]+' DMG';b.querySelector('.type-icon').textContent=i===3?'⚡':'✦';b.disabled=locked||!player.current||!enemy.current});}
-function endBattle(win){locked=true;render();setTimeout(()=>{$('resultIcon').textContent=win?'🏆':'⚡';$('resultTitle').textContent=win?'VICTORY!':'DEFEAT';$('resultText').textContent=win?`${player.name} won the battle! That was a clean finish.`:`${enemy.name} won this round. Ready for a rematch?`;$('resultModal').classList.add('open')},700)}
-function enemyTurn(){if(!enemy.current||!player.current)return;locked=true;render();setTimeout(()=>{const hit=10+Math.floor(Math.random()*8);player.current=Math.max(0,player.current-hit);damageFX('player',hit);hpUI('player');log(`<b>${enemy.name}</b> struck back! ${player.name} took <b>${hit}</b> damage.`);if(player.current<=0){$('playerFighter').classList.add('faint');$('playerStatus').textContent=player.name+' · Fainted';endBattle(false)}else{round++;locked=false;render()}},850)}
-function attack(index){if(locked||!player.current||!enemy.current)return;locked=true;const move=player.attacks[index];if(index===3){player.boost=true;log(`<b>${player.name}</b> is powering up! The next attack hits harder.`);toast('POWER UP!');render();locked=true;setTimeout(enemyTurn,500);return}let amount=move[1]+(player.boost?10:0)+Math.floor(Math.random()*4);player.boost=false;enemy.current=Math.max(0,enemy.current-amount);damageFX('enemy',amount);hpUI('enemy');log(`<b>${player.name}</b> used <b>${move[0]}</b>! <b>−${amount} HP</b> to ${enemy.name}.`);toast(move[0].toUpperCase()+'!');if(enemy.current<=0){$('enemyFighter').classList.add('faint');$('enemyStatus').textContent=enemy.name+' · Fainted';document.querySelectorAll('.move').forEach(b=>b.disabled=true);endBattle(true)}else{setTimeout(enemyTurn,900)}}
-function startBattle(){const foe=enemyPool[Math.floor(Math.random()*enemyPool.length)];enemy={...foe,current:foe.hp};player.current=player.hp;player.boost=false;round=1;locked=false;$('battleLog').innerHTML='';$('resultModal').classList.remove('open');$('switchModal').classList.remove('open');render();log(`<b>A wild ${enemy.name}</b> appeared!`);log(`Go, <b>${player.name}</b>! What will you do?`);toast('BATTLE START!')}
-function showTeam(){const box=$('starterSelect');box.innerHTML='';pokemonPool.forEach((p,i)=>{const b=document.createElement('button');b.className='starter'+(i===teamIndex?' selected':'');b.innerHTML=`<img src="${art(p.id)}" alt=""><span>${p.name}</span><small>${p.hp} HP</small>`;b.onclick=()=>{if(!player.current)return;teamIndex=i;player={...p,current:p.hp,boost:false};$('switchModal').classList.remove('open');render();log(`You sent out <b>${player.name}</b>!`);if(!locked)enemyTurn()};box.appendChild(b)})}
-document.querySelectorAll('.move').forEach(b=>b.addEventListener('click',()=>attack(Number(b.dataset.move))));$('newBattleBtn').addEventListener('click',startBattle);$('rematchBtn').addEventListener('click',startBattle);$('closeModalBtn').addEventListener('click',()=>$('resultModal').classList.remove('open'));$('switchBtn').addEventListener('click',()=>{if(!locked&&player.current){showTeam();$('switchModal').classList.add('open')}});$('cancelSwitch').addEventListener('click',()=>$('switchModal').classList.remove('open'));render();log('A wild Pikachu appeared!');log('What will Charmander do?');setTimeout(()=>toast('LET’S BATTLE!'),350);
+(() => {
+const $ = id => document.getElementById(id);
+const room = new URLSearchParams(location.search).get('room') || '';
+const API = '/bapi/battle/' + encodeURIComponent(room);
+const TC = {fire:'#ee8130',water:'#6390f0',grass:'#7ac74c',electric:'#f7d02c',normal:'#a8a77a',dark:'#705746',fairy:'#d685ad',fighting:'#c22e28',poison:'#a33ea1',ground:'#e2bf65',flying:'#a98ff3',psychic:'#f95587',bug:'#a6b91a',rock:'#b6a136',ghost:'#735797',dragon:'#6f35fc',steel:'#b7b7ce',ice:'#96d9d6'};
+let st = null, lastSeq = 0, first = true, busy = false, shown = false, prevHp = {};
+const esc = t => String(t).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function toast(t){const el=$('arenaToast');el.textContent=t;el.classList.remove('show');void el.offsetWidth;el.classList.add('show')}
+function fx(side, amount){const f=$(side+'Fighter'),n=$(side+'Damage');f.classList.remove('shake','hit');void f.offsetWidth;f.classList.add('shake','hit');n.textContent='−'+amount;n.classList.remove('show');void n.offsetWidth;n.classList.add('show');setTimeout(()=>f.classList.remove('shake','hit'),500)}
+function fighter(prefix, side, key){
+  const m = side.mon; if (!m) return;
+  $(prefix+'Name').textContent = m.name; $(prefix+'Lv').textContent = 'Lv. ' + m.lv;
+  const s = $(prefix+'Sprite'); if (m.art && s.getAttribute('src') !== m.art) s.src = m.art; s.alt = m.name;
+  const f = Math.max(0, m.hp / Math.max(1, m.maxhp)), bar = $(prefix+'HpBar');
+  bar.style.width = (f*100)+'%'; bar.className = 'hp-fill' + (f<=.25?' low':f<=.5?' mid':'');
+  $(prefix+'HpText').textContent = m.hp + '/' + m.maxhp;
+  $(prefix+'Fighter').classList.toggle('faint', !!m.fainted);
+  const k = key + ':' + m.name;
+  if (!first && prevHp[k] != null && m.hp < prevHp[k]) fx(prefix, prevHp[k] - m.hp);
+  prevHp[k] = m.hp;
+  $(prefix+'Status').textContent = m.name + ' · ' + (m.fainted ? 'Fainted' : m.status ? m.status.toUpperCase() : 'Ready');
+}
+function render(d){
+  const me = d.you >= 0 ? d.you : 0, foe = 1 - me;
+  $('title').textContent = d.sides[0].name + ' vs ' + d.sides[1].name;
+  $('sub').textContent = d.over ? (d.result || 'The battle is over.') : d.you >= 0 ? 'Pick a move. The turn plays out when both trainers have chosen.' : 'You are watching this battle.';
+  $('who').textContent = d.over ? 'Finished' : d.you >= 0 ? 'You: ' + d.sides[me].name : 'Spectating';
+  $('roundLabel').textContent = 'Turn ' + (d.turn + 1);
+  $('youLabel').textContent = d.sides[me].name + ' · ' + d.sides[me].left + '/' + d.sides[me].total + ' left';
+  $('foeLabel').textContent = d.sides[foe].name + ' · ' + d.sides[foe].left + '/' + d.sides[foe].total + ' left';
+  fighter('player', d.sides[me], 'p' + me); fighter('enemy', d.sides[foe], 'p' + foe);
+  const mv = $('moves'); mv.innerHTML = '';
+  const canAct = d.you >= 0 && !d.over && !d.mustSwitch && !d.picked;
+  for (const m of d.moves) {
+    const b = document.createElement('button'); b.className = 'move'; b.disabled = !canAct;
+    const col = TC[m.type] || '#e11d3f';
+    b.innerHTML = '<span class="type-icon" style="background:'+col+'22;color:'+col+'">✦</span><span class="move-copy"><strong>'+esc(m.name)+'</strong><small>'+esc(m.type.toUpperCase())+' · '+esc(m.cls||'')+'</small></span><span class="power">'+(m.power||'—')+'</span>';
+    b.onclick = () => act({t:'move', i:m.i}); mv.appendChild(b);
+  }
+  $('turnHint').textContent = d.over ? 'Battle finished' : d.you < 0 ? 'Spectating' : d.mustSwitch ? 'Choose your next Pokémon' : d.picked ? 'Move locked in · waiting for your opponent' : 'Your turn · select a move';
+  $('switchBtn').disabled = !(d.you >= 0 && !d.over && (d.mustSwitch || !d.picked));
+  $('forfeitBtn').disabled = !(d.you >= 0 && !d.over);
+  const log = $('battleLog');
+  for (const h of d.hist) if (h.n > lastSeq) { const p = document.createElement('p'); p.style.whiteSpace = 'pre-line'; p.textContent = h.t; log.appendChild(p); lastSeq = h.n; }
+  while (log.children.length > 40) log.firstElementChild.remove(); log.scrollTop = log.scrollHeight;
+  if (d.mustSwitch) openSwitch(d, true);
+  if (d.over && !shown) {
+    shown = true; const win = d.you >= 0 && d.winner === d.you;
+    $('resultIcon').textContent = d.you < 0 ? '🏁' : win ? '🏆' : '⚡';
+    $('resultTitle').textContent = d.you < 0 ? 'Battle over' : win ? 'Victory!' : 'Defeat';
+    $('resultText').textContent = d.result || '';
+    setTimeout(() => $('resultModal').classList.add('open'), 900);
+  }
+  first = false;
+}
+function openSwitch(d, forced){
+  const box = $('starterSelect'); box.innerHTML = '';
+  d.sides[d.you].team.forEach((p, i) => {
+    const b = document.createElement('button'); b.className = 'starter'; b.disabled = p.fainted || i === d.sides[d.you].active;
+    b.innerHTML = '<img src="'+(p.art||'')+'" alt=""><span>'+esc(p.name)+'</span><small>'+(p.fainted?'Fainted':p.hp+'/'+p.maxhp+' HP')+'</small>';
+    b.onclick = () => { $('switchModal').classList.remove('open'); act({t:'switch', i}); }; box.appendChild(b);
+  });
+  $('switchHint').textContent = forced ? 'Your Pokémon fainted. Pick the next one.' : 'Switching uses your turn.';
+  $('cancelSwitch').hidden = !!forced; $('switchModal').classList.add('open');
+}
+async function call(path, opt){
+  const r = await fetch(API + path, Object.assign({credentials:'same-origin'}, opt));
+  const d = await r.json().catch(() => ({error:'The server sent an unreadable reply.'}));
+  if (!r.ok) { const e = new Error(d.error || 'Request failed.'); e.status = r.status; throw e; }
+  return d;
+}
+async function act(a){
+  if (busy) return; busy = true;
+  try { st = await call('/act', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(a)}); render(st); }
+  catch (e) { toast(e.message); } finally { busy = false; }
+}
+async function poll(){
+  if (!busy) try { st = await call(''); render(st); }
+  catch (e) {
+    if (e.status === 401) { $('sub').innerHTML = 'Sign in to join this battle. <a href="/login">Log in</a>'; return; }
+    if (e.status === 404) { $('sub').textContent = e.message; return; }
+  }
+  if (!st || !st.over) setTimeout(poll, 1500);
+}
+$('switchBtn').onclick = () => { if (st) openSwitch(st, st.mustSwitch); };
+$('cancelSwitch').onclick = () => $('switchModal').classList.remove('open');
+$('closeModalBtn').onclick = () => $('resultModal').classList.remove('open');
+$('forfeitBtn').onclick = () => { if (confirm('Forfeit this battle?')) act({t:'forfeit'}); };
+if (!room) $('sub').textContent = 'No battle room in this link. Start one from WhatsApp with .challenge @user.'; else poll();
+})();
 </script>
 </body></html>

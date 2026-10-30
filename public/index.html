@@ -2,190 +2,183 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#090909">
-<meta name="description" content="The Black Knights — a Code Geass-inspired WhatsApp bot. Commands, features, and community.">
-<title>The Black Knights — WhatsApp Bot</title>
-<style>
-:root{--bg:#090909;--panel:#111;--panel2:#151515;--line:#292929;--white:#f4f2f0;--muted:#a19b9b;--red:#b71932;--red2:#e52d49;--green:#8bc9a0;--amber:#e5b567}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.6}a{color:inherit;text-decoration:none}button,input{font:inherit}.wrap{width:min(1120px,calc(100% - 40px));margin:auto}.topline{height:3px;background:linear-gradient(90deg,#5c0918,var(--red2),#5c0918)}header{position:sticky;top:0;z-index:10;background:rgba(9,9,9,.88);backdrop-filter:blur(14px);border-bottom:1px solid #202020}.nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:24px}.brand{display:flex;align-items:center;gap:12px;font-weight:850;letter-spacing:.13em;font-size:13px}.sigil{display:grid;place-items:center;width:37px;height:37px;border:1px solid #702033;color:#f3dce0;font-family:Georgia,serif;font-size:22px;transform:rotate(45deg);background:#170b0e}.sigil span{transform:rotate(-45deg)}.navlinks{display:flex;align-items:center;gap:27px;color:#c1baba;font-size:13px}.navlinks a:hover{color:white}.nav-cta,.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid #393333;padding:11px 16px;font-size:13px;font-weight:750;transition:.2s;cursor:pointer;background:transparent;color:var(--white);border-radius:12px}.nav-cta:hover,.btn:hover{border-color:var(--red2);transform:translateY(-1px)}.btn-primary{background:var(--red);border-color:var(--red);color:#fff}.btn-primary:hover{background:#d0203d;border-color:#d0203d}.hero{position:relative;overflow:hidden;padding:100px 0 82px;border-bottom:1px solid #1d1d1d;background:radial-gradient(ellipse at 78% 35%,rgba(139,13,39,.17),transparent 37%),linear-gradient(115deg,#090909 45%,#10090b)}.hero:after{content:"黒の騎士団";position:absolute;right:-12px;top:10px;font-size:clamp(100px,18vw,230px);font-weight:900;letter-spacing:-.1em;color:rgba(255,255,255,.025);writing-mode:vertical-rl;pointer-events:none}.hero-grid{display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:60px;position:relative;z-index:1}.eyebrow{display:flex;align-items:center;gap:10px;color:#e05b70;font-size:11px;font-weight:850;letter-spacing:.22em;text-transform:uppercase}.eyebrow:before{content:"";width:25px;height:1px;background:var(--red2)}h1{font-size:clamp(43px,6.3vw,76px);line-height:1.03;letter-spacing:-.055em;margin:23px 0 20px;font-weight:900}h1 em{font-style:normal;color:var(--red2)}.hero p{max-width:550px;color:#b6aeae;font-size:16px;line-height:1.85;margin:0}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}.micro{display:flex;gap:18px;flex-wrap:wrap;margin-top:27px;color:#8d8585;font-size:11px;letter-spacing:.04em}.micro span:before{content:"•";color:var(--red2);margin-right:7px}.crest-card{min-height:300px;display:grid;place-items:center;position:relative;border:1px solid #322126;background:linear-gradient(145deg,rgba(45,10,18,.55),rgba(15,15,15,.3));clip-path:polygon(0 0,88% 0,100% 12%,100% 100%,12% 100%,0 88%)}.crest-card:before,.crest-card:after{content:"";position:absolute;border:1px solid rgba(195,35,64,.25);width:210px;height:210px;transform:rotate(45deg)}.crest-card:after{width:160px;height:160px;border-color:rgba(255,255,255,.12)}.crest{position:relative;z-index:1;font-family:Georgia,serif;font-size:105px;line-height:1;color:#eee;text-shadow:0 0 35px rgba(216,30,61,.25)}.crest-caption{position:absolute;bottom:20px;left:22px;right:22px;display:flex;justify-content:space-between;font-size:10px;letter-spacing:.16em;color:#a99b9d;text-transform:uppercase}.section{padding:76px 0}.section-head{display:flex;justify-content:space-between;align-items:end;gap:25px;margin-bottom:28px}.kicker{color:var(--red2);font-size:10px;font-weight:850;letter-spacing:.2em;text-transform:uppercase}.section h2{font-size:clamp(28px,4vw,40px);letter-spacing:-.04em;line-height:1.15;margin:9px 0 0}.section-head p{max-width:390px;margin:0;color:var(--muted);font-size:13px}.status{display:inline-flex;align-items:center;gap:7px;padding:5px 9px;border:1px solid #333;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#c7c0c0;border-radius:999px}.status:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}.available{color:var(--green);border-color:#244331}.development{color:var(--amber);border-color:#4c3920}.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.feature{border:1px solid var(--line);background:linear-gradient(145deg,#121212,#0d0d0d);padding:23px;min-height:174px}.feature-top{display:flex;justify-content:space-between;gap:10px;align-items:center}.feature-icon{font-size:20px;color:#df4c65}.feature h3{font-size:16px;margin:18px 0 7px}.feature p{font-size:12px;color:var(--muted);margin:0;line-height:1.8}.commands{background:#0e0e0e;border-top:1px solid #1d1d1d;border-bottom:1px solid #1d1d1d}.command-tools{display:flex;gap:10px;margin-bottom:18px}.search{background:#101010;border:1px solid #333;color:white;padding:12px 14px;width:min(100%,350px);outline:none;border-radius:12px}.search:focus{border-color:var(--red2)}.command-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.command{display:flex;align-items:center;justify-content:space-between;gap:16px;border:1px solid #292929;background:#111;padding:15px 16px}.command code{color:#f4a0ae;font-size:13px;font-weight:750}.command small{display:block;color:#9c9595;font-size:11px;margin-top:4px}.copy{border:1px solid #363030;color:#bcb4b4;background:transparent;padding:7px 10px;cursor:pointer;font-size:10px;border-radius:9px;white-space:nowrap}.copy:hover{border-color:var(--red2);color:white}.empty{display:none;color:var(--muted);font-size:13px;padding:20px 0}.credits{display:grid;grid-template-columns:1fr 1fr;gap:16px}.credit-box{padding:25px;border:1px solid #2a2a2a;background:#101010}.credit-box h3{margin:0 0 7px;font-size:16px}.credit-box p{margin:0;color:var(--muted);font-size:13px}.credit-label{color:#e15a71;font-size:10px;letter-spacing:.17em;text-transform:uppercase;margin-bottom:10px}.community{padding:54px 0}.community-box{border:1px solid #51202b;background:radial-gradient(ellipse at 90% 0%,rgba(173,20,48,.18),transparent 45%),#100d0e;padding:38px;display:flex;align-items:center;justify-content:space-between;gap:25px}.community-box h2{font-size:clamp(25px,4vw,36px);line-height:1.2;letter-spacing:-.04em;margin:8px 0}.community-box p{margin:0;color:#b5a9aa;font-size:13px;max-width:540px}.community-actions{display:flex;gap:10px;flex-wrap:wrap;flex-shrink:0}footer{border-top:1px solid #222;padding:23px 0;color:#807878;font-size:11px}.footer-inner{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}.footer-brand{color:#d6cece;letter-spacing:.13em;font-weight:800}.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.76);display:none;place-items:center;padding:20px;z-index:30}.modal-backdrop.open{display:grid}.modal{width:min(440px,100%);background:#111;border:1px solid #4a242c;padding:25px;box-shadow:0 20px 80px #000}.modal h3{margin:0 0 8px;font-size:21px}.modal p{color:#b3aaaa;font-size:13px;margin:0 0 20px}.modal code{color:#f4a0ae}.modal-actions{display:flex;justify-content:flex-end;gap:9px}.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#f4f2f0;color:#111;padding:10px 15px;font-size:12px;font-weight:700;transition:.2s;z-index:40}.toast.show{opacity:1;transform:translate(-50%,0)}@media(max-width:760px){.wrap{width:min(100% - 30px,600px)}.nav{height:66px}.navlinks{display:none}.nav-cta{padding:9px 11px;font-size:11px}.hero{padding:70px 0 58px}.hero-grid{grid-template-columns:1fr;gap:35px}.hero p{font-size:14px}.crest-card{min-height:230px}.crest{font-size:82px}.section{padding:57px 0}.section-head{align-items:flex-start;flex-direction:column}.section-head p{margin-top:0}.feature-grid{grid-template-columns:1fr 1fr}.feature{padding:17px;min-height:170px}.feature h3{font-size:14px}.command-grid{grid-template-columns:1fr}.credits{grid-template-columns:1fr}.community-box{padding:26px;align-items:flex-start;flex-direction:column}.community-actions{width:100%}.community-actions .btn{flex:1}}@media(max-width:420px){.feature-grid{grid-template-columns:1fr}.feature{min-height:0}.actions .btn{flex:1}.brand{font-size:11px;letter-spacing:.08em}.nav-cta{font-size:10px}.command{padding:13px 11px}.command code{font-size:12px}}
-
-.nav-actions{display:flex;align-items:center;gap:8px}.nav-cta{border-radius:999px;padding:10px 15px}.signup-trigger{background:var(--red);border-color:var(--red);color:white}.signup-trigger:hover{background:#d0203d;border-color:#d0203d}
-.auth-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(9px);display:none;place-items:center;padding:18px;z-index:50;overflow-y:auto}.auth-backdrop.open{display:grid}.auth-panel{width:min(440px,100%);position:relative;background:linear-gradient(145deg,#151112,#0c0c0c);border:1px solid #4a242c;border-radius:18px;padding:28px;box-shadow:0 25px 90px #000}.auth-close{position:absolute;right:15px;top:15px;border:1px solid #393030;border-radius:50%;width:34px;height:34px;color:#ddd;background:#111;cursor:pointer}.auth-mark{width:45px;height:45px;border:1px solid #702033;border-radius:13px;display:grid;place-items:center;color:#f3dce0;background:#170b0e;font-size:23px;margin-bottom:22px}.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:4px;background:#090909;border:1px solid #292929;border-radius:12px;margin:21px 0}.auth-tab{border:0;background:transparent;color:#9e9696;padding:10px;border-radius:9px;font-weight:750;font-size:12px;cursor:pointer}.auth-tab.active{background:#321019;color:white}.auth-panel h2{font-size:27px;line-height:1.2;letter-spacing:-.04em;margin:8px 0}.auth-subtitle{font-size:13px;color:#aaa0a0;margin:0}.auth-form{display:grid;gap:13px}.auth-field{display:grid;gap:6px}.auth-field label{font-size:11px;color:#d5cdcd;font-weight:700}.auth-field input{width:100%;background:#0b0b0b;border:1px solid #353030;border-radius:10px;padding:12px 13px;color:white;outline:none}.auth-field input:focus{border-color:#bd2943}.auth-submit{width:100%;border-radius:12px;margin-top:5px}.auth-note{font-size:11px;color:#8f8585;margin:14px 0 0;line-height:1.7}.auth-feedback{display:none;padding:10px 12px;border:1px solid #6a4a25;background:#21180c;color:#e8c78f;font-size:12px;border-radius:9px}.auth-feedback.show{display:block}.auth-disclaimer{margin-top:17px;padding-top:14px;border-top:1px solid #2a2525;color:#8f8585;font-size:10px;line-height:1.7}.navlinks{margin-left:auto}.nav-actions{flex-shrink:0}
-@media(max-width:760px){.nav{gap:10px}.navlinks{display:none}.nav-actions{margin-left:auto}.nav-cta{padding:9px 12px;font-size:10px}.auth-panel{padding:24px 20px}}
-
-
-.text-auth-switch{border:0;background:transparent;color:#f08a9b;text-decoration:underline;cursor:pointer;font:inherit;padding:0}
-
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060609">
+<meta name="description" content="The Black Knights: a community hub for anime fans. Build your wallet, level up your profile and battle with Pokémon.">
+<title>The Black Knights</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
 </head>
 <body>
-<div class="topline"></div>
-<header><div class="wrap nav">
-<a class="brand" href="#home" aria-label="The Black Knights home"><span class="sigil"><span>♞</span></span><span>Tʜᴇ Bʟᴀᴄᴋ Kɴɪɢʜᴛꜱ</span></a>
-<nav class="navlinks" aria-label="Main navigation"><a href="#about">About</a><a href="#features">Features</a><a href="#commands">Commands</a><a href="#credits">Credits</a></nav>
-<div class="nav-actions"><button class="nav-cta login-trigger" data-auth="login">LOG IN</button><button class="nav-cta signup-trigger" data-auth="signup">SIGN UP ↗</button></div>
+<header class="site-header"><div class="wrap nav">
+  <a class="brand" href="/" aria-label="The Black Knights home"><span class="sigil">♞</span><span>Black Knights<small>COMMUNITY HUB</small></span></a>
+  <nav class="links" aria-label="Main">
+    <a href="/" class="on">Home</a>
+    <a href="#features">Features</a>
+    <div class="dd"><button type="button" aria-haspopup="true">Pokémon</button>
+      <div class="dd-menu"><a href="/pokemon/">Pokédex<small>Browse types, stats and abilities</small></a><a href="/poke-battle">Battle Arena<small>Take your team into a fight</small></a></div></div>
+    <a href="#credits">Credits</a>
+    <a href="#community">Community</a>
+  </nav>
+  <div class="nav-actions" id="navActions">
+    <button class="btn sm" data-auth="login" id="loginBtn">Log in</button>
+    <button class="btn sm primary" data-auth="signup" id="signupBtn">Sign up</button>
+    <a class="profile-btn keep" id="profileBtn" href="/dashboard" hidden><i id="profileInitial">B</i><span class="t">Profile</span></a>
+  </div>
+  <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><span></span></button>
 </div></header>
-<main id="home">
-<section class="hero"><div class="wrap hero-grid">
-<div><div class="eyebrow">A WhatsApp bot · Code Geass inspired</div><h1>Command the chat.<br><em>Change the game.</em></h1><p>Meet <strong>Tʜᴇ Bʟᴀᴄᴋ Kɴɪɢʜᴛꜱ</strong>, a WhatsApp bot built for anime communities, group utilities, and a little strategic chaos. Your orders start here.</p>
-<div class="actions"><button class="btn btn-primary" data-config="connect">CONNECT TO WHATSAPP ↗</button><a class="btn" href="#commands">EXPLORE COMMANDS ↓</a></div>
-<div class="micro"><span>Anime-inspired</span><span>Made for WhatsApp</span><span>Built in progress</span></div></div>
-<div class="crest-card" aria-label="Black Knights emblem"><div class="crest">♞</div><div class="crest-caption"><span>Order of the Black Knights</span><span>Zero / 01</span></div></div>
-</div></section>
-<section class="section" id="about"><div class="wrap section-head"><div><div class="kicker">01 / The mission</div><h2>Not just another bot.</h2></div><p>Inspired by the rebellion, strategy, and atmosphere of Code Geass. Designed as a practical community bot, not a cluttered command dump.</p></div></section>
-<section class="section" id="features" style="padding-top:0"><div class="wrap"><div class="section-head"><div><div class="kicker">02 / Capabilities</div><h2>What’s in the arsenal.</h2></div><p>Feature status is shown honestly. Planned features are not presented as live functionality.</p></div>
-<div class="feature-grid">
-<article class="feature"><div class="feature-top"><span class="feature-icon">⌘</span><span class="status available">Available</span></div><h3>Command Menu</h3><p>Browse the command list and copy command names for quick reference.</p></article>
-<article class="feature"><div class="feature-top"><span class="feature-icon">◈</span><span class="status development">In development</span></div><h3>Group Utilities</h3><p>Planned moderation and helpful tools for keeping community chats organized.</p></article>
-<article class="feature"><div class="feature-top"><span class="feature-icon">✦</span><span class="status development">In development</span></div><h3>Anime Experience</h3><p>Anime-themed interactions and community commands are planned for a future release.</p></article>
-<article class="feature"><div class="feature-top"><span class="feature-icon">⚑</span><span class="status development">In development</span></div><h3>Admin Controls</h3><p>Planned group-owner controls, with permissions designed to keep actions responsible.</p></article>
-<article class="feature"><div class="feature-top"><span class="feature-icon">↗</span><span class="status development">Setup required</span></div><h3>WhatsApp Pairing</h3><p>Pairing depends on the bot host and session system. A live connection link has not been configured yet.</p></article>
-<article class="feature"><div class="feature-top"><span class="feature-icon">◎</span><span class="status available">Available</span></div><h3>Mobile-first Website</h3><p>Lightweight layout, searchable commands, and copy buttons work on phones and desktop.</p></article>
-</div></div></section>
-<section class="section commands" id="commands"><div class="wrap"><div class="section-head"><div><div class="kicker">03 / Command terminal</div><h2>Command menu.</h2></div><p>These are proposed command names for the website preview. Only mark a command live after it exists in the bot code.</p></div>
-<div class="command-tools"><input class="search" id="commandSearch" type="search" placeholder="Search commands..." aria-label="Search commands"></div>
-<div class="command-grid" id="commandGrid">
-<div class="command" data-search="help menu commands"><div><code>.menu</code><small>Show the command menu · planned</small></div><button class="copy" data-copy=".menu">COPY</button></div>
-<div class="command" data-search="ping status response"><div><code>.ping</code><small>Check bot response · planned</small></div><button class="copy" data-copy=".ping">COPY</button></div>
-<div class="command" data-search="about info bot"><div><code>.about</code><small>Learn about the bot · planned</small></div><button class="copy" data-copy=".about">COPY</button></div>
-<div class="command" data-search="owner developer creator"><div><code>.owner</code><small>Show developer information · planned</small></div><button class="copy" data-copy=".owner">COPY</button></div>
-<div class="command" data-search="group rules guidelines"><div><code>.rules</code><small>Display group rules · planned</small></div><button class="copy" data-copy=".rules">COPY</button></div>
-<div class="command" data-search="sticker image media"><div><code>.sticker</code><small>Create a sticker from supported media · planned</small></div><button class="copy" data-copy=".sticker">COPY</button></div>
-</div><p class="empty" id="emptyState">No commands match that search.</p></div></section>
-<section class="section" id="credits"><div class="wrap"><div class="section-head"><div><div class="kicker">04 / The people behind it</div><h2>Credits & command.</h2></div><p>A project is only as good as the people who build and maintain it.</p></div>
-<div class="credits">
-  <div class="credit-box">
-    <div class="credit-label">Project / Bot</div>
-    <h3>Tʜᴇ Bʟᴀᴄᴋ Kɴɪɢʜᴛꜱ</h3>
-    <p>
-      A fan-inspired WhatsApp bot concept drawing from the world
-      and atmosphere of Code Geass.
-    </p>
-  </div>
 
-  <div class="credit-box">
-    <div class="credit-label">Developer</div>
-    <h3>Mr. Ryuk</h3>
-    <p>
-      Designed and developed by Mr. Ryuk, the creator behind
-      The Black Knights WhatsApp bot project.
-    </p>
-  </div>
+<div class="drawer" id="drawer">
+  <a href="/">Home</a><a href="#features">Features</a>
+  <div class="lbl">POKÉMON</div><div class="sub"><a href="/pokemon/">Pokédex</a><a href="/poke-battle">Battle Arena</a></div>
+  <a href="#credits">Credits</a><a href="#community">Community</a>
+  <div id="drawerGuest"><button class="btn" data-auth="login">Log in</button><button class="btn primary" data-auth="signup">Create account</button></div>
+  <a class="btn primary" id="drawerProfile" href="/dashboard" hidden>Open my profile</a>
 </div>
-<section class="community" id="community"><div class="wrap"><div class="community-box"><div><div class="kicker">05 / Stand with the order</div><h2>The rebellion starts with a message.</h2><p>Connect to the bot or join the community once the official WhatsApp links are added. The buttons will explain what is missing until then.</p></div><div class="community-actions"><button class="btn btn-primary" data-config="connect">CONNECT BOT ↗</button><button class="btn" data-config="community">JOIN COMMUNITY ↗</button></div></div></div></section>
+
+<main>
+<section class="hero"><div class="wrap hero-grid">
+  <div>
+    <span class="tag">Anime community · Economy · Pokémon</span>
+    <h1>Join the order.<span class="out">Rule the ranks.</span></h1>
+    <p class="lead">One account for your wallet, your level and your Pokémon team. Climb the ranks of the Black Knights and prove you belong at the top.</p>
+    <div class="cta-row" id="heroCta">
+      <button class="btn primary" data-auth="signup" id="heroSignup">Create your account</button>
+      <a class="btn" href="/pokemon/">Open the Pokédex</a>
+    </div>
+    <div class="proof"><div><b>Wallet &amp; bank</b>Earn and save coins</div><div><b>Levels &amp; XP</b>Grow your profile</div><div><b>Pokémon arena</b>Battle and collect</div></div>
+  </div>
+  <div class="stage" aria-hidden="false">
+    <div class="ring"></div><div class="ring r2"></div>
+    <div class="portrait"><img src="/assets/lelouch.jpg" alt="Lelouch with his Geass glowing red" width="736" height="736" fetchpriority="high"></div>
+    <div class="chip c2"><i>⚔</i><div>Pokémon Arena<small>Battle ready</small></div></div>
+    <div class="chip c1"><i>✦</i><div>Level up<small>Your profile, your rank</small><div class="xpbar"><b></b></div></div></div>
+  </div>
+</div></section>
+
+<div class="strip" aria-hidden="true"><div class="strip-track">
+  <span>Wallet</span><span>Bank</span><span>Levels</span><span>Pokédex</span><span>Battle Arena</span><span>Community</span><span>Black Knights</span>
+  <span>Wallet</span><span>Bank</span><span>Levels</span><span>Pokédex</span><span>Battle Arena</span><span>Community</span><span>Black Knights</span>
+</div></div>
+
+<section class="section" id="features"><div class="wrap">
+  <div class="sec-head"><h2>Everything you need to rise.</h2><p>Make an account once and your progress follows you across the whole site.</p></div>
+  <div class="bento">
+    <a class="card art b-lg" href="/poke-battle"><span class="pill">Play now</span><h3>Battle Arena</h3><p>Pick your Pokémon, face an opponent and fight it out turn by turn.</p><span class="link-arrow">Enter the arena <span>→</span></span></a>
+    <article class="card b-md"><div class="ico">◈</div><h3>Member profile</h3><p>Your name, level and XP all in one clean dashboard.</p></article>
+    <article class="card b-half"><div class="ico">₦</div><h3>Wallet &amp; bank</h3><p>Keep coins on hand or stash them safely in the bank. Track your gems too.</p></article>
+    <a class="card b-half" href="/pokemon/"><div class="ico">◎</div><h3>Pokédex</h3><p>Look up any Pokémon: types, base stats and abilities, searchable in seconds.</p><span class="link-arrow">Browse Pokémon <span>→</span></span></a>
+  </div>
+</div></section>
+
+<section class="section" style="padding-top:0"><div class="wrap">
+  <div class="sec-head"><h2>Start in three steps.</h2></div>
+  <div class="steps">
+    <div class="step"><h3>Create your account</h3><p>Sign up with your phone number and a password. It takes under a minute.</p></div>
+    <div class="step"><h3>Open your profile</h3><p>See your wallet, bank, level and XP any time from your dashboard.</p></div>
+    <div class="step"><h3>Play and climb</h3><p>Browse the Pokédex, jump into battles and keep levelling up.</p></div>
+  </div>
+</div></section>
+
+<section class="section" id="credits" style="padding-top:0"><div class="wrap">
+  <div class="sec-head"><h2>Built by the community.</h2><p>A fan project made with care.</p></div>
+  <div class="credits">
+    <div class="card"><div class="ico">♞</div><h3>The Black Knights</h3><p>A fan-inspired anime community drawing on the world and atmosphere of Code Geass.</p></div>
+    <div class="card"><div class="ico">✎</div><h3>Mr. Ryuk</h3><p>Designer and developer of The Black Knights and everything you see here.</p></div>
+  </div>
+</div></section>
+
+<section class="section" id="community" style="padding-top:0"><div class="wrap">
+  <div class="cta-box">
+    <div><h2>The rebellion needs you.</h2><p>Join the community to meet other members, trade ideas and play together.</p></div>
+    <button class="btn primary" id="communityBtn">Join the community</button>
+  </div>
+</div></section>
 </main>
-<footer><div class="wrap footer-inner"><span class="footer-brand">Tʜᴇ Bʟᴀᴄᴋ Kɴɪɢʜᴛꜱ</span><span>Unofficial fan-inspired project · Not affiliated with Code Geass</span><span>© <span id="year"></span> The Black Knights</span></div></footer>
+
+<footer><div class="wrap foot"><span>© <span id="year"></span> The Black Knights</span><span>Unofficial fan project · Not affiliated with Code Geass or Pokémon</span></div></footer>
 
 <div class="auth-backdrop" id="authBackdrop" role="dialog" aria-modal="true" aria-labelledby="authTitle">
   <section class="auth-panel">
-    <button class="auth-close" id="authClose" aria-label="Close login and sign up">×</button>
-    <div class="auth-mark">♞</div>
-    <div class="kicker">The Black Knights / Member access</div>
-    <div class="auth-tabs" role="tablist" aria-label="Account options">
-      <button class="auth-tab active" type="button" data-auth-tab="login" role="tab" aria-selected="true">LOG IN</button>
-      <button class="auth-tab" type="button" data-auth-tab="signup" role="tab" aria-selected="false">CREATE ACCOUNT</button>
+    <button class="auth-close" id="authClose" aria-label="Close">×</button>
+    <div class="auth-tabs" role="tablist">
+      <button class="auth-tab active" type="button" data-auth-tab="login" role="tab">Log in</button>
+      <button class="auth-tab" type="button" data-auth-tab="signup" role="tab">Create account</button>
     </div>
     <h2 id="authTitle">Welcome back.</h2>
-    <p class="auth-subtitle" id="authSubtitle">Return to the order.</p>
-    <form class="auth-form" id="authForm">
-      <div class="auth-field" id="nameField" hidden><label for="authName">DISPLAY NAME</label><input id="authName" name="name" autocomplete="nickname" placeholder="What should we call you?"></div>
-      <div class="auth-field"><label for="authEmail">PHONE NUMBER</label><input id="authEmail" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="2348012345678"></div>
-      <div class="auth-field"><label for="authPassword">PASSWORD</label><input id="authPassword" name="password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters"></div>
-      <div class="auth-field" id="confirmField" hidden><label for="authConfirm">CONFIRM PASSWORD</label><input id="authConfirm" name="confirm" type="password" autocomplete="new-password" minlength="8" placeholder="Enter your password again"></div>
-      <div class="auth-feedback" id="authFeedback" role="status" aria-live="polite"></div>
-      <button class="btn btn-primary auth-submit" id="authSubmit" type="submit">LOG IN ↗</button>
+    <p class="auth-sub" id="authSubtitle">Log in to open your profile.</p>
+    <form class="auth-form" id="authForm" style="margin-top:22px">
+      <div class="field" id="nameField" hidden><label for="authName">Display name</label><input id="authName" name="name" autocomplete="nickname" maxlength="32" placeholder="What should we call you?"></div>
+      <div class="field"><label for="authPhone">Phone number</label><input id="authPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="2348012345678"></div>
+      <div class="field"><label for="authPassword">Password</label><input id="authPassword" name="password" type="password" autocomplete="current-password" minlength="10" required placeholder="Your password"></div>
+      <div class="field" id="confirmField" hidden><label for="authConfirm">Confirm password</label><input id="authConfirm" name="confirm" type="password" autocomplete="new-password" minlength="10" placeholder="Enter it again"></div>
+      <div class="feedback" id="authFeedback" role="status" aria-live="polite"></div>
+      <button class="btn primary" id="authSubmit" type="submit" style="width:100%">Log in</button>
     </form>
-    <p class="auth-note" id="authSwitchNote">New to the order? <button type="button" class="text-auth-switch" data-auth-tab="signup">Create an account</button></p>
-    <div class="auth-disclaimer">Your password is securely hashed. Use the phone number associated with your Black Knights account.</div>
+    <p class="auth-note" id="authSwitchNote"></p>
   </section>
 </div>
-
-<div class="modal-backdrop" id="configModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><div class="kicker">Configuration needed</div><h3 id="modalTitle">Link not configured</h3><p id="modalText">Add the official destination in the website code before publishing.</p><div class="modal-actions"><button class="btn" id="closeModal">CLOSE</button><button class="btn btn-primary" id="copyConfig">COPY SETUP NOTE</button></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/config.js"></script>
 <script>
-const modal=document.getElementById('configModal'),modalTitle=document.getElementById('modalTitle'),modalText=document.getElementById('modalText'),copyConfig=document.getElementById('copyConfig');let currentConfig='';
-const setupNotes={connect:{title:'WhatsApp connection not configured',text:'The bot needs a live host and an official pairing or connect URL. Add it to the CONNECT_URL constant in this file before publishing.',note:'TODO: Set CONNECT_URL to the official, secure WhatsApp bot pairing URL.'},community:{title:'Community invite not configured',text:'Add the official WhatsApp group or community invite URL to the COMMUNITY_URL constant before publishing.',note:'TODO: Set COMMUNITY_URL to the official WhatsApp community invite URL.'}};
-/* Add real, trusted links here before launch. Keep blank until verified. */
-const CONNECT_URL='';
-const COMMUNITY_URL='';
-function showModal(type){const cfg=setupNotes[type];currentConfig=cfg.note;modalTitle.textContent=cfg.title;modalText.textContent=cfg.text;modal.classList.add('open');document.getElementById('closeModal').focus()}
-document.querySelectorAll('[data-config]').forEach(btn=>btn.addEventListener('click',()=>{const type=btn.dataset.config,url=type==='connect'?CONNECT_URL:COMMUNITY_URL;if(url){window.open(url,'_blank','noopener,noreferrer')}else showModal(type)}));
-document.getElementById('closeModal').addEventListener('click',()=>modal.classList.remove('open'));
-modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('open')});
-function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.__toastTimer);window.__toastTimer=setTimeout(()=>t.classList.remove('show'),1800)}
-async function copyText(value){try{await navigator.clipboard.writeText(value);toast('Copied: '+value)}catch(e){const area=document.createElement('textarea');area.value=value;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();const ok=document.execCommand('copy');area.remove();toast(ok?'Copied: '+value:'Copy unavailable. Select and copy manually.')}}
-document.querySelectorAll('[data-copy]').forEach(btn=>btn.addEventListener('click',()=>copyText(btn.dataset.copy)));
-copyConfig.addEventListener('click',()=>copyText(currentConfig));
-const search=document.getElementById('commandSearch'),commands=[...document.querySelectorAll('.command')],empty=document.getElementById('emptyState');
-search.addEventListener('input',()=>{const q=search.value.trim().toLowerCase();let shown=0;commands.forEach(c=>{const match=(c.dataset.search+' '+c.innerText).toLowerCase().includes(q);c.style.display=match?'flex':'none';if(match)shown++});empty.style.display=shown?'none':'block'});
+(()=>{
+const $=id=>document.getElementById(id);
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(window.__t);window.__t=setTimeout(()=>t.classList.remove('show'),2200)}
+$('year').textContent=new Date().getFullYear();
 
-const authBackdrop=document.getElementById('authBackdrop');
-const authForm=document.getElementById('authForm');
-let authMode='login';
-function setAuthMode(mode){
-  authMode=mode;
-  const signup=mode==='signup';
-  document.querySelectorAll('[data-auth-tab]').forEach(tab=>{const active=tab.dataset.authTab===mode;tab.classList.toggle('active',active);tab.setAttribute('aria-selected',String(active))});
-  document.getElementById('authTitle').textContent=signup?'Join the order.':'Welcome back.';
-  document.getElementById('authSubtitle').textContent=signup?'Create your Black Knights member profile.':'Return to the order.';
-  document.getElementById('nameField').hidden=!signup;
-  document.getElementById('confirmField').hidden=!signup;
-  document.getElementById('authConfirm').required=signup;
-  document.getElementById('authName').required=signup;
-  document.getElementById('authPassword').autocomplete=signup?'new-password':'current-password';
-  document.getElementById('authSubmit').textContent=signup?'CREATE ACCOUNT ↗':'LOG IN ↗';
-  document.getElementById('authSwitchNote').innerHTML=signup?'Already a member? <button type="button" class="text-auth-switch" data-auth-tab="login">Log in</button>':'New to the order? <button type="button" class="text-auth-switch" data-auth-tab="signup">Create an account</button>';
-  document.getElementById('authFeedback').classList.remove('show');
-}
-function openAuth(mode){setAuthMode(mode);authBackdrop.classList.add('open');setTimeout(()=>document.getElementById('authEmail').focus(),0)}
-document.querySelectorAll('[data-auth]').forEach(button=>button.addEventListener('click',()=>openAuth(button.dataset.auth)));
-document.addEventListener('click',event=>{const tab=event.target.closest('[data-auth-tab]');if(tab)setAuthMode(tab.dataset.authTab)});
-document.getElementById('authClose').addEventListener('click',()=>authBackdrop.classList.remove('open'));
-authBackdrop.addEventListener('click',event=>{if(event.target===authBackdrop)authBackdrop.classList.remove('open')});
-document.addEventListener('keydown',event=>{if(event.key==='Escape'){authBackdrop.classList.remove('open')}});
-async function readApiResponse(response){
-  const raw=await response.text();
-  let data;
-  try { data=JSON.parse(raw); }
-  catch {
-    if (raw.trim().startsWith('<') || /^The page/i.test(raw.trim())) {
-      throw new Error('The signup API did not return JSON. Your host may be serving this as a static page; deploy the portal backend and serve this site through it.');
-    }
-    throw new Error('The server returned an unreadable response. Please try again.');
-  }
-  if(!response.ok) throw new Error(data.error || `Request failed (${response.status}).`);
-  return data;
-}
-authForm.addEventListener('submit',async event=>{
-  event.preventDefault();
-  const feedback=document.getElementById('authFeedback');
-  const submit=document.getElementById('authSubmit');
-  feedback.classList.remove('show');
-  if(authMode==='signup'&&document.getElementById('authPassword').value!==document.getElementById('authConfirm').value){
-    feedback.textContent='Your passwords do not match. Please check them and try again.';
-    feedback.classList.add('show'); return;
-  }
-  submit.disabled=true; submit.textContent=authMode==='signup'?'CREATING ACCOUNT…':'SIGNING IN…';
-  try {
-    const response=await fetch(`/api/auth/${authMode}`,{
-      method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',
-      body:JSON.stringify({name:document.getElementById('authName').value,phone:document.getElementById('authEmail').value,password:document.getElementById('authPassword').value})
-    });
-    await readApiResponse(response);
-    feedback.textContent=authMode==='signup'?'Account created. Opening your dashboard…':'Signed in. Opening your dashboard…';
-    feedback.classList.add('show');
-    window.location.href='/dashboard';
-  } catch(error) {
-    feedback.textContent=error.message || 'Could not complete your request. Please try again.';
-    feedback.classList.add('show');
-  } finally {
-    submit.disabled=false; submit.textContent=authMode==='signup'?'CREATE ACCOUNT ↗':'LOG IN ↗';
-  }
+/* mobile menu */
+const burger=$('burger'),drawer=$('drawer');
+function setMenu(open){drawer.classList.toggle('open',open);burger.setAttribute('aria-expanded',open);document.body.style.overflow=open?'hidden':''}
+burger.addEventListener('click',()=>setMenu(!drawer.classList.contains('open')));
+drawer.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setMenu(false)));
+matchMedia('(min-width:861px)').addEventListener('change',e=>{if(e.matches)setMenu(false)});
+
+/* community link comes from config.js */
+$('communityBtn').addEventListener('click',()=>{const u=(window.BK||{}).COMMUNITY_URL;if(u)window.open(u,'_blank','noopener,noreferrer');else toast('Community link coming soon.')});
+
+/* auth modal */
+const backdrop=$('authBackdrop'),form=$('authForm');let mode='login';
+function setMode(m){mode=m;const s=m==='signup';
+ document.querySelectorAll('.auth-tab').forEach(t=>{const a=t.dataset.authTab===m;t.classList.toggle('active',a);t.setAttribute('aria-selected',a)});
+ $('authTitle').textContent=s?'Join the order.':'Welcome back.';
+ $('authSubtitle').textContent=s?'Create your Black Knights account.':'Log in to open your profile.';
+ $('nameField').hidden=!s;$('confirmField').hidden=!s;$('authConfirm').required=s;$('authName').required=s;
+ $('authPassword').autocomplete=s?'new-password':'current-password';$('authPassword').placeholder=s?'At least 10 characters':'Your password';
+ $('authSubmit').textContent=s?'Create account':'Log in';
+ $('authSwitchNote').innerHTML=s?'Already a member? <button type="button" class="link-btn" data-auth-tab="login">Log in</button>':'New here? <button type="button" class="link-btn" data-auth-tab="signup">Create an account</button>';
+ $('authFeedback').classList.remove('show')}
+function openAuth(m){setMode(m);backdrop.classList.add('open');setMenu(false);setTimeout(()=>$('authPhone').focus(),0)}
+document.querySelectorAll('[data-auth]').forEach(b=>b.addEventListener('click',()=>openAuth(b.dataset.auth)));
+document.addEventListener('click',e=>{const t=e.target.closest('[data-auth-tab]');if(t)setMode(t.dataset.authTab)});
+$('authClose').addEventListener('click',()=>backdrop.classList.remove('open'));
+backdrop.addEventListener('click',e=>{if(e.target===backdrop)backdrop.classList.remove('open')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){backdrop.classList.remove('open');setMenu(false)}});
+async function readApi(r){const raw=await r.text();let d;try{d=JSON.parse(raw)}catch{throw new Error('Could not reach the server. Please try again in a moment.')}
+ if(!r.ok)throw new Error(d.error||`Request failed (${r.status}).`);return d}
+form.addEventListener('submit',async e=>{
+ e.preventDefault();const fb=$('authFeedback'),btn=$('authSubmit');fb.classList.remove('show');
+ if(mode==='signup'&&$('authPassword').value!==$('authConfirm').value){fb.textContent='Those passwords do not match. Check them and try again.';fb.classList.add('show');return}
+ btn.disabled=true;btn.textContent=mode==='signup'?'Creating account…':'Logging in…';
+ try{await readApi(await fetch(`/api/auth/${mode}`,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({name:$('authName').value,phone:$('authPhone').value,password:$('authPassword').value})}));
+  location.href='/dashboard'}
+ catch(err){fb.textContent=err.message||'Something went wrong. Please try again.';fb.classList.add('show');btn.disabled=false;btn.textContent=mode==='signup'?'Create account':'Log in'}
 });
+if(location.pathname==='/login'||location.pathname==='/signup')openAuth(location.pathname==='/signup'?'signup':'login');
 
-if(location.pathname==='/login'||location.pathname==='/signup') openAuth(location.pathname==='/signup'?'signup':'login');
-document.getElementById('year').textContent=new Date().getFullYear();
+/* signed in? show Profile instead of Log in / Sign up */
+function showProfile(user){
+ $('loginBtn').hidden=true;$('signupBtn').hidden=true;$('profileBtn').hidden=false;
+ $('profileInitial').textContent=((user&&(user.name||user.phone))||'B').trim()[0].toUpperCase();
+ $('drawerGuest').hidden=true;$('drawerProfile').hidden=false;
+ $('heroSignup').outerHTML='<a class="btn primary" href="/dashboard">Open your profile</a>';
+}
+try{if(localStorage.getItem('bk_in'))showProfile(null)}catch{}
+fetch('/api/me',{credentials:'same-origin'}).then(r=>r.ok?r.json():(r.status===401?false:null)).then(d=>{
+ if(d&&d.user){showProfile(d.user);try{localStorage.setItem('bk_in','1')}catch{}}
+ else if(d===false){try{localStorage.removeItem('bk_in')}catch{};$('loginBtn').hidden=false;$('signupBtn').hidden=false;$('profileBtn').hidden=true;$('drawerGuest').hidden=false;$('drawerProfile').hidden=true}
+}).catch(()=>{});
+})();
 </script>
 </body></html>

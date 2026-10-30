@@ -59,7 +59,7 @@
       $('xpProgress').style.width = `${xpPercent}%`;
       $('xpProgressText').textContent = `${money(xpValue)} XP EARNED`;
       $('linkTitle').textContent = u.linked ? 'WhatsApp connected' : 'Connect your WhatsApp';
-      $('linkDescription').textContent = u.linked ? 'Your bot profile is linked to this account.' : 'Link the WhatsApp account you use with the bot to connect your bot profile.';
+      $('linkDescription').textContent = u.linked ? 'Your bot profile is linked to this account.' : 'Send any command to the bot from the number you signed up with and it links automatically. Not working? Tap Get link code.';
       $('linkStatus').textContent = u.linked ? 'CONNECTED' : 'NOT LINKED';
       $('linkStatus').classList.toggle('online', u.linked);
       setLinked(u.linked);

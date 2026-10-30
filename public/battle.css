@@ -21,7 +21,7 @@
 .fighter.shake .pokemon-art{animation:shake .45s}.fighter.hit .pokemon-art{filter:drop-shadow(0 0 20px #ff4a67) brightness(1.6)}
 @keyframes shake{20%{transform:translateX(-12px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
 .fighter.faint .pokemon-art{animation:none;opacity:.25;transform:translateY(30px) scale(.9);filter:grayscale(1);transition:all .7s}
-.damage{position:absolute;top:30%;left:50%;transform:translateX(-50%);font-family:var(--head);font-weight:700;font-size:26px;color:#ff6b81;text-shadow:0 4px 18px #000;opacity:0;pointer-events:none;z-index:4}
+.damage{position:absolute;top:30%;left:50%;transform:translateX(-50%);font-family:var(--head);font-weight:700;font-size:26px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.9),0 0 2px #000;opacity:0;pointer-events:none;z-index:4}
 .damage.show{animation:dmg .9s ease-out}
 @keyframes dmg{0%{opacity:0;transform:translate(-50%,10px)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-50px)}}
 .arena-toast{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) scale(.9);z-index:5;padding:14px 28px;border-radius:999px;background:rgba(10,10,14,.88);border:1px solid rgba(255,255,255,.14);font-family:var(--head);font-weight:600;font-size:clamp(14px,2.4vw,20px);box-shadow:0 14px 40px rgba(0,0,0,.6);opacity:0;pointer-events:none;white-space:nowrap}

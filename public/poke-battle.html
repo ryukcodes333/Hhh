@@ -6,17 +6,18 @@
 <title>Battle Arena · The Black Knights</title>
 <meta name="description" content="Pick a move, outplay your opponent and claim the win in the Black Knights Battle Arena.">
 <link rel="stylesheet" href="/battle.css">
+<meta property="og:url" content="https://theblackknights.vercel.app/poke-battle">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="The Black Knights">
 <meta property="og:title" content="Battle Arena · The Black Knights">
 <meta property="og:description" content="Pick a move, outplay your opponent and claim the win in the Black Knights Battle Arena.">
-<meta property="og:image" content="/assets/lelouch.jpg">
-<meta property="og:image:width" content="736"><meta property="og:image:height" content="736">
-<meta property="og:image:alt" content="Lelouch with his Geass glowing red">
+<meta property="og:image" content="https://theblackknights.vercel.app/assets/battle-og.jpg">
+<meta property="og:image:width" content="720"><meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="Two trainers and their Pokémon mid-battle under a stormy blue sky">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Battle Arena · The Black Knights">
 <meta name="twitter:description" content="Pick a move, outplay your opponent and claim the win in the Black Knights Battle Arena.">
-<meta name="twitter:image" content="/assets/lelouch.jpg">
+<meta name="twitter:image" content="https://theblackknights.vercel.app/assets/battle-og.jpg">
 </head><body>
 <header class="site-header"><div class="wrap nav">
   <a class="brand" href="/" aria-label="The Black Knights home"><span class="sigil">♞</span><span>Black Knights<small>COMMUNITY HUB</small></span></a>
@@ -126,23 +127,13 @@ function openSwitch(d, forced){
   $('switchHint').textContent = forced ? 'Your Pokémon fainted. Pick the next one.' : 'Switching uses your turn.';
   $('cancelSwitch').hidden = !!forced; $('switchModal').classList.add('open');
 }
-let pass = null;
-async function getPass(){
-  const r = await fetch('/api/battle-token', {method:'POST', credentials:'same-origin'});
-  if (r.status === 401) { const e = new Error('Sign in to join this battle.'); e.status = 401; throw e; }
-  const raw = await r.text(); let d = null; try { d = JSON.parse(raw); } catch {}
-  if (!d || !d.token) { const e = new Error('Could not get your battle pass from the website (HTTP ' + r.status + ').'); e.status = 502; throw e; }
-  pass = d.token;
-}
-async function call(path, opt, retry){
-  if (!pass) await getPass();
+async function call(path, opt){
   let r;
-  try { r = await fetch(API + path, Object.assign({credentials:'same-origin'}, opt, {headers:Object.assign({}, opt && opt.headers, {Authorization:'Bearer ' + pass})})); }
+  try { r = await fetch(API + path, Object.assign({credentials:'same-origin'}, opt)); }
   catch { const e = new Error('Cannot reach the battle server. Check your connection.'); e.status = 0; throw e; }
   const raw = await r.text(); let d = null;
   try { d = JSON.parse(raw); } catch {}
   if (!d) { const e = new Error('The battle server did not answer properly (HTTP ' + r.status + '). The site is probably not connected to the bot yet. Open /bapi/ping to check.'); e.status = r.status || 502; throw e; }
-  if (r.status === 401 && !retry) { pass = null; return call(path, opt, true); }
   if (!r.ok) { const e = new Error(d.error || 'Request failed (HTTP ' + r.status + ').'); e.status = r.status; throw e; }
   if (!d.sides) { const e = new Error('The battle server sent the wrong data. The /bapi address must point at the bot, not its health page.'); e.status = 502; throw e; }
   return d;

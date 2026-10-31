@@ -6,6 +6,18 @@
 <title>Battle Arena · The Black Knights</title>
 <meta name="description" content="Pick a move, outplay your opponent and claim the win in the Black Knights Battle Arena.">
 <link rel="stylesheet" href="/battle.css">
+<meta property="og:url" content="https://theblackknights.vercel.app/poke-battle">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Black Knights">
+<meta property="og:title" content="Battle Arena · The Black Knights">
+<meta property="og:description" content="Pick a move, outplay your opponent and claim the win in the Black Knights Battle Arena.">
+<meta property="og:image" content="https://theblackknights.vercel.app/assets/og-image.jpg">
+<meta property="og:image:width" content="736"><meta property="og:image:height" content="736">
+<meta property="og:image:alt" content="Lelouch with his Geass glowing red">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Battle Arena · The Black Knights">
+<meta name="twitter:description" content="Pick a move, outplay your opponent and claim the win in the Black Knights Battle Arena.">
+<meta name="twitter:image" content="https://theblackknights.vercel.app/assets/og-image.jpg">
 </head><body>
 <header class="site-header"><div class="wrap nav">
   <a class="brand" href="/" aria-label="The Black Knights home"><span class="sigil">♞</span><span>Black Knights<small>COMMUNITY HUB</small></span></a>
@@ -116,9 +128,14 @@ function openSwitch(d, forced){
   $('cancelSwitch').hidden = !!forced; $('switchModal').classList.add('open');
 }
 async function call(path, opt){
-  const r = await fetch(API + path, Object.assign({credentials:'same-origin'}, opt));
-  const d = await r.json().catch(() => ({error:'The server sent an unreadable reply.'}));
-  if (!r.ok) { const e = new Error(d.error || 'Request failed.'); e.status = r.status; throw e; }
+  let r;
+  try { r = await fetch(API + path, Object.assign({credentials:'same-origin'}, opt)); }
+  catch { const e = new Error('Cannot reach the battle server. Check your connection.'); e.status = 0; throw e; }
+  const raw = await r.text(); let d = null;
+  try { d = JSON.parse(raw); } catch {}
+  if (!d) { const e = new Error('The battle server did not answer properly (HTTP ' + r.status + '). The site is probably not connected to the bot yet. Open /bapi/ping to check.'); e.status = r.status || 502; throw e; }
+  if (!r.ok) { const e = new Error(d.error || 'Request failed (HTTP ' + r.status + ').'); e.status = r.status; throw e; }
+  if (!d.sides) { const e = new Error('The battle server sent the wrong data. The /bapi address must point at the bot, not its health page.'); e.status = 502; throw e; }
   return d;
 }
 async function act(a){
@@ -129,8 +146,9 @@ async function act(a){
 async function poll(){
   if (!busy) try { st = await call(''); render(st); }
   catch (e) {
-    if (e.status === 401) { $('sub').innerHTML = 'Sign in to join this battle. <a href="/login">Log in</a>'; return; }
+    if (e.status === 401) { $('sub').innerHTML = esc(e.message) + ' <a href="/login">Log in</a>'; return; }
     if (e.status === 404) { $('sub').textContent = e.message; return; }
+    $('sub').textContent = e.message;
   }
   if (!st || !st.over) setTimeout(poll, 1500);
 }

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#060609">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<title>Market · The Black Knights</title>
+<meta name="description" content="Buy supplies and sell loot in the Black Knights Market.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="The Black Knights">
+<meta property="og:url" content="https://theblackknights.vercel.app/market"><meta property="og:image" content="https://theblackknights.vercel.app/market-og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="675"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://theblackknights.vercel.app/market-og.jpg">
+<meta property="og:title" content="Market · The Black Knights"><meta property="og:description" content="Buy supplies and sell loot in the Black Knights Market.">
+<style>
+.shop-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;padding:48px 0 26px}
+.shop-head h1{font-size:clamp(30px,5vw,54px);margin:14px 0 8px}
+.shop-head p{margin:0;color:var(--mute);max-width:520px}
+.bal{display:flex;gap:10px;flex-wrap:wrap}
+.bal div{padding:12px 18px;border-radius:16px;border:1px solid var(--line);background:var(--panel);min-width:130px}
+.bal small{display:block;color:var(--mute);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.bal b{font-family:var(--head);font-size:20px;font-weight:600}
+.event{margin:0 0 8px;padding:14px 18px;border-radius:16px;border:1px solid rgba(217,178,106,.3);background:rgba(217,178,106,.08);color:#e9d5a8;font-size:14px}
+.event b{color:var(--gold)}
+.sec-title{font-family:var(--head);font-weight:600;font-size:20px;letter-spacing:-.02em;margin:34px 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.item{display:flex;flex-direction:column;gap:12px;padding:22px}
+.item .top{display:flex;align-items:center;gap:14px}
+.item h3{margin:0;font-size:17px;text-transform:capitalize}
+.item .d{color:var(--mute);font-size:14px;margin:0;flex:1}
+.item .meta{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute)}
+.item .price{font-family:var(--head);font-weight:600;font-size:18px;color:var(--bone)}
+.row{display:flex;gap:8px}
+.row .btn{flex:1;padding:11px 14px}
+.qty{width:74px;padding:10px 8px;border-radius:999px;border:1px solid var(--line);background:#09090e;text-align:center;outline:none}
+.qty:focus{border-color:var(--red2);box-shadow:0 0 0 3px rgba(225,29,63,.18)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.gate{margin:10px 0 0;padding:32px;border-radius:var(--r);border:1px solid rgba(255,74,103,.3);background:rgba(225,29,63,.08);text-align:center}
+.gate p{margin:0 0 18px;color:#e6dfee}
+.note{color:var(--mute);font-size:13px;margin:34px 0 60px}
+</style>
+</head><body>
+<header class="site-header"><div class="wrap nav">
+  <a class="brand" href="/" aria-label="The Black Knights home"><span class="sigil">♞</span><span>Black Knights<small>COMMUNITY HUB</small></span></a>
+  <nav class="links" aria-label="Main">
+    <a href="/">Home</a>
+    <a href="/pokemon/">Pokédex</a>
+    <a href="/poke-battle">Battle Arena</a>
+    <a href="/market" class="on">Shop</a>
+    <a href="/#community">Community</a>
+  </nav>
+  <div class="nav-actions">
+    <a class="btn sm keep" id="loginLink" href="/login">Log in</a>
+    <a class="btn sm primary" id="signupLink" href="/signup">Sign up</a>
+    <a class="profile-btn keep" id="profileBtn" href="/dashboard" hidden><i id="profileInitial">B</i><span class="t">Profile</span></a>
+  </div>
+  <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><span></span></button>
+</div></header>
+<div class="drawer" id="drawer">
+  <a href="/">Home</a><a href="/pokemon/">Pokédex</a><a href="/poke-battle">Battle Arena</a><a href="/market">Shop</a><a href="/#community">Community</a>
+  <div id="drawerGuest"><a class="btn" href="/login">Log in</a><a class="btn primary" href="/signup">Create account</a></div>
+  <a class="btn primary" id="drawerProfile" href="/dashboard" hidden>Open my profile</a>
+</div>
+
+<main class="wrap">
+  <section class="shop-head">
+    <div><span class="tag">Market</span><h1>Black Knights Market</h1><p id="sub">Loading prices…</p></div>
+    <div class="bal" id="bal" hidden><div><small>Wallet</small><b id="wallet">0</b></div><div><small>Bank</small><b id="bank">0</b></div></div>
+  </section>
+  <div class="gate" id="gate" hidden><p id="gateText"></p><a class="btn primary" id="gateBtn" href="/login">Log in</a></div>
+  <div class="event" id="event" hidden></div>
+  <h2 class="sec-title" id="supTitle" hidden>Supplies</h2><div class="grid" id="supplies"></div>
+  <h2 class="sec-title" id="lootTitle" hidden>Loot (sell only)</h2><div class="grid" id="loot"></div>
+  <p class="note" id="note" hidden>Coins are spent from your wallet. Anything you buy here shows up in your WhatsApp inventory (.inv) straight away, and loot you find by exploring can be sold here too.</p>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const fmt = n => Math.floor(Number(n) || 0).toLocaleString('en-US');
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const ICON = { medkit:'✚', ration:'◍', padlock:'⚷', lockpick:'✦', smoke_bomb:'☁', scroll:'✎', herb:'❦', pelt:'◈', ore:'⬢', gem:'◆', relic:'✧' };
+const nice = id => String(id).replace(/_/g, ' ');
+function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(window.__t); window.__t = setTimeout(() => t.classList.remove('show'), 2600); }
+
+/* mobile menu + profile button (same behaviour as the other pages) */
+const burger = $('burger'), drawer = $('drawer');
+function setMenu(open){ drawer.classList.toggle('open', open); burger.setAttribute('aria-expanded', open); document.body.style.overflow = open ? 'hidden' : ''; }
+burger.addEventListener('click', () => setMenu(!drawer.classList.contains('open')));
+drawer.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+matchMedia('(min-width:861px)').addEventListener('change', e => { if (e.matches) setMenu(false); });
+function showProfile(user){
+  $('loginLink').hidden = true; $('signupLink').hidden = true; $('profileBtn').hidden = false;
+  $('profileInitial').textContent = ((user && (user.name || user.phone)) || 'B').trim()[0].toUpperCase();
+  $('drawerGuest').hidden = true; $('drawerProfile').hidden = false;
+}
+fetch('/api/me', { credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).then(d => { if (d && d.user) showProfile(d.user); }).catch(() => {});
+
+/* talking to the bot (through the site's /bapi proxy) with a short-lived battle token */
+let token = null, S = null, busy = false;
+async function getToken(){
+  const r = await fetch('/api/battle-token', { method: 'POST', credentials: 'same-origin' });
+  if (r.status === 401) { const e = new Error('Log in to use the shop.'); e.login = true; throw e; }
+  let d = null; try { d = await r.json(); } catch {}
+  if (!r.ok || !d || !d.token) throw new Error((d && d.error) || 'Could not prepare your shop pass. Try again.');
+  token = d.token;
+}
+async function api(path, body){
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (!token) await getToken();
+    const r = await fetch('/bapi/shop' + path, { method: body ? 'POST' : 'GET', credentials: 'same-origin',
+      headers: Object.assign({ Authorization: 'Bearer ' + token }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
+    const raw = await r.text(); let d = null; try { d = JSON.parse(raw); } catch {}
+    if (r.status === 401 && attempt === 0) { token = null; continue; }
+    if (!d) throw new Error('The shop server did not answer properly (HTTP ' + r.status + '). The site may not be connected to the bot yet.');
+    if (!r.ok) { const e = new Error(d.error || 'Request failed (HTTP ' + r.status + ').'); e.status = r.status; e.data = d; if (r.status === 401) e.login = true; throw e; }
+    return d;
+  }
+}
+
+function gate(text, href, label){
+  $('gateText').textContent = text; const b = $('gateBtn'); b.href = href; b.textContent = label; $('gate').hidden = false;
+  $('bal').hidden = true; $('event').hidden = true; $('supTitle').hidden = true; $('lootTitle').hidden = true; $('note').hidden = true;
+  $('supplies').replaceChildren(); $('loot').replaceChildren(); $('sub').textContent = '';
+}
+
+function card(it, kind){
+  const c = el('article', 'card item');
+  const top = el('div', 'top'); top.append(el('div', 'ico', ICON[it.id] || '◆'), el('h3', null, nice(it.id)));
+  c.append(top);
+  if (kind === 'shop') c.append(el('p', 'd', it.desc));
+  else c.append(el('p', 'd', 'Found while exploring. Can only be sold.'));
+  const meta = el('div', 'meta');
+  meta.append(el('span', 'price', fmt(kind === 'shop' ? it.price : it.value) + ' coins'), el('span', null, 'Owned: ' + fmt(it.owned)));
+  c.append(meta);
+
+  if (kind === 'shop') {
+    const row = el('div', 'row'), qty = el('input', 'qty'); qty.type = 'number'; qty.min = 1; qty.max = 99; qty.value = 1; qty.inputMode = 'numeric'; qty.setAttribute('aria-label', 'Quantity');
+    const buy = el('button', 'btn primary'); buy.type = 'button';
+    const q = () => Math.min(99, Math.max(1, parseInt(qty.value) || 1));
+    const upd = () => { const n = q(); buy.textContent = 'Buy · ' + fmt(it.price * n); buy.disabled = busy || S.wallet < it.price * n; };
+    qty.addEventListener('input', upd); buy.addEventListener('click', () => act('/buy', { item: it.id, qty: q() }));
+    upd(); row.append(qty, buy); c.append(row);
+    if (it.owned > 0) {
+      const sell = el('button', 'btn', 'Sell 1 · +' + fmt(it.sell)); sell.type = 'button'; sell.disabled = busy;
+      sell.addEventListener('click', () => act('/sell', { item: it.id, qty: 1 })); c.append(sell);
+    }
+  } else {
+    const row = el('div', 'row');
+    const one = el('button', 'btn', 'Sell 1'), all = el('button', 'btn primary', 'Sell all · +' + fmt(it.value * it.owned));
+    one.type = all.type = 'button'; one.disabled = all.disabled = busy || it.owned < 1;
+    one.addEventListener('click', () => act('/sell', { item: it.id, qty: 1 })); all.addEventListener('click', () => act('/sell', { item: it.id, qty: 'all' }));
+    row.append(one, all); c.append(row);
+  }
+  return c;
+}
+
+function render(){
+  $('gate').hidden = true; $('bal').hidden = false;
+  $('wallet').textContent = fmt(S.wallet); $('bank').textContent = fmt(S.bank);
+  $('sub').textContent = 'Spend your wallet coins on supplies, or sell what you find.';
+  const ev = $('event'); ev.replaceChildren();
+  if (S.event && S.event.name) { ev.append(el('b', null, S.event.name), document.createTextNode(': ' + S.event.desc)); ev.hidden = false; } else ev.hidden = true;
+  $('supTitle').hidden = false; $('lootTitle').hidden = false; $('note').hidden = false;
+  $('supplies').replaceChildren(...S.shop.map(i => card(i, 'shop')));
+  $('loot').replaceChildren(...S.loot.map(i => card(i, 'loot')));
+}
+
+async function act(path, body){
+  if (busy) return; busy = true; render();
+  try { const d = await api(path, body); S = d; toast(d.message || 'Done.'); }
+  catch (e) { if (e.data && e.data.shop) S = e.data; toast(e.message); }
+  finally { busy = false; render(); }
+}
+
+(async () => {
+  try { S = await api(''); render(); }
+  catch (e) {
+    if (e.login) gate(e.message || 'Log in to use the shop.', '/login', 'Log in');
+    else if (e.status === 409) gate(e.message, '/dashboard', 'Open my dashboard');
+    else { $('sub').textContent = e.message; }
+  }
+})();
+})();
+</script>
+</body></html>

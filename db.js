@@ -170,7 +170,7 @@ let initialised = false;
 
 const clone = o => JSON.parse(JSON.stringify(o));
 const newUser = () => ({
-  name: 'Hunter', wallet: 50000, bank: 0, loan: 0, xp: 0, level: 1, hp: 100, maxhp: 100, rep: 0,
+  name: 'Hunter', wallet: 1000, bank: 0, loan: 0, xp: 0, level: 1, hp: 100, maxhp: 100, rep: 0,
   inv: {}, cds: {}, ach: [], titles: [], title: null, chests: 0, guard: false,
   skills: { combat: 1, stealth: 1, tracking: 1, negotiation: 1, speed: 1 }, skillxp: {},
   stats: { msgs: 0, wins: 0, contracts: 0, casino: 0, heists: 0, robs: 0 },

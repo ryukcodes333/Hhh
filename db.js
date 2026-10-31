@@ -100,6 +100,51 @@ async function verifyBattleToken(token) {
   return r && new Date(r.expiresAt).getTime() > Date.now() ? r.phone : null;
 }
 
+// ── forgot password: the website makes a code and keeps it; the player reads it in WhatsApp with .otp ──
+// Nothing is ever sent to the player. The browser that tapped "Get code" also gets a secret token, and the
+// reset only works with code AND token — so a code shown in a group chat is useless to anyone else.
+const resetSchema = new mongoose.Schema({
+  phone: { type: String, required: true, index: true }, code: { type: String, required: true }, tokenHash: { type: String, required: true },
+  tries: { type: Number, default: 0 }, createdAt: { type: Date, default: Date.now }, expiresAt: { type: Date, required: true },
+}, { collection: 'bk_reset_codes' });
+resetSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+const ResetCode = mongoose.models.BkResetCode || mongoose.model('BkResetCode', resetSchema);
+const userErr = m => Object.assign(new Error(m), { user: true });
+const RESET_TTL = 10 * 60 * 1000;
+
+async function createReset(rawPhone) {
+  await connect();
+  const phone = num(rawPhone);
+  const u = await User.findOne({ phone }).lean();
+  if (!u || !u.password) throw userErr('No website account exists for that number. Create an account first.');
+  if (!u.jid) throw userErr('That number is not linked to the bot yet, so the bot cannot show you a code. Send any command (like .menu) to the bot from that number first, then try again.');
+  const recent = await ResetCode.findOne({ phone }).lean();
+  if (recent && Date.now() - new Date(recent.createdAt).getTime() < 20000) throw userErr('Please wait a few seconds before asking for a new code.');
+  await ResetCode.deleteMany({ phone });
+  const code = String(crypto.randomInt(100000, 1000000)), token = crypto.randomBytes(16).toString('hex');
+  const expiresAt = new Date(Date.now() + RESET_TTL);
+  await ResetCode.create({ phone, code, tokenHash: sha(token), expiresAt });
+  return { token, expiresAt };
+}
+// BOT: `.otp`
+async function getResetCodeFor(rawPhone) {
+  await connect();
+  const r = await ResetCode.findOne({ phone: num(rawPhone) }).lean();
+  return r && new Date(r.expiresAt).getTime() > Date.now() ? { code: r.code, expiresAt: r.expiresAt } : null;
+}
+async function resetPassword(rawPhone, code, token, passwordHash) {
+  await connect();
+  const phone = num(rawPhone), r = await ResetCode.findOne({ phone });
+  if (!r || new Date(r.expiresAt).getTime() < Date.now()) throw userErr('That code expired or was never requested. Tap Get code again.');
+  if (r.tries >= 5) { await r.deleteOne(); throw userErr('Too many wrong attempts. Tap Get code for a new one.'); }
+  const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
+  if (!same(sha(token || ''), r.tokenHash)) { r.tries++; await r.save(); throw userErr('This reset was not started from this browser. Tap Get code on this page.'); }
+  if (!same(String(code || '').replace(/\D/g, ''), r.code)) { r.tries++; await r.save(); throw userErr('That code is wrong. Check the code the bot sent.'); }
+  await User.updateOne({ phone }, { $set: { password: passwordHash } });
+  await ResetCode.deleteMany({ phone });
+  return true;
+}
+
 async function prepareIndexes() {
   try {
     // older schemas created non-sparse unique indexes; missing fields then collide as null
@@ -348,6 +393,44 @@ async function unlinkWeb(phone) {
   autoNeg.delete(phone);
 }
 
+// BOT (owner): `.remove <number>` — wipe a user COMPLETELY: the whole account (web password, jid, lid,
+// game data) is deleted, plus their link codes, battle tokens and traces in groups/guilds. They must sign up on the web again.
+// Works by phone number only; the user does not need to be registered. Returns true if anything was deleted.
+async function wipeUser(rawPhone) {
+  await connect();
+  const phone = num(rawPhone);
+  if (!PHONE_RE.test(phone)) throw new Error('Invalid phone number.');
+  if (initialised) await flush();   // never let a pending save re-create the record
+
+  const doc = await User.collection.findOne({ $or: [{ phone }, { jid: toJid(phone) }] });
+  let found = false;
+  if (doc) {
+    await User.collection.deleteMany({ _id: doc._id });
+    found = true;
+  }
+  const otp = await LinkOtp.deleteMany({ phone });
+  if (otp.deletedCount) found = true;
+  await BattleToken.deleteMany({ phone });
+  await ResetCode.deleteMany({ phone });
+
+  if (initialised) {
+    if (db.users[phone]) found = true;
+    evict(phone);
+    for (const g of Object.values(db.groups)) {
+      if (g.warns) delete g.warns[phone];
+      if (g.msgs) delete g.msgs[phone];
+      if (Array.isArray(g.muted)) g.muted = g.muted.filter(x => x !== phone);
+    }
+    for (const g of Object.values(db.guilds)) {
+      if (Array.isArray(g.members)) g.members = g.members.filter(m => m !== phone);
+    }
+    negative.clear();
+    save();
+  }
+  autoNeg.delete(phone);
+  return found;
+}
+
 // BOT: `.link <code>` — ids are every identity WhatsApp gave us for the sender (phone jid and/or lid).
 const fails = new Map(); // sender -> { n, until }
 async function linkWithCode(ids, rawCode, pushName) {
@@ -464,7 +547,7 @@ async function recordUserIp(phone, ip) {
 
 module.exports = {
   db, user, group, save, flush, num, init, connect,
-  NotRegistered, resolve, peek, createLinkCode, createBattleToken, verifyBattleToken, linkWithCode, autoLink, unlinkWeb, linkJid, mergeBk,
+  NotRegistered, resolve, peek, createLinkCode, createBattleToken, verifyBattleToken, createReset, getResetCodeFor, resetPassword, linkWithCode, autoLink, unlinkWeb, wipeUser, linkJid, mergeBk,
   getUser, createUser, updateUser, recordUserIp,
   cleanPhone, toJid, User, LinkOtp,
 };

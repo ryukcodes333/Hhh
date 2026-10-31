@@ -20,7 +20,7 @@
 <meta name="twitter:title" content="The Black Knights">
 <meta name="twitter:description" content="A community hub for anime fans. Build your wallet, level up your profile and battle with Pokémon.">
 <meta name="twitter:image" content="/assets/lelouch.jpg">
-<style>.forgot-row{margin:-4px 0 0;text-align:right;font-size:13px}.forgot-steps{padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:13px;line-height:1.55}.forgot-steps ol{margin:6px 0 8px;padding-left:20px}.forgot-steps code{color:#ff8da0}.forgot-steps small{color:var(--mute)}.feedback.ok{border-color:rgba(80,200,120,.45);background:rgba(40,160,90,.12);color:#b8f0cc}</style>
+<style>.forgot-row{margin:-4px 0 0;text-align:right;font-size:13px}.forgot-steps{padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:13px;line-height:1.55}.forgot-steps ol{margin:6px 0 8px;padding-left:20px}.forgot-steps code{color:#ff8da0}.forgot-steps small{color:var(--mute)}.phone-row{display:flex;gap:8px}.phone-row select{flex:0 0 auto;width:96px;padding:0 10px;border-radius:14px;border:1px solid var(--line);background:#101010;color:inherit;font:inherit;text-overflow:ellipsis}.phone-row input{flex:1;min-width:0}.pw-wrap{position:relative}.pw-wrap input{width:100%;padding-right:48px}.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;display:grid;place-items:center;background:none;border:0;border-radius:10px;color:var(--mute);cursor:pointer}.eye:hover,.eye[aria-pressed=true]{color:#ff8da0}.eye .e-off{display:none}.eye[aria-pressed=true] .e-off{display:inline}.eye[aria-pressed=true] .e-on{display:none}.feedback.ok{border-color:rgba(80,200,120,.45);background:rgba(40,160,90,.12);color:#b8f0cc}</style>
 </head>
 <body>
 <header class="site-header"><div class="wrap nav">
@@ -122,12 +122,12 @@
     <p class="auth-sub" id="authSubtitle">Log in to open your profile.</p>
     <form class="auth-form" id="authForm" style="margin-top:22px">
       <div class="field" id="nameField" hidden><label for="authName">Display name</label><input id="authName" name="name" autocomplete="nickname" maxlength="32" placeholder="What should we call you?"></div>
-      <div class="field"><label for="authPhone">Phone number</label><input id="authPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="2348012345678"></div>
-      <div class="field" id="passwordField"><label for="authPassword" id="passwordLabel">Password</label><input id="authPassword" name="password" type="password" autocomplete="current-password" minlength="10" required placeholder="Your password"></div>
+      <div class="field"><label for="authPhone">Phone number</label><div class="phone-row"><select id="authCc" aria-label="Country code"><option value="234" selected>Nigeria (+234)</option><option value="233">Ghana (+233)</option><option value="254">Kenya (+254)</option><option value="27">South Africa (+27)</option><option value="256">Uganda (+256)</option><option value="255">Tanzania (+255)</option><option value="237">Cameroon (+237)</option><option value="225">Côte d'Ivoire (+225)</option><option value="221">Senegal (+221)</option><option value="251">Ethiopia (+251)</option><option value="20">Egypt (+20)</option><option value="212">Morocco (+212)</option><option value="213">Algeria (+213)</option><option value="260">Zambia (+260)</option><option value="263">Zimbabwe (+263)</option><option value="250">Rwanda (+250)</option><option value="1">United States / Canada (+1)</option><option value="44">United Kingdom (+44)</option><option value="353">Ireland (+353)</option><option value="49">Germany (+49)</option><option value="33">France (+33)</option><option value="34">Spain (+34)</option><option value="39">Italy (+39)</option><option value="31">Netherlands (+31)</option><option value="351">Portugal (+351)</option><option value="55">Brazil (+55)</option><option value="52">Mexico (+52)</option><option value="54">Argentina (+54)</option><option value="57">Colombia (+57)</option><option value="91">India (+91)</option><option value="92">Pakistan (+92)</option><option value="880">Bangladesh (+880)</option><option value="62">Indonesia (+62)</option><option value="63">Philippines (+63)</option><option value="60">Malaysia (+60)</option><option value="65">Singapore (+65)</option><option value="81">Japan (+81)</option><option value="82">South Korea (+82)</option><option value="86">China (+86)</option><option value="966">Saudi Arabia (+966)</option><option value="971">United Arab Emirates (+971)</option><option value="90">Turkey (+90)</option><option value="61">Australia (+61)</option><option value="64">New Zealand (+64)</option></select><input id="authPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" required placeholder="8012345678"></div></div>
+      <div class="field" id="passwordField"><label for="authPassword" id="passwordLabel">Password</label><div class="pw-wrap"><input id="authPassword" name="password" type="password" autocomplete="current-password" minlength="10" required placeholder="Your password"><button type="button" class="eye" data-eye="authPassword" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="e-on" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle class="e-on" cx="12" cy="12" r="3"/><path class="e-off" d="M3 3l18 18M10.6 6.2A9.7 9.7 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.9C3.6 8.8 2 12 2 12s3.6 7 10 7c1.7 0 3.2-.4 4.5-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div></div>
       <div class="field" id="codeField" hidden><label for="authCode">Reset code</label><input id="authCode" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code from the bot"></div>
-      <div class="field" id="confirmField" hidden><label for="authConfirm" id="confirmLabel">Confirm password</label><input id="authConfirm" name="confirm" type="password" autocomplete="new-password" minlength="10" placeholder="Enter it again"></div>
+      <div class="field" id="confirmField" hidden><label for="authConfirm" id="confirmLabel">Confirm password</label><div class="pw-wrap"><input id="authConfirm" name="confirm" type="password" autocomplete="new-password" minlength="10" placeholder="Enter it again"><button type="button" class="eye" data-eye="authConfirm" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="e-on" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle class="e-on" cx="12" cy="12" r="3"/><path class="e-off" d="M3 3l18 18M10.6 6.2A9.7 9.7 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.9C3.6 8.8 2 12 2 12s3.6 7 10 7c1.7 0 3.2-.4 4.5-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div></div>
       <p class="forgot-row" id="forgotRow"><button type="button" class="link-btn" data-auth-tab="forgot">Forgot password?</button></p>
-      <div class="forgot-steps" id="forgotSteps" hidden><b>Get your code in WhatsApp</b><ol><li>Open the bot in any chat or group.</li><li>Send <code>.otp</code>.</li><li>Type the 6-digit code here, then choose a new password.</li></ol><small>The code lasts 10 minutes and only works in this browser tab, so it is safe even if others in the group see it.</small></div>
+      <div class="forgot-steps" id="forgotSteps" hidden><b>How to get your code</b><ol><li>Tap <b>Get code</b> below.</li><li>Open WhatsApp and send <code>.otp</code> to the bot (in any chat or group).</li><li>The bot replies with a 6-digit code. Type it here and choose a new password.</li></ol><small>The code lasts 10 minutes and only works in this browser tab, so it is safe even if others in the group see it.</small></div>
       <div class="feedback" id="authFeedback" role="status" aria-live="polite"></div>
       <button class="btn primary" id="authSubmit" type="submit" style="width:100%">Log in</button>
     </form>
@@ -160,10 +160,10 @@ function setMode(m){if(m==='forgot'&&mode!=='forgot'){fStep=1;fToken=null}
  mode=m;const s=m==='signup',f=m==='forgot',f2=f&&fStep===2;
  document.querySelectorAll('.auth-tab').forEach(t=>{const a=t.dataset.authTab===m;t.classList.toggle('active',a);t.setAttribute('aria-selected',a)});
  $('authTitle').textContent=s?'Join the order.':f?'Reset your password.':'Welcome back.';
- $('authSubtitle').textContent=s?'Create your Black Knights account.':f?(f2?'Enter the code and choose a new password.':'We keep a code for you. The bot shows it in WhatsApp.'):'Log in to open your profile.';
+ $('authSubtitle').textContent=s?'Create your Black Knights account.':f?(f2?'Send .otp to the bot on WhatsApp, then enter the code and a new password.':'Tap Get code, then send .otp to the bot on WhatsApp to see your code.'):'Log in to open your profile.';
  $('nameField').hidden=!s;$('codeField').hidden=!f2;$('passwordField').hidden=f&&!f2;
  $('confirmField').hidden=!(s||f2);$('authConfirm').required=s||f2;$('authName').required=s;$('authPassword').required=!(f&&!f2);
- $('forgotRow').hidden=m!=='login';$('forgotSteps').hidden=!f2;
+ $('forgotRow').hidden=m!=='login';$('forgotSteps').hidden=!f;
  $('passwordLabel').textContent=f2?'New password':'Password';$('confirmLabel').textContent=f2?'Confirm new password':'Confirm password';
  $('authPassword').autocomplete=(s||f2)?'new-password':'current-password';$('authPassword').placeholder=(s||f2)?'At least 10 characters':'Your password';
  $('authSubmit').textContent=s?'Create account':f?(f2?'Reset password':'Get code'):'Log in';
@@ -177,6 +177,13 @@ backdrop.addEventListener('click',e=>{if(e.target===backdrop)backdrop.classList.
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){backdrop.classList.remove('open');setMenu(false)}});
 async function readApi(r){const raw=await r.text();let d;try{d=JSON.parse(raw)}catch{throw new Error('Could not reach the server. Please try again in a moment.')}
  if(!r.ok)throw new Error(d.error||`Request failed (${r.status}).`);return d}
+const fullPhone=()=>{const cc=$('authCc').value;let d=$('authPhone').value.replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.startsWith(cc)&&d.length>=cc.length+8)return d;return cc+d.replace(/^0+/,'')};
+try{const sc=localStorage.getItem('bk_cc');if(sc&&[...$('authCc').options].some(o=>o.value===sc))$('authCc').value=sc}catch{}
+(()=>{const cc=$('authCc');[...cc.options].forEach(o=>o.dataset.full=o.textContent);
+ const full=()=>[...cc.options].forEach(o=>o.textContent=o.dataset.full),short=()=>{full();cc.selectedOptions[0].textContent='+'+cc.value};
+ short();['mousedown','focus','keydown'].forEach(ev=>cc.addEventListener(ev,full));['change','blur'].forEach(ev=>cc.addEventListener(ev,short));
+ cc.addEventListener('change',()=>{try{localStorage.setItem('bk_cc',cc.value)}catch{}})})();
+document.querySelectorAll('.eye').forEach(b=>b.addEventListener('click',()=>{const i=$(b.dataset.eye),show=i.type==='password';i.type=show?'text':'password';b.setAttribute('aria-pressed',show);b.setAttribute('aria-label',show?'Hide password':'Show password')}));
 const say=(t,ok)=>{const fb=$('authFeedback');fb.textContent=t;fb.classList.toggle('ok',!!ok);fb.classList.add('show')};
 form.addEventListener('submit',async e=>{
  e.preventDefault();const fb=$('authFeedback'),btn=$('authSubmit');fb.classList.remove('show','ok');
@@ -184,10 +191,10 @@ form.addEventListener('submit',async e=>{
   const post=(p,b)=>fetch('/api/auth/'+p,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(b)}).then(readApi);
   btn.disabled=true;const label=btn.textContent;
   try{
-   if(fStep===1){const d=await post('forgot',{phone:$('authPhone').value});fToken=d.token;fStep=2;setMode('forgot');say('Code ready. Open WhatsApp and send .otp to the bot.',true);$('authCode').focus()}
+   if(fStep===1){const d=await post('forgot',{phone:fullPhone()});fToken=d.token;fStep=2;setMode('forgot');say('Code ready. Open WhatsApp and send .otp to the bot.',true);$('authCode').focus()}
    else{
     if($('authPassword').value!==$('authConfirm').value){say('Those passwords do not match. Check them and try again.');return}
-    await post('reset',{phone:$('authPhone').value,code:$('authCode').value,token:fToken,password:$('authPassword').value});
+    await post('reset',{phone:fullPhone(),code:$('authCode').value,token:fToken,password:$('authPassword').value});
     fStep=1;fToken=null;$('authCode').value='';$('authPassword').value='';$('authConfirm').value='';setMode('login');say('Password changed. Log in with your new password.',true)}
   }catch(err){say(err.message||'Something went wrong. Please try again.');btn.textContent=label}
   finally{btn.disabled=false}
@@ -195,7 +202,7 @@ form.addEventListener('submit',async e=>{
 
  if(mode==='signup'&&$('authPassword').value!==$('authConfirm').value){fb.textContent='Those passwords do not match. Check them and try again.';fb.classList.add('show');return}
  btn.disabled=true;btn.textContent=mode==='signup'?'Creating account…':'Logging in…';
- try{await readApi(await fetch(`/api/auth/${mode}`,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({name:$('authName').value,phone:$('authPhone').value,password:$('authPassword').value})}));
+ try{await readApi(await fetch(`/api/auth/${mode}`,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({name:$('authName').value,phone:fullPhone(),password:$('authPassword').value})}));
   location.href='/dashboard'}
  catch(err){fb.textContent=err.message||'Something went wrong. Please try again.';fb.classList.add('show');btn.disabled=false;btn.textContent=mode==='signup'?'Create account':'Log in'}
 });

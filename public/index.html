@@ -9,18 +9,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site.css">
-<meta property="og:url" content="https://theblackknights.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="The Black Knights">
 <meta property="og:title" content="The Black Knights">
 <meta property="og:description" content="A community hub for anime fans. Build your wallet, level up your profile and battle with Pokémon.">
-<meta property="og:image" content="https://theblackknights.vercel.app/assets/og-image.jpg">
+<meta property="og:image" content="/assets/lelouch.jpg">
 <meta property="og:image:width" content="736"><meta property="og:image:height" content="736">
 <meta property="og:image:alt" content="Lelouch with his Geass glowing red">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="The Black Knights">
 <meta name="twitter:description" content="A community hub for anime fans. Build your wallet, level up your profile and battle with Pokémon.">
-<meta name="twitter:image" content="https://theblackknights.vercel.app/assets/og-image.jpg">
+<meta name="twitter:image" content="/assets/lelouch.jpg">
+<style>.forgot-row{margin:-4px 0 0;text-align:right;font-size:13px}.forgot-steps{padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:13px;line-height:1.55}.forgot-steps ol{margin:6px 0 8px;padding-left:20px}.forgot-steps code{color:#ff8da0}.forgot-steps small{color:var(--mute)}.feedback.ok{border-color:rgba(80,200,120,.45);background:rgba(40,160,90,.12);color:#b8f0cc}</style>
 </head>
 <body>
 <header class="site-header"><div class="wrap nav">
@@ -63,7 +63,7 @@
   </div>
   <div class="stage" aria-hidden="false">
     <div class="ring"></div><div class="ring r2"></div>
-    <div class="portrait"><img src="/assets/og-image.jpg" alt="Lelouch with his Geass glowing red" width="736" height="736" fetchpriority="high"></div>
+    <div class="portrait"><img src="/assets/lelouch.jpg" alt="Lelouch with his Geass glowing red" width="736" height="736" fetchpriority="high"></div>
     <div class="chip c2"><i>⚔</i><div>Pokémon Arena<small>Battle ready</small></div></div>
     <div class="chip c1"><i>✦</i><div>Level up<small>Your profile, your rank</small><div class="xpbar"><b></b></div></div></div>
   </div>
@@ -123,8 +123,11 @@
     <form class="auth-form" id="authForm" style="margin-top:22px">
       <div class="field" id="nameField" hidden><label for="authName">Display name</label><input id="authName" name="name" autocomplete="nickname" maxlength="32" placeholder="What should we call you?"></div>
       <div class="field"><label for="authPhone">Phone number</label><input id="authPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="2348012345678"></div>
-      <div class="field"><label for="authPassword">Password</label><input id="authPassword" name="password" type="password" autocomplete="current-password" minlength="10" required placeholder="Your password"></div>
-      <div class="field" id="confirmField" hidden><label for="authConfirm">Confirm password</label><input id="authConfirm" name="confirm" type="password" autocomplete="new-password" minlength="10" placeholder="Enter it again"></div>
+      <div class="field" id="passwordField"><label for="authPassword" id="passwordLabel">Password</label><input id="authPassword" name="password" type="password" autocomplete="current-password" minlength="10" required placeholder="Your password"></div>
+      <div class="field" id="codeField" hidden><label for="authCode">Reset code</label><input id="authCode" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code from the bot"></div>
+      <div class="field" id="confirmField" hidden><label for="authConfirm" id="confirmLabel">Confirm password</label><input id="authConfirm" name="confirm" type="password" autocomplete="new-password" minlength="10" placeholder="Enter it again"></div>
+      <p class="forgot-row" id="forgotRow"><button type="button" class="link-btn" data-auth-tab="forgot">Forgot password?</button></p>
+      <div class="forgot-steps" id="forgotSteps" hidden><b>Get your code in WhatsApp</b><ol><li>Open the bot in any chat or group.</li><li>Send <code>.otp</code>.</li><li>Type the 6-digit code here, then choose a new password.</li></ol><small>The code lasts 10 minutes and only works in this browser tab, so it is safe even if others in the group see it.</small></div>
       <div class="feedback" id="authFeedback" role="status" aria-live="polite"></div>
       <button class="btn primary" id="authSubmit" type="submit" style="width:100%">Log in</button>
     </form>
@@ -152,15 +155,20 @@ $('communityBtn').addEventListener('click',()=>{const u=(window.BK||{}).COMMUNIT
 
 /* auth modal */
 const backdrop=$('authBackdrop'),form=$('authForm');let mode='login';
-function setMode(m){mode=m;const s=m==='signup';
+let fStep=1,fToken=null;
+function setMode(m){if(m==='forgot'&&mode!=='forgot'){fStep=1;fToken=null}
+ mode=m;const s=m==='signup',f=m==='forgot',f2=f&&fStep===2;
  document.querySelectorAll('.auth-tab').forEach(t=>{const a=t.dataset.authTab===m;t.classList.toggle('active',a);t.setAttribute('aria-selected',a)});
- $('authTitle').textContent=s?'Join the order.':'Welcome back.';
- $('authSubtitle').textContent=s?'Create your Black Knights account.':'Log in to open your profile.';
- $('nameField').hidden=!s;$('confirmField').hidden=!s;$('authConfirm').required=s;$('authName').required=s;
- $('authPassword').autocomplete=s?'new-password':'current-password';$('authPassword').placeholder=s?'At least 10 characters':'Your password';
- $('authSubmit').textContent=s?'Create account':'Log in';
- $('authSwitchNote').innerHTML=s?'Already a member? <button type="button" class="link-btn" data-auth-tab="login">Log in</button>':'New here? <button type="button" class="link-btn" data-auth-tab="signup">Create an account</button>';
- $('authFeedback').classList.remove('show')}
+ $('authTitle').textContent=s?'Join the order.':f?'Reset your password.':'Welcome back.';
+ $('authSubtitle').textContent=s?'Create your Black Knights account.':f?(f2?'Enter the code and choose a new password.':'We keep a code for you. The bot shows it in WhatsApp.'):'Log in to open your profile.';
+ $('nameField').hidden=!s;$('codeField').hidden=!f2;$('passwordField').hidden=f&&!f2;
+ $('confirmField').hidden=!(s||f2);$('authConfirm').required=s||f2;$('authName').required=s;$('authPassword').required=!(f&&!f2);
+ $('forgotRow').hidden=m!=='login';$('forgotSteps').hidden=!f2;
+ $('passwordLabel').textContent=f2?'New password':'Password';$('confirmLabel').textContent=f2?'Confirm new password':'Confirm password';
+ $('authPassword').autocomplete=(s||f2)?'new-password':'current-password';$('authPassword').placeholder=(s||f2)?'At least 10 characters':'Your password';
+ $('authSubmit').textContent=s?'Create account':f?(f2?'Reset password':'Get code'):'Log in';
+ $('authSwitchNote').innerHTML=s?'Already a member? <button type="button" class="link-btn" data-auth-tab="login">Log in</button>':f?'Remembered it? <button type="button" class="link-btn" data-auth-tab="login">Log in</button>':'New here? <button type="button" class="link-btn" data-auth-tab="signup">Create an account</button>';
+ $('authFeedback').classList.remove('show','ok')}
 function openAuth(m){setMode(m);backdrop.classList.add('open');setMenu(false);setTimeout(()=>$('authPhone').focus(),0)}
 document.querySelectorAll('[data-auth]').forEach(b=>b.addEventListener('click',()=>openAuth(b.dataset.auth)));
 document.addEventListener('click',e=>{const t=e.target.closest('[data-auth-tab]');if(t)setMode(t.dataset.authTab)});
@@ -169,8 +177,22 @@ backdrop.addEventListener('click',e=>{if(e.target===backdrop)backdrop.classList.
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){backdrop.classList.remove('open');setMenu(false)}});
 async function readApi(r){const raw=await r.text();let d;try{d=JSON.parse(raw)}catch{throw new Error('Could not reach the server. Please try again in a moment.')}
  if(!r.ok)throw new Error(d.error||`Request failed (${r.status}).`);return d}
+const say=(t,ok)=>{const fb=$('authFeedback');fb.textContent=t;fb.classList.toggle('ok',!!ok);fb.classList.add('show')};
 form.addEventListener('submit',async e=>{
- e.preventDefault();const fb=$('authFeedback'),btn=$('authSubmit');fb.classList.remove('show');
+ e.preventDefault();const fb=$('authFeedback'),btn=$('authSubmit');fb.classList.remove('show','ok');
+ if(mode==='forgot'){
+  const post=(p,b)=>fetch('/api/auth/'+p,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(b)}).then(readApi);
+  btn.disabled=true;const label=btn.textContent;
+  try{
+   if(fStep===1){const d=await post('forgot',{phone:$('authPhone').value});fToken=d.token;fStep=2;setMode('forgot');say('Code ready. Open WhatsApp and send .otp to the bot.',true);$('authCode').focus()}
+   else{
+    if($('authPassword').value!==$('authConfirm').value){say('Those passwords do not match. Check them and try again.');return}
+    await post('reset',{phone:$('authPhone').value,code:$('authCode').value,token:fToken,password:$('authPassword').value});
+    fStep=1;fToken=null;$('authCode').value='';$('authPassword').value='';$('authConfirm').value='';setMode('login');say('Password changed. Log in with your new password.',true)}
+  }catch(err){say(err.message||'Something went wrong. Please try again.');btn.textContent=label}
+  finally{btn.disabled=false}
+  return}
+
  if(mode==='signup'&&$('authPassword').value!==$('authConfirm').value){fb.textContent='Those passwords do not match. Check them and try again.';fb.classList.add('show');return}
  btn.disabled=true;btn.textContent=mode==='signup'?'Creating account…':'Logging in…';
  try{await readApi(await fetch(`/api/auth/${mode}`,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({name:$('authName').value,phone:$('authPhone').value,password:$('authPassword').value})}));

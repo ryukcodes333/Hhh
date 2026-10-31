@@ -139,6 +139,32 @@ app.post('/api/auth/login', async (req, res) => {
   }
 });
 
+// Forgot password: the code is kept by the website and shown to the player by the bot (.otp) — never sent.
+app.post('/api/auth/forgot', async (req, res) => {
+  try {
+    const phone = normalizePhone(req.body.phone);
+    if (!/^\d{8,15}$/.test(phone)) return res.status(400).json({ error: 'Enter your phone number with country code.' });
+    const { token, expiresAt } = await db.createReset(phone);
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ ok: true, token, expiresAt });
+  } catch (e) {
+    if (e.user) return res.status(400).json({ error: e.message });
+    console.error('[portal forgot]', e.message); res.status(500).json({ error: 'Could not start the reset right now.' });
+  }
+});
+app.post('/api/auth/reset', async (req, res) => {
+  try {
+    const phone = normalizePhone(req.body.phone), password = String(req.body.password || '');
+    if (!/^\d{8,15}$/.test(phone)) return res.status(400).json({ error: 'Enter your phone number with country code.' });
+    if (password.length < 10 || password.length > 128) return res.status(400).json({ error: 'Password must be 10–128 characters long.' });
+    await db.resetPassword(phone, req.body.code, String(req.body.token || ''), await hashPassword(password));
+    res.json({ ok: true });
+  } catch (e) {
+    if (e.user) return res.status(400).json({ error: e.message });
+    console.error('[portal reset]', e.message); res.status(500).json({ error: 'Could not reset your password right now.' });
+  }
+});
+
 app.post('/api/auth/logout', (req, res) => { clearSession(res); res.json({ ok: true }); });
 app.get('/api/me', requireSession, async (req, res) => {
   try {

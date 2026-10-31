@@ -79,6 +79,27 @@ const otpSchema = new mongoose.Schema({
 otpSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 const LinkOtp = mongoose.models.BkLinkCode || mongoose.model('BkLinkCode', otpSchema);
 
+// short-lived tokens that let the logged-in website user talk to the bot's battle API.
+// The website API creates one (it already knows who is logged in); the bot looks it up. Both share this Mongo.
+const btSchema = new mongoose.Schema({
+  hash: { type: String, required: true, index: true }, phone: { type: String, required: true }, expiresAt: { type: Date, required: true },
+}, { collection: 'bk_battle_tokens' });
+btSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+const BattleToken = mongoose.models.BkBattleToken || mongoose.model('BkBattleToken', btSchema);
+const sha = v => crypto.createHash('sha256').update(String(v)).digest('hex');
+async function createBattleToken(phone) {
+  await connect();
+  const token = crypto.randomBytes(24).toString('hex');
+  await BattleToken.create({ hash: sha(token), phone: num(phone), expiresAt: new Date(Date.now() + 12 * 3600 * 1000) });
+  return token;
+}
+async function verifyBattleToken(token) {
+  if (!/^[a-f0-9]{48}$/.test(String(token || ''))) return null;
+  await connect();
+  const r = await BattleToken.findOne({ hash: sha(token) }).lean();
+  return r && new Date(r.expiresAt).getTime() > Date.now() ? r.phone : null;
+}
+
 async function prepareIndexes() {
   try {
     // older schemas created non-sparse unique indexes; missing fields then collide as null
@@ -443,7 +464,7 @@ async function recordUserIp(phone, ip) {
 
 module.exports = {
   db, user, group, save, flush, num, init, connect,
-  NotRegistered, resolve, peek, createLinkCode, linkWithCode, autoLink, unlinkWeb, linkJid, mergeBk,
+  NotRegistered, resolve, peek, createLinkCode, createBattleToken, verifyBattleToken, linkWithCode, autoLink, unlinkWeb, linkJid, mergeBk,
   getUser, createUser, updateUser, recordUserIp,
   cleanPhone, toJid, User, LinkOtp,
 };

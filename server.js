@@ -158,6 +158,11 @@ app.get('/api/dashboard', requireSession, async (req, res) => {
   } catch (error) { res.status(500).json({ error: 'Could not load dashboard.' }); }
 });
 
+app.post('/api/battle-token', requireSession, async (req, res) => {
+  try { res.setHeader('Cache-Control', 'no-store'); res.json({ token: await db.createBattleToken(req.sessionUser.phone) }); }
+  catch (error) { console.error('[portal battle-token]', error.message); res.status(500).json({ error: 'Could not prepare your battle pass.' }); }
+});
+
 app.post('/api/link-code', requireSession, async (req, res) => {
   try {
     const { code, expiresAt } = await db.createLinkCode(req.sessionUser.phone);
@@ -174,7 +179,7 @@ app.post('/api/link-code', requireSession, async (req, res) => {
 if (process.env.BOT_URL) {
   app.use('/bapi', express.raw({ type: '*/*', limit: '4kb' }), async (req, res) => {
     try {
-      const r = await fetch(process.env.BOT_URL.replace(/\/$/, '') + '/bapi' + req.url, { method: req.method, headers: { 'content-type': req.headers['content-type'] || 'application/json', cookie: req.headers.cookie || '' }, body: ['GET', 'HEAD'].includes(req.method) ? undefined : (req.body && req.body.length ? req.body : undefined) });
+      const r = await fetch(process.env.BOT_URL.replace(/\/$/, '') + '/bapi' + req.url, { method: req.method, headers: { 'content-type': req.headers['content-type'] || 'application/json', cookie: req.headers.cookie || '', authorization: req.headers.authorization || '' }, body: ['GET', 'HEAD'].includes(req.method) ? undefined : (req.body && req.body.length ? req.body : undefined) });
       res.status(r.status).type('application/json').send(await r.text());
     } catch { res.status(502).json({ error: 'The battle server is not reachable right now.' }); }
   });

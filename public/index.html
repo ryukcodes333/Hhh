@@ -20,7 +20,6 @@
 <meta name="twitter:image" content="/assets/hero.jpg">
 </head>
 <body class="home">
-<div id="bar"></div>
 <header class="site-header"><div class="wrap nav">
   <a class="brand" href="/" aria-label="Eden home"><img class="brand-logo" src="/assets/eden-logo.png" alt="Eden" width="640" height="214"></a>
   <nav class="links" aria-label="Main">
@@ -29,7 +28,6 @@
     <a href="#features">Features</a>
     <div class="dd"><button type="button" aria-haspopup="true">Pokémon</button>
       <div class="dd-menu"><a href="/pokemon/">Pokédex<small>Browse types, stats and abilities</small></a><a href="/poke-battle">Battle Arena<small>Take your team into a fight</small></a></div></div>
-    <a href="/market">Market</a>
     <a href="#community">Community</a>
   </nav>
   <div class="nav-actions" id="navActions">
@@ -42,8 +40,7 @@
 
 <div class="drawer" id="drawer">
   <a href="/">Home</a><a href="#bots">Akeno</a><a href="#features">Features</a>
-  <div class="lbl">POKÉMON</div><div class="sub"><a href="/pokemon/">Pokédex</a><a href="/poke-battle">Battle Arena</a></div>
-  <a href="/market">Market</a><a href="#community">Community</a>
+  <div class="lbl">POKÉMON</div><div class="sub"><a href="/pokemon/">Pokédex</a><a href="/poke-battle">Battle Arena</a></div><a href="#community">Community</a>
   <div id="drawerGuest"><button class="btn" data-auth="login">Log in</button><button class="btn primary" data-auth="signup">Create account</button></div>
   <a class="btn primary" id="drawerProfile" href="/dashboard" hidden>Open my profile</a>
 </div>
@@ -435,8 +432,8 @@ fetch('/api/me',{credentials:'same-origin'}).then(r=>r.ok?r.json():(r.status===4
 }).catch(()=>{});
 
 /* ===== EDEN HOME EFFECTS ===== */
-const hdr=document.querySelector('.site-header'),bar=$('bar'),hb=$('hbg');
-addEventListener('scroll',()=>{const y=scrollY,h=document.documentElement.scrollHeight-innerHeight;hdr.classList.toggle('stuck',y>40);bar.style.width=(h>0?y/h*100:0)+'%';if(y<innerHeight*1.2)hb.style.translate=`0 ${y*.25}px`},{passive:true});
+const hdr=document.querySelector('.site-header'),hb=$('hbg');
+addEventListener('scroll',()=>{const y=scrollY,h=document.documentElement.scrollHeight-innerHeight;hdr.classList.toggle('stuck',y>40);if(y<innerHeight*1.2)hb.style.translate=`0 ${y*.25}px`},{passive:true});
 const count=el=>{const to=+el.dataset.n,x=el.dataset.x||'';let t0;const f=t=>{t0??=t;const p=Math.min((t-t0)/1700,1);el.textContent=Math.floor(to*(1-Math.pow(1-p,4))).toLocaleString()+x;p<1&&requestAnimationFrame(f)};requestAnimationFrame(f)};
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;setTimeout(()=>el.classList.add('in'),el._d||0);el.querySelectorAll('[data-n]').forEach(count);io.unobserve(el)}),{threshold:.12});
 document.querySelectorAll('.rv').forEach((el,i)=>{el._d=(i%3)*90;io.observe(el)});

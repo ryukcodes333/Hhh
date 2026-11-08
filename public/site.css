@@ -310,3 +310,7 @@ footer{border-top:1px solid var(--line);color:var(--muted)}
 .up-txt h3{font-size:1.8rem;margin:12px 0 4px;letter-spacing:-.02em}.up-txt p{margin:0;color:var(--muted);font-size:.95rem}
 @media(max-width:900px){.up-row{grid-template-columns:1fr}}
 @media(max-width:640px){.up-row{margin-top:50px}.upcoming{flex-direction:column;text-align:center;padding:24px}.up-img{width:170px;height:170px}}
+
+/* community card image */
+.cm .cv.cv-img{background:linear-gradient(135deg,#1fa855,#6fe28a) center/cover;background-image:url(/assets/community.jpg);background-position:center 42%;background-size:cover;transition:transform .6s}
+.cm:hover .cv.cv-img{background-size:112%}

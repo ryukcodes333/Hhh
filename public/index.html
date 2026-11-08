@@ -25,7 +25,7 @@
   <a class="brand" href="/" aria-label="Eden home"><span class="sigil">🍃</span><span>Eden</span></a>
   <nav class="links" aria-label="Main">
     <a href="/" class="on">Home</a>
-    <a href="#bots">Bots</a>
+    <a href="#bots">Akeno</a>
     <a href="#features">Features</a>
     <div class="dd"><button type="button" aria-haspopup="true">Pokémon</button>
       <div class="dd-menu"><a href="/pokemon/">Pokédex<small>Browse types, stats and abilities</small></a><a href="/poke-battle">Battle Arena<small>Take your team into a fight</small></a></div></div>
@@ -41,7 +41,7 @@
 </div></header>
 
 <div class="drawer" id="drawer">
-  <a href="/">Home</a><a href="#bots">Bots</a><a href="#features">Features</a>
+  <a href="/">Home</a><a href="#bots">Akeno</a><a href="#features">Features</a>
   <div class="lbl">POKÉMON</div><div class="sub"><a href="/pokemon/">Pokédex</a><a href="/poke-battle">Battle Arena</a></div>
   <a href="/market">Market</a><a href="#community">Community</a>
   <div id="drawerGuest"><button class="btn" data-auth="login">Log in</button><button class="btn primary" data-auth="signup">Create account</button></div>
@@ -65,21 +65,22 @@
       <a class="btn" href="/pokemon/">Open the Pokédex</a>
     </div>
   </div>
-  <div class="float"><div class="art">🌿</div><div class="meta"><span>Eden Spirit</span><span>★ Legendary</span></div></div>
-  <div class="float b"><div class="art">☀️</div><div class="meta"><span>Sol</span><span>★ Rare</span></div></div>
+  <div class="float"><div class="art akeno-art"><img src="/assets/akeno.png" alt="Akeno"></div><div class="meta"><span>Akeno</span><span>★ Legendary</span></div></div>
 </section>
 
 <div class="dock rv"><div class="dock-in">
   <div class="s"><b data-n="1000" data-x="+">0</b><small>Members</small></div>
   <div class="s"><b data-n="50" data-x="+">0</b><small>Groups</small></div>
   <div class="s"><b data-n="100" data-x="+">0</b><small>Commands</small></div>
-  <div class="s"><b data-n="5" data-x="+">0</b><small>Bots</small></div>
+  <div class="s"><b data-n="1" data-x="">0</b><small>Bot</small></div>
 </div></div>
 
 <section class="hsec" id="bots">
-  <div class="wrap head rv"><div class="label">The Family</div><h2>Meet the <em>Eden</em> bots.</h2><p>Each one has its own personality. Hover to pause the line-up.</p></div>
-  <div class="mq"><div class="tk" id="r1"></div></div>
-  <div class="mq r"><div class="tk" id="r2"></div></div>
+  <div class="wrap akeno rv">
+    <div class="akeno-img"><img src="/assets/akeno.png" alt="Akeno" width="900" height="900" loading="lazy"></div>
+    <div class="head" style="margin:0"><div class="label">Our bot</div><h2>Meet <em>Akeno.</em></h2><p>Akeno runs the cards, the economy and the battles. Say hi to her in the WhatsApp community.</p>
+      <button class="btn fill js-community" type="button" style="margin-top:26px">Join the community →</button></div>
+  </div>
 </section>
 
 <div class="cream" id="features">
@@ -423,10 +424,6 @@ fetch('/api/me',{credentials:'same-origin'}).then(r=>r.ok?r.json():(r.status===4
 }).catch(()=>{});
 
 /* ===== EDEN HOME EFFECTS ===== */
-const BOTS=[{n:'Eden',e:'🍃',r:'Main'},{n:'Sol',e:'☀️',r:'Games'},{n:'Cloud',e:'☁️',r:'Economy'},{n:'Willow',e:'🌳',r:'Cards'},{n:'Koi',e:'🐟',r:'Pokémon'},{n:'Moss',e:'🌿',r:'Guilds'},{n:'Aya',e:'🎋',r:'Tools'},{n:'Lumi',e:'🏮',r:'Events'}];
-const botCard=b=>`<div class="bot"><div class="av">${b.e}</div><h4>${b.n}</h4><small>${b.r}</small></div>`;
-const fillBots=(id,l)=>{const h=l.map(botCard).join('');$(id).innerHTML=h+h};
-fillBots('r1',BOTS);fillBots('r2',[...BOTS].reverse());
 const hdr=document.querySelector('.site-header'),bar=$('bar'),hb=$('hbg');
 addEventListener('scroll',()=>{const y=scrollY,h=document.documentElement.scrollHeight-innerHeight;hdr.classList.toggle('stuck',y>40);bar.style.width=(h>0?y/h*100:0)+'%';if(y<innerHeight*1.2)hb.style.translate=`0 ${y*.25}px`},{passive:true});
 const count=el=>{const to=+el.dataset.n,x=el.dataset.x||'';let t0;const f=t=>{t0??=t;const p=Math.min((t-t0)/1700,1);el.textContent=Math.floor(to*(1-Math.pow(1-p,4))).toLocaleString()+x;p<1&&requestAnimationFrame(f)};requestAnimationFrame(f)};

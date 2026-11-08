@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#060609">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1a12">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site.css">
-<title>Market · The Black Knights</title>
-<meta name="description" content="Buy supplies and sell loot in the Black Knights Market.">
-<meta property="og:type" content="website"><meta property="og:site_name" content="The Black Knights">
+<title>Market · Eden</title>
+<meta name="description" content="Buy supplies and sell loot in the Eden Market.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Eden">
 <meta property="og:url" content="https://theblackknights.vercel.app/market"><meta property="og:image" content="https://theblackknights.vercel.app/market-og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="675"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://theblackknights.vercel.app/market-og.jpg">
-<meta property="og:title" content="Market · The Black Knights"><meta property="og:description" content="Buy supplies and sell loot in the Black Knights Market.">
+<meta property="og:title" content="Market · Eden"><meta property="og:description" content="Buy supplies and sell loot in the Eden Market.">
 <style>
 .shop-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;padding:48px 0 26px}
 .shop-head h1{font-size:clamp(30px,5vw,54px);margin:14px 0 8px}
@@ -16,7 +16,7 @@
 .bal div{padding:12px 18px;border-radius:16px;border:1px solid var(--line);background:var(--panel);min-width:130px}
 .bal small{display:block;color:var(--mute);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
 .bal b{font-family:var(--head);font-size:20px;font-weight:600}
-.event{margin:0 0 8px;padding:14px 18px;border-radius:16px;border:1px solid rgba(217,178,106,.3);background:rgba(217,178,106,.08);color:#e9d5a8;font-size:14px}
+.event{margin:0 0 8px;padding:14px 18px;border-radius:16px;border:1px solid rgba(255,226,122,.3);background:rgba(255,226,122,.08);color:#f4e7b0;font-size:14px}
 .event b{color:var(--gold)}
 .sec-title{font-family:var(--head);font-weight:600;font-size:20px;letter-spacing:-.02em;margin:34px 0 16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
@@ -28,16 +28,16 @@
 .item .price{font-family:var(--head);font-weight:600;font-size:18px;color:var(--bone)}
 .row{display:flex;gap:8px}
 .row .btn{flex:1;padding:11px 14px}
-.qty{width:74px;padding:10px 8px;border-radius:999px;border:1px solid var(--line);background:#09090e;text-align:center;outline:none}
-.qty:focus{border-color:var(--red2);box-shadow:0 0 0 3px rgba(225,29,63,.18)}
+.qty{width:74px;padding:10px 8px;border-radius:999px;border:1px solid var(--line);background:#08150e;text-align:center;outline:none}
+.qty:focus{border-color:var(--red2);box-shadow:0 0 0 3px rgba(143,240,164,.18)}
 .btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
-.gate{margin:10px 0 0;padding:32px;border-radius:var(--r);border:1px solid rgba(255,74,103,.3);background:rgba(225,29,63,.08);text-align:center}
-.gate p{margin:0 0 18px;color:#e6dfee}
+.gate{margin:10px 0 0;padding:32px;border-radius:var(--r);border:1px solid rgba(143,240,164,.3);background:rgba(143,240,164,.08);text-align:center}
+.gate p{margin:0 0 18px;color:#e9f6ec}
 .note{color:var(--mute);font-size:13px;margin:34px 0 60px}
 </style>
 </head><body>
 <header class="site-header"><div class="wrap nav">
-  <a class="brand" href="/" aria-label="The Black Knights home"><span class="sigil">♞</span><span>Black Knights<small>COMMUNITY HUB</small></span></a>
+  <a class="brand" href="/" aria-label="Eden home"><span class="sigil">🍃</span><span>Eden</span></a>
   <nav class="links" aria-label="Main">
     <a href="/">Home</a>
     <a href="/pokemon/">Pokédex</a>
@@ -60,7 +60,7 @@
 
 <main class="wrap">
   <section class="shop-head">
-    <div><span class="tag">Market</span><h1>Black Knights Market</h1><p id="sub">Loading prices…</p></div>
+    <div><span class="tag">Market</span><h1>Eden Market</h1><p id="sub">Loading prices…</p></div>
     <div class="bal" id="bal" hidden><div><small>Wallet</small><b id="wallet">0</b></div><div><small>Bank</small><b id="bank">0</b></div></div>
   </section>
   <div class="gate" id="gate" hidden><p id="gateText"></p><a class="btn primary" id="gateBtn" href="/login">Log in</a></div>

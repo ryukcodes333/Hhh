@@ -27,7 +27,7 @@
       const name = u.name || u.phone;
       $('welcomeName').textContent = name;
       $('phoneText').textContent = `+${u.phone}`;
-      $('avatar').textContent = name.trim().split(/\s+/).slice(0, 2).map(s => s[0]).join('').toUpperCase() || '♞';
+      $('avatar').textContent = name.trim().split(/\s+/).slice(0, 2).map(s => s[0]).join('').toUpperCase() || '🍃';
       $('role').textContent = String(u.role || 'member').toUpperCase();
       $('levelBadge').textContent = `LV ${money(u.level || 1)}`; $('level').textContent = money(u.level || 1);
       $('wallet').textContent = money(u.wallet); $('bank').textContent = money(u.bank); $('gems').textContent = money(u.gems);

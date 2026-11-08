@@ -3,34 +3,33 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#060609">
-<meta name="description" content="The Black Knights: a community hub for anime fans. Build your wallet, level up your profile and battle with Pokémon.">
-<title>The Black Knights</title>
+<meta name="theme-color" content="#0b1a12">
+<meta name="description" content="Eden is a WhatsApp bot community. Build your wallet, level up your profile, collect, trade and battle with Pokémon.">
+<title>Eden · Collect · Play · Belong</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site.css">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="The Black Knights">
-<meta property="og:title" content="The Black Knights">
-<meta property="og:description" content="A community hub for anime fans. Build your wallet, level up your profile and battle with Pokémon.">
-<meta property="og:image" content="/assets/lelouch.jpg">
-<meta property="og:image:width" content="736"><meta property="og:image:height" content="736">
-<meta property="og:image:alt" content="Lelouch with his Geass glowing red">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="The Black Knights">
-<meta name="twitter:description" content="A community hub for anime fans. Build your wallet, level up your profile and battle with Pokémon.">
-<meta name="twitter:image" content="/assets/lelouch.jpg">
-<style>.forgot-row{margin:-4px 0 0;text-align:right;font-size:13px}.forgot-steps{padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:13px;line-height:1.55}.forgot-steps ol{margin:6px 0 8px;padding-left:20px}.forgot-steps code{color:#ff8da0}.forgot-steps small{color:var(--mute)}.phone-row{display:flex;gap:8px}.phone-row select{flex:0 0 auto;width:96px;padding:0 10px;border-radius:14px;border:1px solid var(--line);background:#101010;color:inherit;font:inherit;text-overflow:ellipsis}.phone-row input{flex:1;min-width:0}.pw-wrap{position:relative}.pw-wrap input{width:100%;padding-right:48px}.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;display:grid;place-items:center;background:none;border:0;border-radius:10px;color:var(--mute);cursor:pointer}.eye:hover,.eye[aria-pressed=true]{color:#ff8da0}.eye .e-off{display:none}.eye[aria-pressed=true] .e-off{display:inline}.eye[aria-pressed=true] .e-on{display:none}.feedback.ok{border-color:rgba(80,200,120,.45);background:rgba(40,160,90,.12);color:#b8f0cc}</style>
+<meta property="og:site_name" content="Eden">
+<meta property="og:title" content="Eden · Collect · Play · Belong">
+<meta property="og:description" content="A WhatsApp bot community. Build your wallet, level up your profile and battle with Pokémon.">
+<meta property="og:image" content="/assets/hero.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Eden · Collect · Play · Belong">
+<meta name="twitter:description" content="A WhatsApp bot community. Build your wallet, level up your profile and battle with Pokémon.">
+<meta name="twitter:image" content="/assets/hero.jpg">
 </head>
-<body>
+<body class="home">
+<div id="bar"></div>
 <header class="site-header"><div class="wrap nav">
-  <a class="brand" href="/" aria-label="The Black Knights home"><span class="sigil">♞</span><span>Black Knights<small>COMMUNITY HUB</small></span></a>
+  <a class="brand" href="/" aria-label="Eden home"><span class="sigil">🍃</span><span>Eden</span></a>
   <nav class="links" aria-label="Main">
     <a href="/" class="on">Home</a>
+    <a href="#bots">Bots</a>
     <a href="#features">Features</a>
     <div class="dd"><button type="button" aria-haspopup="true">Pokémon</button>
       <div class="dd-menu"><a href="/pokemon/">Pokédex<small>Browse types, stats and abilities</small></a><a href="/poke-battle">Battle Arena<small>Take your team into a fight</small></a></div></div>
-    <a href="#credits">Credits</a>
+    <a href="/market">Market</a>
     <a href="#community">Community</a>
   </nav>
   <div class="nav-actions" id="navActions">
@@ -42,74 +41,92 @@
 </div></header>
 
 <div class="drawer" id="drawer">
-  <a href="/">Home</a><a href="#features">Features</a>
+  <a href="/">Home</a><a href="#bots">Bots</a><a href="#features">Features</a>
   <div class="lbl">POKÉMON</div><div class="sub"><a href="/pokemon/">Pokédex</a><a href="/poke-battle">Battle Arena</a></div>
-  <a href="#credits">Credits</a><a href="#community">Community</a>
+  <a href="/market">Market</a><a href="#community">Community</a>
   <div id="drawerGuest"><button class="btn" data-auth="login">Log in</button><button class="btn primary" data-auth="signup">Create account</button></div>
   <a class="btn primary" id="drawerProfile" href="/dashboard" hidden>Open my profile</a>
 </div>
 
 <main>
-<section class="hero"><div class="wrap hero-grid">
-  <div>
-    <span class="tag">Anime community · Economy · Pokémon</span>
-    <h1>Join the order.<span class="out">Rule the ranks.</span></h1>
-    <p class="lead">One account for your wallet, your level and your Pokémon team. Climb the ranks of the Black Knights and prove you belong at the top.</p>
-    <div class="cta-row" id="heroCta">
-      <button class="btn primary" data-auth="signup" id="heroSignup">Create your account</button>
+<section class="hero" id="home">
+  <div class="hero-bg" id="hbg"></div>
+  <div class="wrap">
+    <div class="status"><span class="pulse"></span><span id="stxt">Checking live status…</span></div>
+    <h1>
+      <span class="w"><span style="animation-delay:.25s">Grow</span></span>
+      <span class="w"><span style="animation-delay:.35s">your</span></span><br>
+      <span class="w"><span style="animation-delay:.5s"><em>own</em></span></span>
+      <span class="w"><span style="animation-delay:.6s">Eden.</span></span>
+    </h1>
+    <p class="sub">A WhatsApp bot community built around a living <b>economy</b>, <b>cards</b> and <b>Pokémon battles</b>. One account keeps your wallet, level and team in one place.</p>
+    <div class="cta" id="heroCta">
+      <button class="btn primary" data-auth="signup" id="heroSignup">Create your account →</button>
       <a class="btn" href="/pokemon/">Open the Pokédex</a>
     </div>
-    <div class="proof"><div><b>Wallet &amp; bank</b>Earn and save coins</div><div><b>Levels &amp; XP</b>Grow your profile</div><div><b>Pokémon arena</b>Battle and collect</div></div>
   </div>
-  <div class="stage" aria-hidden="false">
-    <div class="ring"></div><div class="ring r2"></div>
-    <div class="portrait"><img src="/assets/lelouch.jpg" alt="Lelouch with his Geass glowing red" width="736" height="736" fetchpriority="high"></div>
-    <div class="chip c2"><i>⚔</i><div>Pokémon Arena<small>Battle ready</small></div></div>
-    <div class="chip c1"><i>✦</i><div>Level up<small>Your profile, your rank</small><div class="xpbar"><b></b></div></div></div>
-  </div>
-</div></section>
+  <div class="float"><div class="art">🌿</div><div class="meta"><span>Eden Spirit</span><span>★ Legendary</span></div></div>
+  <div class="float b"><div class="art">☀️</div><div class="meta"><span>Sol</span><span>★ Rare</span></div></div>
+</section>
 
-<div class="strip" aria-hidden="true"><div class="strip-track">
-  <span>Wallet</span><span>Bank</span><span>Levels</span><span>Pokédex</span><span>Battle Arena</span><span>Community</span><span>Black Knights</span>
-  <span>Wallet</span><span>Bank</span><span>Levels</span><span>Pokédex</span><span>Battle Arena</span><span>Community</span><span>Black Knights</span>
+<div class="dock rv"><div class="dock-in">
+  <div class="s"><b data-n="1000" data-x="+">0</b><small>Members</small></div>
+  <div class="s"><b data-n="50" data-x="+">0</b><small>Groups</small></div>
+  <div class="s"><b data-n="100" data-x="+">0</b><small>Commands</small></div>
+  <div class="s"><b data-n="5" data-x="+">0</b><small>Bots</small></div>
 </div></div>
 
-<section class="section" id="features"><div class="wrap">
-  <div class="sec-head"><h2>Everything you need to rise.</h2><p>Make an account once and your progress follows you across the whole site.</p></div>
-  <div class="bento">
-    <a class="card art b-lg" href="/poke-battle"><span class="pill">Play now</span><h3>Battle Arena</h3><p>Pick your Pokémon, face an opponent and fight it out turn by turn.</p><span class="link-arrow">Enter the arena <span>→</span></span></a>
-    <article class="card b-md"><div class="ico">◈</div><h3>Member profile</h3><p>Your name, level and XP all in one clean dashboard.</p></article>
-    <article class="card b-half"><div class="ico">$</div><h3>Wallet &amp; bank</h3><p>Keep coins on hand or stash them safely in the bank. Track your gems too.</p></article>
-    <a class="card b-half" href="/pokemon/"><div class="ico">◎</div><h3>Pokédex</h3><p>Look up any Pokémon: types, base stats and abilities, searchable in seconds.</p><span class="link-arrow">Browse Pokémon <span>→</span></span></a>
-  </div>
-</div></section>
+<section class="hsec" id="bots">
+  <div class="wrap head rv"><div class="label">The Family</div><h2>Meet the <em>Eden</em> bots.</h2><p>Each one has its own personality. Hover to pause the line-up.</p></div>
+  <div class="mq"><div class="tk" id="r1"></div></div>
+  <div class="mq r"><div class="tk" id="r2"></div></div>
+</section>
 
-<section class="section" style="padding-top:0"><div class="wrap">
-  <div class="sec-head"><h2>Start in three steps.</h2></div>
-  <div class="steps">
-    <div class="step"><h3>Create your account</h3><p>Sign up with your phone number and a password. It takes under a minute.</p></div>
-    <div class="step"><h3>Open your profile</h3><p>See your wallet, bank, level and XP any time from your dashboard.</p></div>
-    <div class="step"><h3>Play and climb</h3><p>Browse the Pokédex, jump into battles and keep levelling up.</p></div>
+<div class="cream" id="features">
+  <div class="wrap">
+    <div class="head rv"><div class="label">What's inside</div><h2>Everything in <em>one</em> grove.</h2><p>Make an account once and your progress follows you across the whole site.</p></div>
+    <div class="hbento">
+      <a class="bx b1 rv" href="/poke-battle"><span class="btag">01 · Battle</span><div class="big">⚔️</div><h3>Battle Arena</h3><p>Pick your Pokémon, face an opponent and fight it out turn by turn.</p></a>
+      <div class="bx b2 rv"><span class="btag">02 · Earn</span><div class="big">🍎</div><h3>Wallet &amp; bank</h3><p>Keep coins on hand or stash them safely in the bank. Track your gems too.</p></div>
+      <a class="bx b3 rv" href="/pokemon/"><span class="btag">03 · Browse</span><div class="big">📖</div><h3>Pokédex</h3><p>Types, stats and abilities.</p></a>
+      <a class="bx b4 rv" href="/market"><span class="btag">04</span><div class="big">🛒</div><h3>Market</h3></a>
+      <div class="bx b5 rv"><span class="btag">05 · Grow</span><div class="big">✨</div><h3>Levels &amp; XP</h3><p>Your profile grows with you.</p></div>
+      <div class="bx b6 rv"><span class="btag">06 · Always on</span><div class="big">🌟</div><h3>Bot commands</h3><p>Everything you do on the site connects to the bot in WhatsApp.</p>
+        <div class="row"><span class="hchip">.menu</span><span class="hchip">.daily</span><span class="hchip">.otp</span><span class="hchip">.gamble</span><span class="hchip">.guild</span><span class="hchip">.bag</span></div></div>
+    </div>
+    <div class="head rv" style="margin:130px 0 0"><div class="label">How it works</div><h2>Three taps to <em>bloom.</em></h2></div>
+    <div class="hsteps">
+      <div class="st rv"><div class="n">01</div><h4>Create your account</h4><p>Sign up with your phone number and a password. It takes under a minute.</p></div>
+      <div class="st rv"><div class="n">02</div><h4>Open your profile</h4><p>See your wallet, bank, level and XP any time from your dashboard.</p></div>
+      <div class="st rv"><div class="n">03</div><h4>Play and climb</h4><p>Browse the Pokédex, jump into battles and keep levelling up.</p></div>
+    </div>
   </div>
-</div></section>
+</div>
 
-<section class="section" id="credits" style="padding-top:0"><div class="wrap">
-  <div class="sec-head"><h2>Built by the community.</h2><p>A fan project made with care.</p></div>
-  <div class="credits">
-    <div class="card"><div class="ico">♞</div><h3>The Black Knights</h3><p>A fan-inspired anime community drawing on the world and atmosphere of Code Geass.</p></div>
-    <div class="card"><div class="ico">✎</div><h3>Mr. Ryuk</h3><p>Designer and developer of The Black Knights and everything you see here.</p></div>
+<div class="dark2" id="community">
+  <div style="height:120px"></div>
+  <div class="wrap">
+    <div class="head rv"><div class="label">Find your people</div><h2>Better <em>together.</em></h2><p>Pick a spot and say hi. Someone's always around.</p></div>
+    <div class="comm">
+      <div class="cm rv"><div class="cv"><span>🍃</span></div><div class="bd"><span class="label">WhatsApp</span><h3>Eden community</h3><p>Fast chat, trading and instant bot alerts with the whole family.</p><button class="btn fill sm js-community" type="button">Join community →</button></div></div>
+      <div class="cm rv"><div class="cv"><span>🪪</span></div><div class="bd"><span class="label">Member area</span><h3>Your account</h3><p>Create an account to unlock your profile, wallet and market.</p><button class="btn fill sm" type="button" data-auth="signup">Create account →</button></div></div>
+      <div class="cm rv"><div class="cv"><span>⚔️</span></div><div class="bd"><span class="label">Play</span><h3>Battle Arena</h3><p>Take your team into a fight and see how far you can climb.</p><a class="btn fill sm" href="/poke-battle">Enter arena →</a></div></div>
+    </div>
   </div>
-</div></section>
-
-<section class="section" id="community" style="padding-top:0"><div class="wrap">
-  <div class="cta-box">
-    <div><h2>The rebellion needs you.</h2><p>Join the community to meet other members, trade ideas and play together.</p></div>
-    <button class="btn primary" id="communityBtn">Join the community</button>
+  <div class="final rv">
+    <h2>Make your <em>next</em> move.</h2>
+    <p>It's free, it takes under a minute, and your grove is waiting.</p>
+    <button class="btn fill js-community" type="button">Join Eden now →</button>
   </div>
-</div></section>
+</div>
 </main>
 
-<footer><div class="wrap foot"><span>© <span id="year"></span> The Black Knights</span><span>Unofficial fan project · Not affiliated with Code Geass or Pokémon</span></div></footer>
+
+<footer class="home-foot">
+  <div><b style="color:#fff">🍃 Eden</b> · Unofficial fan project, not affiliated with Pokémon · © <span id="year"></span></div>
+  <div class="tg">COLLECT · PLAY · BELONG</div>
+  <a href="#home">Back to top ↑</a>
+</footer>
 
 <div class="auth-backdrop" id="authBackdrop" role="dialog" aria-modal="true" aria-labelledby="authTitle">
   <section class="auth-panel">
@@ -335,7 +352,7 @@ drawer.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setMenu(f
 matchMedia('(min-width:861px)').addEventListener('change',e=>{if(e.matches)setMenu(false)});
 
 /* community link comes from config.js */
-$('communityBtn').addEventListener('click',()=>{const u=(window.BK||{}).COMMUNITY_URL;if(u)window.open(u,'_blank','noopener,noreferrer');else toast('Community link coming soon.')});
+document.querySelectorAll('.js-community').forEach(b=>b.addEventListener('click',()=>{const u=(window.BK||{}).COMMUNITY_URL;if(u)window.open(u,'_blank','noopener,noreferrer');else toast('Community link coming soon.')}));
 
 /* auth modal */
 const backdrop=$('authBackdrop'),form=$('authForm');let mode='login';
@@ -343,8 +360,8 @@ let fStep=1,fToken=null;
 function setMode(m){if(m==='forgot'&&mode!=='forgot'){fStep=1;fToken=null}
  mode=m;const s=m==='signup',f=m==='forgot',f2=f&&fStep===2;
  document.querySelectorAll('.auth-tab').forEach(t=>{const a=t.dataset.authTab===m;t.classList.toggle('active',a);t.setAttribute('aria-selected',a)});
- $('authTitle').textContent=s?'Join the order.':f?'Reset your password.':'Welcome back.';
- $('authSubtitle').textContent=s?'Create your Black Knights account.':f?(f2?'Send .otp to the bot on WhatsApp, then enter the code and a new password.':'Tap Get code, then send .otp to the bot on WhatsApp to see your code.'):'Log in to open your profile.';
+ $('authTitle').textContent=s?'Join Eden.':f?'Reset your password.':'Welcome back.';
+ $('authSubtitle').textContent=s?'Create your Eden account.':f?(f2?'Send .otp to the bot on WhatsApp, then enter the code and a new password.':'Tap Get code, then send .otp to the bot on WhatsApp to see your code.'):'Log in to open your profile.';
  $('nameField').hidden=!s;$('codeField').hidden=!f2;$('passwordField').hidden=f&&!f2;
  $('confirmField').hidden=!(s||f2);$('authConfirm').required=s||f2;$('authName').required=s;$('authPassword').required=!(f&&!f2);
  $('forgotRow').hidden=m!=='login';$('forgotSteps').hidden=!f;
@@ -397,13 +414,25 @@ function showProfile(user){
  $('loginBtn').hidden=true;$('signupBtn').hidden=true;$('profileBtn').hidden=false;
  $('profileInitial').textContent=((user&&(user.name||user.phone))||'B').trim()[0].toUpperCase();
  $('drawerGuest').hidden=true;$('drawerProfile').hidden=false;
- $('heroSignup').outerHTML='<a class="btn primary" href="/dashboard">Open your profile</a>';
+ $('heroSignup').outerHTML='<a class="btn primary" href="/dashboard">Open your profile →</a>';
 }
 try{if(localStorage.getItem('bk_in'))showProfile(null)}catch{}
 fetch('/api/me',{credentials:'same-origin'}).then(r=>r.ok?r.json():(r.status===401?false:null)).then(d=>{
  if(d&&d.user){showProfile(d.user);try{localStorage.setItem('bk_in','1')}catch{}}
  else if(d===false){try{localStorage.removeItem('bk_in')}catch{};$('loginBtn').hidden=false;$('signupBtn').hidden=false;$('profileBtn').hidden=true;$('drawerGuest').hidden=false;$('drawerProfile').hidden=true}
 }).catch(()=>{});
+
+/* ===== EDEN HOME EFFECTS ===== */
+const BOTS=[{n:'Eden',e:'🍃',r:'Main'},{n:'Sol',e:'☀️',r:'Games'},{n:'Cloud',e:'☁️',r:'Economy'},{n:'Willow',e:'🌳',r:'Cards'},{n:'Koi',e:'🐟',r:'Pokémon'},{n:'Moss',e:'🌿',r:'Guilds'},{n:'Aya',e:'🎋',r:'Tools'},{n:'Lumi',e:'🏮',r:'Events'}];
+const botCard=b=>`<div class="bot"><div class="av">${b.e}</div><h4>${b.n}</h4><small>${b.r}</small></div>`;
+const fillBots=(id,l)=>{const h=l.map(botCard).join('');$(id).innerHTML=h+h};
+fillBots('r1',BOTS);fillBots('r2',[...BOTS].reverse());
+const hdr=document.querySelector('.site-header'),bar=$('bar'),hb=$('hbg');
+addEventListener('scroll',()=>{const y=scrollY,h=document.documentElement.scrollHeight-innerHeight;hdr.classList.toggle('stuck',y>40);bar.style.width=(h>0?y/h*100:0)+'%';if(y<innerHeight*1.2)hb.style.translate=`0 ${y*.25}px`},{passive:true});
+const count=el=>{const to=+el.dataset.n,x=el.dataset.x||'';let t0;const f=t=>{t0??=t;const p=Math.min((t-t0)/1700,1);el.textContent=Math.floor(to*(1-Math.pow(1-p,4))).toLocaleString()+x;p<1&&requestAnimationFrame(f)};requestAnimationFrame(f)};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;setTimeout(()=>el.classList.add('in'),el._d||0);el.querySelectorAll('[data-n]').forEach(count);io.unobserve(el)}),{threshold:.12});
+document.querySelectorAll('.rv').forEach((el,i)=>{el._d=(i%3)*90;io.observe(el)});
+setTimeout(()=>{$('stxt').textContent='Eden is online · bots running'},900);
 })();
 </script>
 </body></html>

@@ -314,3 +314,7 @@ footer{border-top:1px solid var(--line);color:var(--muted)}
 /* community card image */
 .cm .cv.cv-img{background:linear-gradient(135deg,#1fa855,#6fe28a) center/cover;background-image:url(/assets/community.jpg);background-position:center 42%;background-size:cover;transition:transform .6s}
 .cm:hover .cv.cv-img{background-size:112%}
+
+/* Eden logo in header */
+.brand-logo{display:block;height:50px;width:auto;filter:drop-shadow(0 2px 10px rgba(0,0,0,.35))}
+@media(max-width:640px){.brand-logo{height:40px}}

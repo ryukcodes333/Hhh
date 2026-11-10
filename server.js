@@ -210,8 +210,37 @@ if (process.env.BOT_URL) {
     } catch { res.status(502).json({ error: 'The battle server is not reachable right now.' }); }
   });
 }
+// Public, read-only guild list for the /guilds page. Only safe fields, never phone numbers. Cached for 60s.
+let guildCache = { at: 0, list: null };
+app.get('/api/guilds', async (_req, res) => {
+  try {
+    res.setHeader('Cache-Control', 'public, max-age=60');
+    if (guildCache.list && Date.now() - guildCache.at < 60000) return res.json({ guilds: guildCache.list });
+    await db.connect();
+    const docs = await require('mongoose').connection.collection('bk_guilds').find({}).limit(500).toArray();
+    const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
+    const list = docs.map(d => {
+      const g = d.data || {};
+      return {
+        name: String(g.name || d._id).slice(0, 40),
+        level: num(g.level) || 1,
+        xp: num(g.xp),
+        members: Array.isArray(g.members) ? g.members.length : num(g.member_count),
+        wins: num(g.wins),
+        losses: num(g.losses),
+      };
+    }).sort((a, b) => b.level - a.level || b.xp - a.xp || b.members - a.members);
+    guildCache = { at: Date.now(), list };
+    res.json({ guilds: list });
+  } catch (error) {
+    console.error('[portal guilds]', error.message);
+    res.status(500).json({ error: 'Could not load guilds.' });
+  }
+});
+
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
 app.get('/dashboard', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'dashboard.html')));
+app.get('/guilds', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'guilds.html')));
 app.get('/poke-battle', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'poke-battle.html')));
 app.get('/signup', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 app.get('/login', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));

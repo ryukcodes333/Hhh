@@ -210,11 +210,11 @@ if (process.env.BOT_URL) {
     } catch { res.status(502).json({ error: 'The battle server is not reachable right now.' }); }
   });
 }
-// Public, read-only guild list for the /guilds page. Only safe fields, never phone numbers. Cached for 60s.
+// Members-only, read-only guild list for the /guilds page. Only safe fields, never phone numbers. Cached for 60s.
 let guildCache = { at: 0, list: null };
-app.get('/api/guilds', async (_req, res) => {
+app.get('/api/guilds', requireSession, async (_req, res) => {
   try {
-    res.setHeader('Cache-Control', 'public, max-age=60');
+    res.setHeader('Cache-Control', 'private, max-age=60');
     if (guildCache.list && Date.now() - guildCache.at < 60000) return res.json({ guilds: guildCache.list });
     await db.connect();
     const docs = await require('mongoose').connection.collection('bk_guilds').find({}).limit(500).toArray();

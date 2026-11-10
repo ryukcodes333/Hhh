@@ -25,7 +25,7 @@
   <nav class="links" aria-label="Main">
     <a href="/" class="on">Home</a>
     <a href="#bots">Akeno</a>
-    <a href="#features">Features</a><a href="/guilds">Guilds</a>
+    <a href="#features">Features</a><a href="/guilds" data-authonly hidden>Guilds</a>
     <div class="dd"><button type="button" aria-haspopup="true">Pokémon</button>
       <div class="dd-menu"><a href="/pokemon/">Pokédex<small>Browse types, stats and abilities</small></a><a href="/poke-battle">Battle Arena<small>Take your team into a fight</small></a></div></div>
     <a href="#community">Community</a>
@@ -39,7 +39,7 @@
 </div></header>
 
 <div class="drawer" id="drawer">
-  <a href="/">Home</a><a href="#bots">Akeno</a><a href="#features">Features</a><a href="/guilds">Guilds</a>
+  <a href="/">Home</a><a href="#bots">Akeno</a><a href="#features">Features</a><a href="/guilds" data-authonly hidden>Guilds</a>
   <div class="lbl">POKÉMON</div><div class="sub"><a href="/pokemon/">Pokédex</a><a href="/poke-battle">Battle Arena</a></div><a href="#community">Community</a>
   <div id="drawerGuest"><button class="btn" data-auth="login">Log in</button><button class="btn primary" data-auth="signup">Create account</button></div>
   <a class="btn primary" id="drawerProfile" href="/dashboard" hidden>Open my profile</a>
@@ -419,7 +419,8 @@ if(location.pathname==='/login'||location.pathname==='/signup')openAuth(location
 
 /* signed in? show Profile instead of Log in / Sign up */
 function showProfile(user){
- $('loginBtn').hidden=true;$('signupBtn').hidden=true;$('profileBtn').hidden=false;
+ document.querySelectorAll('[data-authonly]').forEach(e=>e.hidden=false);
+ document.querySelectorAll('[data-authonly]').forEach(e=>e.hidden=false);$('loginBtn').hidden=true;$('signupBtn').hidden=true;$('profileBtn').hidden=false;
  $('profileInitial').textContent=((user&&(user.name||user.phone))||'B').trim()[0].toUpperCase();
  $('drawerGuest').hidden=true;$('drawerProfile').hidden=false;
  $('heroSignup').outerHTML='<a class="btn primary" href="/dashboard">Open your profile →</a>';
@@ -427,7 +428,7 @@ function showProfile(user){
 try{if(localStorage.getItem('bk_in'))showProfile(null)}catch{}
 fetch('/api/me',{credentials:'same-origin'}).then(r=>r.ok?r.json():(r.status===401?false:null)).then(d=>{
  if(d&&d.user){showProfile(d.user);try{localStorage.setItem('bk_in','1')}catch{}}
- else if(d===false){try{localStorage.removeItem('bk_in')}catch{};$('loginBtn').hidden=false;$('signupBtn').hidden=false;$('profileBtn').hidden=true;$('drawerGuest').hidden=false;$('drawerProfile').hidden=true}
+ else if(d===false){try{localStorage.removeItem('bk_in')}catch{};document.querySelectorAll('[data-authonly]').forEach(e=>e.hidden=true);$('loginBtn').hidden=false;$('signupBtn').hidden=false;$('profileBtn').hidden=true;$('drawerGuest').hidden=false;$('drawerProfile').hidden=true}
 }).catch(()=>{});
 
 /* ===== EDEN HOME EFFECTS ===== */

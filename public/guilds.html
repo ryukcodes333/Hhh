@@ -46,7 +46,7 @@
     <a href="/">Home</a>
     <a href="/pokemon/">Pokédex</a>
     <a href="/poke-battle">Battle Arena</a>
-    <a href="/guilds" class="on">Guilds</a>
+    <a href="/guilds" class="on" data-authonly hidden>Guilds</a>
     <a href="/#community">Community</a>
   </nav>
   <div class="nav-actions">
@@ -57,7 +57,7 @@
   <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><span></span></button>
 </div></header>
 <div class="drawer" id="drawer">
-  <a href="/">Home</a><a href="/pokemon/">Pokédex</a><a href="/poke-battle">Battle Arena</a><a href="/guilds">Guilds</a><a href="/#community">Community</a>
+  <a href="/">Home</a><a href="/pokemon/">Pokédex</a><a href="/poke-battle">Battle Arena</a><a href="/guilds" data-authonly hidden>Guilds</a><a href="/#community">Community</a>
   <div id="drawerGuest"><a class="btn" href="/login">Log in</a><a class="btn primary" href="/signup">Create account</a></div>
   <a class="btn primary" id="drawerProfile" href="/dashboard" hidden>Open my profile</a>
 </div>
@@ -117,11 +117,16 @@ function render(){
   }
   list.innerHTML=rest.map((g,i)=>`<div class="grow"><div class="rank">#${i+1+offset}</div><div class="gname">${esc(g.name)}<span class="lv">Lv ${fmt(g.level)}</span></div><div class="stat"><b>${fmt(g.members)}</b><small>Members</small></div><div class="stat hide-s"><b>${fmt(g.wins)}W ${fmt(g.losses)}L</b><small>Record</small></div><div class="stat hide-s"><b>${fmt(g.xp)}</b><small>XP</small></div></div>`).join('');
 }
+function gate(){
+  $('podium').hidden=true;$('count').textContent='Members only';
+  $('list').innerHTML='<div class="g-empty"><h3>Log in to see guilds</h3><p>The guild leaderboard is for signed-in members.</p><a class="btn primary" href="/login">Log in</a> <a class="btn" href="/signup">Create account</a></div>';
+}
 async function load(){
   $('count').textContent='Loading…';
   $('list').innerHTML='<div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>';
   try{
     const r=await fetch('/api/guilds',{headers:{Accept:'application/json'}});
+    if(r.status===401){gate();return}
     if(!r.ok)throw new Error('http '+r.status);
     const d=await r.json();
     all=Array.isArray(d.guilds)?d.guilds:[];

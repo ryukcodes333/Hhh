@@ -318,3 +318,5 @@ footer{border-top:1px solid var(--line);color:var(--muted)}
 /* Eden logo in header */
 .brand-logo{display:block;height:50px;width:auto;filter:drop-shadow(0 2px 10px rgba(0,0,0,.35))}
 @media(max-width:640px){.brand-logo{height:40px}}
+
+[data-authonly][hidden]{display:none!important}

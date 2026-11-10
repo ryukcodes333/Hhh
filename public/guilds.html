@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1a12">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<title>Guilds · Eden</title>
+<meta name="description" content="Browse every Eden guild: levels, members and battle records.">
+<meta property="og:site_name" content="Eden"><meta property="og:title" content="Guilds · Eden"><meta property="og:description" content="Browse every Eden guild.">
+<style>
+.g-hero{padding:56px 0 8px}
+.g-hero .row{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.g-hero h1{font-size:clamp(2.6rem,7vw,5rem);margin:14px 0 0;animation:none}
+.g-hero h1 em{color:var(--mint)}
+.g-hero p{max-width:420px;color:var(--muted);margin:0}
+.g-tools{display:flex;gap:12px;margin:34px 0 10px;flex-wrap:wrap}
+.g-tools input,.g-tools select{background:#08150e;border:1px solid var(--line);border-radius:14px;color:inherit;font:inherit;padding:13px 16px;outline:none}
+.g-tools input{flex:1;min-width:200px}
+.g-tools input:focus,.g-tools select:focus{border-color:var(--mint);box-shadow:0 0 0 3px rgba(143,240,164,.18)}
+.g-tools option{background:#0b1a12}
+.g-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:.8rem;margin-bottom:22px}
+.podium{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px}
+.pod{position:relative;border-radius:28px;padding:26px 24px;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid var(--line);overflow:hidden;transition:.4s cubic-bezier(.2,.8,.2,1)}
+.pod:hover{transform:translateY(-6px);border-color:var(--mint)}
+.pod .medal{font-size:2.4rem;line-height:1}
+.pod h3{font-size:1.35rem;margin:14px 0 4px;letter-spacing:-.02em;overflow-wrap:anywhere}
+.pod .sub{color:var(--muted);font-size:.85rem}
+.pod.p1{border-color:rgba(255,226,122,.5);background:linear-gradient(160deg,rgba(255,226,122,.16),rgba(255,255,255,.02))}
+.g-list{display:grid;gap:10px}
+.grow{display:grid;grid-template-columns:52px 1fr auto auto auto;gap:18px;align-items:center;padding:16px 22px;border-radius:20px;background:var(--panel);border:1px solid var(--line);transition:.3s}
+.grow:hover{border-color:rgba(143,240,164,.5);background:rgba(143,240,164,.06)}
+.rank{font-weight:800;font-size:1.1rem;color:var(--mint)}
+.gname{font-weight:600;overflow-wrap:anywhere}
+.stat{text-align:right;min-width:74px}.stat b{display:block;font-size:1rem}.stat small{color:var(--muted);font-size:.65rem;letter-spacing:.16em;text-transform:uppercase}
+.lv{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--lime);color:var(--ink);font-size:.72rem;font-weight:700;margin-left:10px;vertical-align:middle}
+.g-empty,.g-err{padding:50px 24px;text-align:center;border-radius:28px;border:1px dashed rgba(255,255,255,.25);background:var(--panel)}
+.g-empty h3,.g-err h3{margin:0 0 8px;font-size:1.4rem}.g-empty p,.g-err p{color:var(--muted);margin:0 0 20px}
+.g-empty code{color:var(--mint)}
+.skel{height:66px;border-radius:20px;background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(255,255,255,.1),rgba(255,255,255,.04));background-size:200% 100%;animation:sk 1.4s linear infinite}
+@keyframes sk{to{background-position:-200% 0}}
+@media(max-width:760px){.podium{grid-template-columns:1fr}.grow{grid-template-columns:40px 1fr auto;gap:12px;padding:14px 16px}.grow .stat.hide-s{display:none}}
+</style></head>
+<body>
+<header class="site-header"><div class="wrap nav">
+  <a class="brand" href="/" aria-label="Eden home"><img class="brand-logo" src="/assets/eden-logo.png" alt="Eden" width="640" height="214"></a>
+  <nav class="links" aria-label="Main">
+    <a href="/">Home</a>
+    <a href="/pokemon/">Pokédex</a>
+    <a href="/poke-battle">Battle Arena</a>
+    <a href="/guilds" class="on">Guilds</a>
+    <a href="/#community">Community</a>
+  </nav>
+  <div class="nav-actions">
+    <a class="btn sm keep" id="loginLink" href="/login">Log in</a>
+    <a class="btn sm primary" id="signupLink" href="/signup">Sign up</a>
+    <a class="profile-btn keep" id="profileBtn" href="/dashboard" hidden><i id="profileInitial">B</i><span class="t">Profile</span></a>
+  </div>
+  <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><span></span></button>
+</div></header>
+<div class="drawer" id="drawer">
+  <a href="/">Home</a><a href="/pokemon/">Pokédex</a><a href="/poke-battle">Battle Arena</a><a href="/guilds">Guilds</a><a href="/#community">Community</a>
+  <div id="drawerGuest"><a class="btn" href="/login">Log in</a><a class="btn primary" href="/signup">Create account</a></div>
+  <a class="btn primary" id="drawerProfile" href="/dashboard" hidden>Open my profile</a>
+</div>
+
+<main class="wrap">
+  <section class="g-hero">
+    <div class="row">
+      <div><span class="tag">Leaderboard</span><h1>Eden <em>guilds.</em></h1></div>
+      <p>Every guild in the community, ranked by level. Start or join one from WhatsApp with <b>.guild</b>.</p>
+    </div>
+    <div class="g-tools">
+      <input id="q" type="search" placeholder="Search guilds" aria-label="Search guilds" autocomplete="off">
+      <select id="sort" aria-label="Sort guilds">
+        <option value="level">Sort: Level</option>
+        <option value="members">Sort: Members</option>
+        <option value="wins">Sort: Wins</option>
+        <option value="name">Sort: Name</option>
+      </select>
+    </div>
+    <div class="g-meta"><span id="count">Loading…</span><span>Updates about once a minute</span></div>
+  </section>
+  <div id="podium" class="podium" hidden></div>
+  <div id="list" class="g-list" aria-live="polite"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+  <div style="height:80px"></div>
+</main>
+<footer><div class="wrap" style="padding:26px 0;font-size:.85rem">Eden · Unofficial fan project · <a href="/" style="color:var(--mint)">Back to the main site</a></div></footer>
+
+<script src="/nav.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString();
+let all=[];
+const medals=['🥇','🥈','🥉'];
+function sorted(list,mode){
+  const l=[...list];
+  if(mode==='members')l.sort((a,b)=>b.members-a.members||b.level-a.level);
+  else if(mode==='wins')l.sort((a,b)=>b.wins-a.wins||b.level-a.level);
+  else if(mode==='name')l.sort((a,b)=>a.name.localeCompare(b.name));
+  else l.sort((a,b)=>b.level-a.level||b.xp-a.xp||b.members-a.members);
+  return l;
+}
+function render(){
+  const q=$('q').value.trim().toLowerCase(),mode=$('sort').value;
+  const shown=sorted(all,mode).filter(g=>!q||g.name.toLowerCase().includes(q));
+  $('count').textContent=all.length?`${shown.length} of ${all.length} guild${all.length===1?'':'s'}`:'No guilds yet';
+  const pod=$('podium'),list=$('list');
+  if(!all.length){pod.hidden=true;list.innerHTML='<div class="g-empty"><h3>No guilds yet</h3><p>Be the first. Open WhatsApp and send <code>.guild</code> to start one.</p></div>';return}
+  if(!shown.length){pod.hidden=true;list.innerHTML='<div class="g-empty"><h3>Nothing found</h3><p>No guild matches that search.</p></div>';return}
+  const showPod=!q&&mode==='level'&&shown.length>=3;
+  pod.hidden=!showPod;
+  let rest=shown,offset=0;
+  if(showPod){
+    pod.innerHTML=shown.slice(0,3).map((g,i)=>`<div class="pod p${i+1}"><div class="medal">${medals[i]}</div><h3>${esc(g.name)}</h3><div class="sub">Level ${fmt(g.level)} · ${fmt(g.members)} member${g.members===1?'':'s'}</div><div class="sub">${fmt(g.wins)}W · ${fmt(g.losses)}L</div></div>`).join('');
+    rest=shown.slice(3);offset=3;
+  }
+  list.innerHTML=rest.map((g,i)=>`<div class="grow"><div class="rank">#${i+1+offset}</div><div class="gname">${esc(g.name)}<span class="lv">Lv ${fmt(g.level)}</span></div><div class="stat"><b>${fmt(g.members)}</b><small>Members</small></div><div class="stat hide-s"><b>${fmt(g.wins)}W ${fmt(g.losses)}L</b><small>Record</small></div><div class="stat hide-s"><b>${fmt(g.xp)}</b><small>XP</small></div></div>`).join('');
+}
+async function load(){
+  $('count').textContent='Loading…';
+  $('list').innerHTML='<div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+  try{
+    const r=await fetch('/api/guilds',{headers:{Accept:'application/json'}});
+    if(!r.ok)throw new Error('http '+r.status);
+    const d=await r.json();
+    all=Array.isArray(d.guilds)?d.guilds:[];
+    render();
+  }catch(e){
+    $('podium').hidden=true;$('count').textContent='Could not load';
+    $('list').innerHTML='<div class="g-err"><h3>Could not load guilds</h3><p>Check your connection and try again.</p><button class="btn primary" id="retry" type="button">Try again</button></div>';
+    $('retry').addEventListener('click',load);
+  }
+}
+$('q').addEventListener('input',render);$('sort').addEventListener('change',render);
+load();
+})();
+</script>
+</body></html>

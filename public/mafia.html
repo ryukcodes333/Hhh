@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EDEN: Social Deduction — Lobby</title>
+<style>
+  :root { --bg:#0e0e10; --card:#17171a; --line:#2a2a2f; --text:#c9ccd1; --dim:#7d818a; --red:#b3263e; --red2:#d23a54; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  main { max-width:720px; margin:0 auto; padding:24px 16px 64px; }
+  h1 { font-size:22px; letter-spacing:.08em; text-transform:uppercase; margin:0 0 4px; }
+  h1 span { color:var(--red2); }
+  .sub { color:var(--dim); margin:0 0 20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin:10px 0; }
+  .row { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .dim { color:var(--dim); font-size:13px; }
+  button { background:var(--red); color:#fff; border:0; border-radius:8px; padding:9px 16px; font:inherit; cursor:pointer; }
+  button:hover { background:var(--red2); }
+  button.ghost { background:transparent; border:1px solid var(--line); color:var(--text); }
+  button.ghost:hover { border-color:var(--dim); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .tag { font-size:12px; border:1px solid var(--line); border-radius:99px; padding:1px 8px; color:var(--dim); margin-left:6px; }
+  .tag.host { color:var(--red2); border-color:var(--red); }
+  #msg { min-height:22px; color:var(--red2); margin:8px 0; }
+  a { color:var(--red2); }
+  .note { border-left:3px solid var(--red); padding-left:10px; color:var(--dim); font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>EDEN <span>Social Deduction</span></h1>
+  <p class="sub">Mafia lobby</p>
+  <div id="msg" role="status"></div>
+  <div id="view"></div>
+</main>
+<script>
+(function () {
+  var API = '/bapi/mafia';
+  var view = document.getElementById('view'), msg = document.getElementById('msg');
+  var timer = null, current = null;   // current = id of the match being shown
+
+  function el(tag, attrs, kids) {
+    var e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) { if (k === 'text') e.textContent = attrs[k]; else if (k === 'class') e.className = attrs[k]; else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), attrs[k]); else e.setAttribute(k, attrs[k]); });
+    (kids || []).forEach(function (c) { if (c) e.appendChild(c); });
+    return e;
+  }
+  function say(t) { msg.textContent = t || ''; }
+
+  function call(method, path, body) {
+    var opt = { method: method, credentials: 'same-origin', headers: {} };
+    if (method === 'POST') { opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body || {}); }
+    return fetch(API + path, opt).then(function (r) {
+      return r.text().then(function (t) {
+        var d = null; try { d = JSON.parse(t); } catch (e) {}
+        if (!d) { var err = new Error('The game server did not answer properly (HTTP ' + r.status + ').'); err.status = r.status; throw err; }
+        if (!r.ok) { var e2 = new Error(d.error || 'Something went wrong.'); e2.status = r.status; throw e2; }
+        return d;
+      });
+    });
+  }
+
+  function failed(e) {
+    if (e.status === 401) { view.textContent = ''; view.appendChild(el('div', { class: 'card' }, [el('p', { text: 'Please sign in to play.' }), el('a', { href: '/login', text: 'Go to sign in' })])); stop(); return; }
+    say(e.message);
+  }
+  function stop() { if (timer) clearInterval(timer); timer = null; }
+
+  // ---------- lobby list ----------
+  function showLobby() {
+    return call('GET', '/lobby').then(function (d) {
+      if (d.mine) { current = d.mine; return showMatch(); }
+      current = null; say('');
+      view.textContent = '';
+      view.appendChild(el('div', { class: 'row' }, [el('strong', { text: 'Open matches' }), el('button', { text: 'Create match', onclick: function () { act('POST', '/create').then(function (m) { current = m.id; showMatchData(m); }); } })]));
+      if (!d.matches.length) view.appendChild(el('div', { class: 'card dim', text: 'No open matches. Create one!' }));
+      d.matches.forEach(function (m) {
+        view.appendChild(el('div', { class: 'card row' }, [
+          el('div', {}, [el('div', { text: 'Host: ' + m.host }), el('div', { class: 'dim', text: m.count + '/' + m.max + ' players • needs ' + m.min })]),
+          el('button', { text: 'Join', onclick: function () { act('POST', '/match/' + m.id + '/join').then(function (x) { current = x.id; showMatchData(x); }); } })
+        ]));
+      });
+    }).catch(failed);
+  }
+
+  function act(method, path, body) { say(''); return call(method, path, body).catch(function (e) { failed(e); throw e; }); }
+
+  // ---------- one match ----------
+  function showMatch() {
+    return call('GET', '/match/' + current).then(showMatchData).catch(function (e) { if (e.status === 404) { current = null; return showLobby(); } failed(e); });
+  }
+  function showMatchData(m) {
+    var me = m.you, amHost = !!(me && m.players.some(function (p) { return p.you && p.host; }));
+    view.textContent = '';
+    var head = el('div', { class: 'card' }, [
+      el('div', { class: 'row' }, [el('strong', { text: 'Match ' + m.id }), el('span', { class: 'tag', text: m.status })]),
+      el('div', { class: 'dim', text: 'Host: ' + m.host + ' • ' + m.count + '/' + m.max + ' players • needs at least ' + m.min })
+    ]);
+    view.appendChild(head);
+    m.players.forEach(function (p) {
+      var kids = [el('span', {}, [document.createTextNode(p.name), p.host ? el('span', { class: 'tag host', text: 'host' }) : null, p.you ? el('span', { class: 'tag', text: 'you' }) : null])];
+      if (amHost && !p.you && m.status === 'lobby') kids.push(el('button', { class: 'ghost', text: 'Remove', onclick: function () { act('POST', '/match/' + m.id + '/kick', { pid: p.pid }).then(showMatchData); } }));
+      view.appendChild(el('div', { class: 'card row' }, kids));
+    });
+    if (m.status === 'lobby') {
+      var btns = el('div', { class: 'row' }, []);
+      if (!me) {
+        btns.appendChild(el('button', { text: 'Join this match', onclick: function () { act('POST', '/match/' + m.id + '/join').then(showMatchData); } }));
+        btns.appendChild(el('button', { class: 'ghost', text: 'Back to lobby', onclick: function () { current = null; showLobby(); } }));
+      } else btns.appendChild(el('button', { class: 'ghost', text: 'Leave match', onclick: function () { act('POST', '/leave').then(function () { current = null; showLobby(); }); } }));
+      if (amHost) btns.appendChild(el('button', { text: 'Start match', disabled: m.count < m.min ? 'disabled' : null, onclick: function () { act('POST', '/match/' + m.id + '/start').then(showMatchData); } }));
+      view.appendChild(btns);
+      if (amHost && m.count < m.min) view.appendChild(el('p', { class: 'note', text: 'Waiting for ' + (m.min - m.count) + ' more player(s).' }));
+    } else if (m.status === 'ended') {
+      view.appendChild(el('div', { class: 'card', text: 'This match has ended.' }));
+      view.appendChild(el('button', { text: 'Back to lobby', onclick: function () { current = null; showLobby(); } }));
+    } else {
+      view.appendChild(el('p', { class: 'note', text: 'The match has started. The full match screen is coming in the next update.' }));
+    }
+  }
+
+  function tick() { if (current) showMatch(); else showLobby(); }
+
+  var wanted = new URLSearchParams(location.search).get('match');
+  if (wanted && /^[a-f0-9]{10}$/.test(wanted)) { current = wanted; }
+  tick();
+  timer = setInterval(tick, 3000);
+})();
+</script>
+</body>
+</html>

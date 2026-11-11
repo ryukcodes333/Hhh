@@ -21,6 +21,14 @@
       "destination": "/guilds.html"
     },
     {
+      "source": "/mafia",
+      "destination": "/mafia.html"
+    },
+    {
+      "source": "/avatars",
+      "destination": "/avatars.html"
+    },
+    {
       "source": "/poke-battle",
       "destination": "/poke-battle.html"
     },

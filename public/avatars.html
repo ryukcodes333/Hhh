@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avatar Frames</title>
+<meta property="og:title" content="Avatar Frames · Eden">
+<meta property="og:description" content="Browse every avatar frame.">
+<meta property="og:url" content="https://edencommunity.vercel.app/avatars">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#060a10; --card1:#0c1b27; --card2:#08111a; --line:#15232f; --text:#e9eef4; --dim:#7d8996; --cy:#38f3f0; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:'Poppins',system-ui,sans-serif; line-height:1.5; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:1280px; margin:0 auto; padding:0 20px 80px; }
+  .titlebar { text-align:center; padding:44px 0 26px; }
+  .ghost { margin:0; font-size:clamp(40px,8vw,84px); font-weight:800; letter-spacing:-.01em; color:#0f3a3c; text-transform:uppercase; line-height:1; }
+  .titlebar p { margin:14px auto 0; color:#6f7c8a; font-size:clamp(15px,2vw,22px); }
+  .bar { position:sticky; top:0; z-index:5; display:flex; gap:12px; align-items:center; padding:12px 0; background:linear-gradient(var(--bg) 80%, transparent); }
+  .bar input { flex:1; min-width:0; background:var(--card1); border:1px solid var(--line); border-radius:14px; color:var(--text); font:inherit; font-size:16px; padding:13px 18px; outline:none; }
+  .bar input:focus { border-color:rgba(56,243,240,.5); }
+  .count { color:var(--dim); font-size:14px; white-space:nowrap; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:14px; margin-top:8px; }
+  .card { background:linear-gradient(135deg,var(--card1),var(--card2)); border:1px solid var(--line); border-radius:20px; padding:12px; cursor:pointer; text-align:center; font:inherit; color:inherit; transition:border-color .15s, transform .15s; }
+  .card:hover, .card:focus-visible { border-color:rgba(56,243,240,.55); transform:translateY(-2px); outline:none; }
+  .pic { aspect-ratio:1/1; border-radius:14px; display:grid; place-items:center; overflow:hidden;
+         background:conic-gradient(#0d1822 25%,#0a131b 0 50%,#0d1822 0 75%,#0a131b 0) 0 0/20px 20px; }
+  .pic img { width:100%; height:100%; object-fit:contain; display:block; }
+  .nm { margin-top:10px; font-size:13px; font-weight:600; color:#cfd9e2; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .empty { text-align:center; color:var(--dim); padding:60px 0; }
+  .more { display:block; margin:28px auto 0; background:rgba(56,243,240,.1); border:1px solid rgba(56,243,240,.35); color:var(--cy); font:inherit; font-weight:700; padding:13px 30px; border-radius:99px; cursor:pointer; }
+  /* viewer */
+  .modal { position:fixed; inset:0; background:rgba(3,6,10,.92); display:none; place-items:center; z-index:20; padding:20px; }
+  .modal.on { display:grid; }
+  .box { width:min(560px,100%); text-align:center; }
+  .big { aspect-ratio:1/1; width:100%; border-radius:26px; border:1px solid var(--line); overflow:hidden; display:grid; place-items:center;
+         background:conic-gradient(#0d1822 25%,#0a131b 0 50%,#0d1822 0 75%,#0a131b 0) 0 0/28px 28px; }
+  .big img { width:100%; height:100%; object-fit:contain; }
+  .box h2 { margin:16px 0 4px; font-size:22px; word-break:break-word; }
+  .box small { color:var(--dim); }
+  .nav { display:flex; gap:10px; justify-content:center; margin-top:16px; }
+  .nav button { background:var(--card1); border:1px solid var(--line); color:var(--text); font:inherit; font-weight:600; padding:11px 22px; border-radius:99px; cursor:pointer; }
+  .nav button:hover { border-color:rgba(56,243,240,.5); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="titlebar"><h1 class="ghost">Avatar Frames</h1><p>Every frame in one place. Tap one to see it bigger.</p></div>
+  <div class="bar"><input id="q" type="search" placeholder="Search frames…" autocomplete="off" aria-label="Search frames"><span class="count" id="count"></span></div>
+  <div class="grid" id="grid"></div>
+  <button class="more" id="more" hidden>Show more</button>
+  <div class="empty" id="empty" hidden></div>
+</div>
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="box">
+    <div class="big"><img id="bigimg" alt=""></div>
+    <h2 id="bigname"></h2><small id="bigpos"></small>
+    <div class="nav"><button id="prev">‹ Prev</button><button id="close">Close</button><button id="next">Next ›</button></div>
+  </div>
+</div>
+<script>
+(function () {
+  var DIR = '/frames/', PAGE = 60;
+  var all = [], shown = [], limit = PAGE, openIdx = -1;
+  var $ = function (id) { return document.getElementById(id); };
+  var pretty = function (f) { return f.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim(); };
+  var url = function (f) { return DIR + encodeURIComponent(f); };
+
+  function card(f, i) {
+    var b = document.createElement('button'); b.className = 'card'; b.type = 'button';
+    var pic = document.createElement('div'); pic.className = 'pic';
+    var img = document.createElement('img'); img.loading = 'lazy'; img.decoding = 'async'; img.alt = pretty(f); img.src = url(f);
+    pic.appendChild(img);
+    var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = pretty(f); nm.title = pretty(f);
+    b.appendChild(pic); b.appendChild(nm);
+    b.onclick = function () { show(i); };
+    return b;
+  }
+  function render() {
+    var g = $('grid'); g.textContent = '';
+    shown.slice(0, limit).forEach(function (f, i) { g.appendChild(card(f, i)); });
+    $('count').textContent = shown.length + (shown.length === 1 ? ' frame' : ' frames');
+    $('more').hidden = shown.length <= limit;
+    var e = $('empty'); e.hidden = shown.length > 0 || !all.length;
+    if (!e.hidden) e.textContent = 'No frames match your search.';
+  }
+  function filter() {
+    var q = $('q').value.trim().toLowerCase();
+    shown = q ? all.filter(function (f) { return pretty(f).toLowerCase().indexOf(q) !== -1; }) : all.slice();
+    limit = PAGE; render();
+  }
+  function show(i) {
+    if (!shown.length) return;
+    openIdx = (i + shown.length) % shown.length;
+    var f = shown[openIdx];
+    $('bigimg').src = url(f); $('bigimg').alt = pretty(f);
+    $('bigname').textContent = pretty(f); $('bigpos').textContent = (openIdx + 1) + ' of ' + shown.length;
+    $('modal').classList.add('on');
+  }
+  function close() { $('modal').classList.remove('on'); openIdx = -1; }
+  $('more').onclick = function () { limit += PAGE; render(); };
+  $('q').oninput = filter;
+  $('prev').onclick = function () { show(openIdx - 1); };
+  $('next').onclick = function () { show(openIdx + 1); };
+  $('close').onclick = close;
+  $('modal').onclick = function (e) { if (e.target === $('modal')) close(); };
+  document.addEventListener('keydown', function (e) {
+    if (openIdx < 0) return;
+    if (e.key === 'Escape') close(); else if (e.key === 'ArrowLeft') show(openIdx - 1); else if (e.key === 'ArrowRight') show(openIdx + 1);
+  });
+
+  fetch(DIR + 'list.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (list) {
+    all = (Array.isArray(list) ? list : []).filter(function (f) { return typeof f === 'string'; });
+    if (!all.length) { var e = $('empty'); e.hidden = false; e.textContent = 'No frames have been added yet.'; return; }
+    filter();
+  }).catch(function () { var e = $('empty'); e.hidden = false; e.textContent = 'Could not load the frames list.'; });
+})();
+</script>
+</body>
+</html>

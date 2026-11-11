@@ -21,8 +21,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#060a10; --nav:#0a1019; --card1:#0c1b27; --card2:#08111a; --line:#15232f; --text:#e9eef4; --dim:#7d8996;
-          --cy:#38f3f0; --cy2:#1fc7c9; --amber:#f2c230; --ok:#58e3b5; --bad:#ff6b7d; }
+  :root { --bg:#060a10; --card1:#0c1b27; --card2:#08111a; --line:#15232f; --text:#e9eef4; --dim:#7d8996;
+          --cy:#38f3f0; --cy2:#1fc7c9; --amber:#f2c230; --ok:#58e3b5; --bad:#ff6b7d; --night:#6aa6ff; }
   * { box-sizing:border-box; }
   html { -webkit-text-size-adjust:100%; }
   body { margin:0; background:var(--bg); color:var(--text); font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,sans-serif; line-height:1.5; -webkit-font-smoothing:antialiased; }
@@ -37,25 +37,30 @@
   /* ---------- hero card ---------- */
   .hero { border:1px solid var(--line); border-radius:30px; padding:clamp(22px,4vw,56px); display:grid; grid-template-columns:1.1fr .9fr; gap:clamp(24px,4vw,56px);
           background:radial-gradient(ellipse 80% 70% at 0% 100%, rgba(31,199,201,.14), transparent 70%), linear-gradient(135deg,var(--card1),var(--card2) 65%); }
+  .hero.night { background:radial-gradient(ellipse 80% 70% at 0% 100%, rgba(70,110,255,.22), transparent 70%), linear-gradient(135deg,#0a1230,#070c1c 65%); }
+  .hero.end-mafia { background:radial-gradient(ellipse 80% 70% at 0% 100%, rgba(255,107,125,.18), transparent 70%), linear-gradient(135deg,#1a0d14,#0a0a10 65%); }
   .left { display:flex; flex-direction:column; justify-content:flex-end; min-height:420px; }
   .pill { align-self:flex-start; display:inline-flex; align-items:center; gap:12px; padding:13px 24px; border-radius:99px; border:1px solid rgba(56,243,240,.35); background:rgba(56,243,240,.1);
           color:var(--cy); font-weight:700; letter-spacing:.16em; font-size:14px; text-transform:uppercase; }
   .pill i { width:10px; height:10px; border-radius:50%; background:var(--cy); box-shadow:0 0 12px var(--cy); }
   .pill.off { color:#9aa7b4; border-color:#2a3846; background:rgba(255,255,255,.04); } .pill.off i { background:#6b7886; box-shadow:none; }
+  .pill.nightp { color:var(--night); border-color:rgba(106,166,255,.4); background:rgba(106,166,255,.1); } .pill.nightp i { background:var(--night); box-shadow:0 0 12px var(--night); }
+  .pill.vote { color:var(--amber); border-color:rgba(242,194,48,.4); background:rgba(242,194,48,.1); } .pill.vote i { background:var(--amber); box-shadow:0 0 12px var(--amber); }
   h1 { margin:30px 0 28px; font-size:clamp(46px,7vw,92px); line-height:.98; font-weight:800; letter-spacing:-.05em; }
   h1 em { display:block; font-style:normal; color:var(--cy); }
+  .hero.night h1 em { color:var(--night); } .hero.end-mafia h1 em { color:var(--bad); }
   .chips { display:flex; flex-wrap:wrap; gap:14px; }
   .chips span { background:rgba(255,255,255,.04); border:1px solid var(--line); border-radius:14px; padding:13px 22px; color:#dbe4ec; font-size:clamp(14px,1.6vw,18px); font-weight:500; }
 
   /* ---------- right panel ---------- */
-  .panel { background:rgba(6,11,17,.6); border:1px solid #16232f; border-radius:26px; padding:clamp(22px,3vw,40px); align-self:start; }
+  .panel { background:rgba(6,11,17,.6); border:1px solid #16232f; border-radius:26px; padding:clamp(22px,3vw,40px); align-self:start; min-width:0; }
   .lab { color:var(--amber); font-weight:800; letter-spacing:.2em; font-size:14px; text-transform:uppercase; }
   .big { font-size:clamp(46px,6vw,78px); font-weight:800; letter-spacing:-.04em; line-height:1.05; margin:10px 0 24px; }
   .big small { font-size:.38em; color:var(--dim); font-weight:600; letter-spacing:0; margin-left:8px; }
   .mini { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
   .mini div { border:1px solid var(--line); border-radius:18px; padding:16px 20px; display:flex; justify-content:space-between; align-items:center; color:var(--dim); font-size:18px; }
   .mini b { color:#fff; font-weight:700; }
-  .hint { color:var(--dim); margin:22px 0 0; font-size:16px; }
+  .hint { color:var(--dim); margin:18px 0 0; font-size:16px; }
   .row2 { display:flex; justify-content:space-between; gap:12px; color:var(--dim); margin:26px 0 14px; font-size:17px; }
   .row2 b { color:#fff; font-weight:700; }
   .clock { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
@@ -71,12 +76,49 @@
   .entered { background:rgba(88,227,181,.1); border:1px solid rgba(88,227,181,.45); color:var(--ok); border-radius:18px; padding:18px; text-align:center; font-weight:800; font-size:20px; margin-top:6px; }
   .okline { text-align:center; color:var(--dim); margin:14px 0 0; font-size:15px; }
   .pl { display:flex; justify-content:space-between; align-items:center; gap:10px; border:1px solid var(--line); border-radius:16px; padding:12px 18px; margin-top:10px; font-weight:500; }
-  .tag { font-size:11px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; border-radius:99px; padding:3px 10px; margin-left:8px; border:1px solid #2a3846; color:var(--dim); }
+  .tag { font-size:11px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; border-radius:99px; padding:3px 10px; margin-left:8px; border:1px solid #2a3846; color:var(--dim); white-space:nowrap; }
   .tag.host { color:var(--cy); border-color:rgba(56,243,240,.5); }
   .tag.you { color:var(--ok); border-color:rgba(88,227,181,.5); }
+  .tag.mafia { color:var(--bad); border-color:rgba(255,107,125,.5); }
+  .tag.town { color:var(--cy); border-color:rgba(56,243,240,.4); }
   .rm { background:transparent; border:1px solid #33202a; color:var(--bad); border-radius:10px; padding:6px 12px; font:600 13px 'Poppins',sans-serif; cursor:pointer; }
   .rm:hover { background:rgba(255,107,125,.1); }
   #msg { min-height:24px; text-align:center; color:var(--bad); margin:0 0 14px; font-weight:500; }
+
+  /* ---------- in-game ---------- */
+  .timer { font-size:clamp(44px,6vw,72px); font-weight:800; letter-spacing:-.03em; line-height:1; margin:8px 0 22px; font-variant-numeric:tabular-nums; }
+  .timer.low { color:var(--bad); }
+  .role { border:1px solid rgba(56,243,240,.3); background:rgba(56,243,240,.06); border-radius:20px; padding:18px 22px; margin-bottom:20px; }
+  .role.mafia { border-color:rgba(255,107,125,.4); background:rgba(255,107,125,.07); }
+  .role .name { font-size:30px; font-weight:800; letter-spacing:-.02em; color:var(--cy); line-height:1.15; margin:2px 0 6px; }
+  .role.mafia .name { color:var(--bad); }
+  .role p { margin:0; color:#b9c4cf; font-size:15px; }
+  .team { margin-top:12px; font-size:14px; color:var(--dim); } .team b { color:#fff; font-weight:600; }
+  .sub { font-weight:700; font-size:17px; margin:18px 0 10px; }
+  .tg { display:flex; justify-content:space-between; align-items:center; width:100%; text-align:left; background:#0b141d; color:var(--text); border:1px solid var(--line); border-radius:16px; padding:14px 18px; margin-top:10px; font:600 16px 'Poppins',sans-serif; cursor:pointer; transition:border-color .15s, background .15s; }
+  .tg:hover:not(:disabled) { border-color:var(--cy2); background:#0d1b27; }
+  .tg.sel { border-color:var(--cy); background:rgba(56,243,240,.12); }
+  .tg:disabled { opacity:.5; cursor:default; }
+  .tg em { font-style:normal; color:var(--dim); font-size:13px; font-weight:500; }
+  .tg.skip { color:var(--dim); }
+  .dead { border:1px solid rgba(255,107,125,.4); background:rgba(255,107,125,.08); color:var(--bad); border-radius:18px; padding:16px 18px; text-align:center; font-weight:700; margin-bottom:6px; }
+  .notes { margin-top:18px; border-top:1px solid var(--line); padding-top:6px; }
+  .note { margin-top:10px; background:rgba(106,166,255,.08); border:1px solid rgba(106,166,255,.3); border-radius:14px; padding:12px 16px; font-size:15px; }
+  .note small { color:var(--dim); display:block; font-size:12px; letter-spacing:.1em; text-transform:uppercase; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:28px; margin-top:34px; }
+  .cols h3 { margin:0 0 6px; font-size:22px; font-weight:700; }
+  .pgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:12px; margin-top:14px; }
+  .pc { border:1px solid var(--line); border-radius:16px; padding:14px 16px; background:linear-gradient(135deg,var(--card1),var(--card2)); display:flex; justify-content:space-between; align-items:center; gap:8px; font-weight:600; min-width:0; }
+  .pc span.n { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pc.out { opacity:.45; } .pc.out span.n { text-decoration:line-through; }
+  .pc .st { font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--ok); font-weight:700; } .pc.out .st { color:var(--bad); }
+  .log { margin-top:14px; display:grid; gap:10px; max-height:460px; overflow:auto; }
+  .ev { border-left:3px solid #2a3846; background:rgba(255,255,255,.03); border-radius:0 12px 12px 0; padding:10px 14px; font-size:15px; }
+  .ev small { display:block; color:var(--dim); font-size:12px; }
+  .ev.night { border-color:var(--night); } .ev.day { border-color:var(--amber); } .ev.death { border-color:var(--bad); } .ev.win { border-color:var(--cy); background:rgba(56,243,240,.06); font-weight:700; }
+  .rrow { display:flex; justify-content:space-between; align-items:center; gap:10px; border:1px solid var(--line); border-radius:16px; padding:12px 16px; margin-top:10px; font-weight:600; }
+  .rrow.you { border-color:rgba(88,227,181,.5); }
+  .rrow.out span.n { opacity:.6; }
 
   /* ---------- open lobby list ---------- */
   .listhead { margin:44px 0 6px; font-size:22px; font-weight:700; }
@@ -86,9 +128,10 @@
   .empty { color:var(--dim); border:1px dashed #1d2b38; border-radius:20px; padding:26px; margin-top:14px; text-align:center; }
 
   @media (max-width:900px) {
-        .wrap { padding:0 16px 64px; }
+    .wrap { padding:0 16px 64px; }
     .hero { grid-template-columns:1fr; }
     .left { min-height:0; }
+    .cols { grid-template-columns:1fr; gap:10px; }
     .lob { padding:16px 18px; }
     .chips span { padding:9px 15px; }
     .clock small { letter-spacing:.1em; font-size:10px; }
@@ -103,10 +146,10 @@
     <p>Secret roles, public debate, private votes. Find the Mafia before they find you.</p>
   </section>
   <div id="msg" role="status"></div>
-  <section class="hero">
+  <section class="hero" id="hero">
     <div class="left">
       <span class="pill" id="pill"><i></i><span id="pillText">Loading</span></span>
-      <h1>One lie.<em>Find the Mafia.</em></h1>
+      <h1 id="h1">One lie.<em>Find the Mafia.</em></h1>
       <div class="chips" id="chips"></div>
     </div>
     <aside class="panel" id="panel"></aside>
@@ -119,6 +162,9 @@
   var API = '/bapi/mafia';
   var $ = function (id) { return document.getElementById(id); };
   var current = null, lastSig = '', signedOut = false, S = { minPlayers: 5, maxPlayers: 12, nightSec: 90, daySec: 300, voteSec: 90 };
+  var logs = [], lastSeq = 0, logsFor = null;           // public announcements collected so far
+  var endsAt = null, offset = 0, firedZero = false;     // countdown (server time corrected)
+  var busy = false;
 
   function el(tag, attrs, kids) {
     var e = document.createElement(tag);
@@ -133,6 +179,8 @@
   function say(t) { $('msg').textContent = t || ''; }
   function pad(n) { return n < 10 ? '0' + n : String(n); }
   function dur(sec) { return sec >= 60 && sec % 60 === 0 ? [pad(sec / 60), 'min'] : [pad(sec), 'sec']; }
+  function cap(s) { s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); }
+  function mmss(ms) { var s = Math.max(0, Math.ceil(ms / 1000)); return pad(Math.floor(s / 60)) + ':' + pad(s % 60); }
 
   function call(method, path, body) {
     var opt = { method: method, credentials: 'same-origin', headers: {} };
@@ -150,12 +198,14 @@
   function fail(e) { if (e.status === 401) { signedOut = true; renderSignIn(); } else say(e.message); }
 
   // ---------- shared bits ----------
-  function setPill(text, off) { $('pill').className = 'pill' + (off ? ' off' : ''); $('pillText').textContent = text; }
+  function setPill(text, kind) { $('pill').className = 'pill' + (kind ? ' ' + kind : ''); $('pillText').textContent = text; }
   function setChips(list) { var c = $('chips'); clear(c); list.forEach(function (t) { c.appendChild(el('span', { text: t })); }); }
+  function setHead(a, b, heroClass) { var h = $('h1'); clear(h); h.appendChild(document.createTextNode(a)); h.appendChild(el('em', { text: b })); $('hero').className = 'hero' + (heroClass ? ' ' + heroClass : ''); }
   function baseChips() { return [S.minPlayers + '–' + S.maxPlayers + ' players', 'Secret roles on the site', 'Debate in WhatsApp']; }
+  function byPid(m, pid) { for (var i = 0; i < m.players.length; i++) if (m.players[i].pid === pid) return m.players[i]; return null; }
 
   function renderSignIn() {
-    setPill('Sign in to play', true); setChips(baseChips());
+    setPill('Sign in to play', 'off'); setHead('One lie.', 'Find the Mafia.'); setChips(baseChips());
     var p = $('panel'); clear(p); clear($('list'));
     p.appendChild(el('div', { class: 'lab', text: 'Members only' }));
     p.appendChild(el('div', { class: 'big', text: 'Sign in' }));
@@ -166,8 +216,9 @@
   // ---------- no match: lobby list ----------
   function renderLobby(d) {
     if (d.settings) S = d.settings;
+    endsAt = null;
     var n = d.matches.length, waiting = d.matches.reduce(function (a, m) { return a + m.count; }, 0);
-    setPill(n ? 'Lobbies open' : 'No open lobbies', !n);
+    setPill(n ? 'Lobbies open' : 'No open lobbies', n ? '' : 'off'); setHead('One lie.', 'Find the Mafia.');
     setChips(baseChips().concat(['One match at a time']));
     var p = $('panel'); clear(p);
     p.appendChild(el('div', { class: 'lab', text: 'Open lobbies' }));
@@ -199,37 +250,201 @@
 
   // ---------- one match ----------
   function renderMatch(m) {
-    var me = m.you, amHost = !!(me && m.players.some(function (p) { return p.you && p.host; }));
     S.minPlayers = m.min; S.maxPlayers = m.max;
-    clear($('list'));
-    var live = m.status !== 'lobby' && m.status !== 'ended';
-    setPill(m.status === 'lobby' ? (me ? 'You are in the lobby' : 'Lobby open') : m.status === 'ended' ? 'Match ended' : 'Match in progress', m.status === 'ended');
+    if (m.status === 'lobby') return renderMatchLobby(m);
+    if (m.status === 'ended') return renderResults(m);
+    return renderGame(m);
+  }
+
+  function renderMatchLobby(m) {
+    var me = m.you, amHost = !!(me && m.players.some(function (p) { return p.you && p.host; }));
+    endsAt = null; clear($('list'));
+    setPill(me ? 'You are in the lobby' : 'Lobby open'); setHead('One lie.', 'Find the Mafia.');
     setChips(['Host: ' + m.host, m.count + '/' + m.max + ' players', 'Needs ' + m.min + ' to start']);
     var p = $('panel'); clear(p);
-    p.appendChild(el('div', { class: 'lab', text: m.status === 'lobby' ? 'Lobby' : 'Match' }));
+    p.appendChild(el('div', { class: 'lab', text: 'Lobby' }));
     p.appendChild(el('div', { class: 'big' }, [document.createTextNode(String(m.count)), el('small', { text: '/ ' + m.max + ' players' })]));
     m.players.forEach(function (pl) {
       var tags = [pl.host ? el('span', { class: 'tag host', text: 'host' }) : null, pl.you ? el('span', { class: 'tag you', text: 'you' }) : null];
       var row = el('div', { class: 'pl' }, [el('span', {}, [document.createTextNode(pl.name)].concat(tags))]);
-      if (amHost && !pl.you && m.status === 'lobby') row.appendChild(el('button', { class: 'rm', text: 'Remove', onclick: function () { act('POST', '/match/' + m.id + '/kick', { pid: pl.pid }).then(tick); } }));
+      if (amHost && !pl.you) row.appendChild(el('button', { class: 'rm', text: 'Remove', onclick: function () { act('POST', '/match/' + m.id + '/kick', { pid: pl.pid }).then(tick); } }));
       p.appendChild(row);
     });
-    if (m.status === 'lobby') {
-      if (me) p.appendChild(el('div', { class: 'entered', text: '✓ You’re in' }));
-      var b = el('div', { class: 'btns' }, []);
-      if (!me) b.appendChild(el('button', { class: 'btn', text: 'Join this match', onclick: function () { act('POST', '/match/' + m.id + '/join').then(tick); } }));
-      if (amHost) b.appendChild(el('button', { class: 'btn', text: 'Start match', disabled: m.count < m.min ? 'disabled' : null, onclick: function () { act('POST', '/match/' + m.id + '/start').then(tick); } }));
-      b.appendChild(me ? el('button', { class: 'btn ghost2', text: 'Leave match', onclick: function () { act('POST', '/leave').then(function () { current = null; tick(); }); } })
-                       : el('button', { class: 'btn ghost2', text: 'Back to lobbies', onclick: function () { current = null; tick(); } }));
-      p.appendChild(b);
-      p.appendChild(el('p', { class: 'okline', text: amHost && m.count < m.min ? 'Waiting for ' + (m.min - m.count) + ' more player(s).' : me ? 'Share the link in your group to fill the lobby.' : '' }));
-    } else if (m.status === 'ended') {
-      p.appendChild(el('div', { class: 'btns' }, [el('button', { class: 'btn', text: 'Back to lobbies', onclick: function () { current = null; tick(); } })]));
-    } else if (live) {
-      p.appendChild(el('p', { class: 'hint', text: 'The match has started. The full match screen arrives in the next update.' }));
-    }
+    if (me) p.appendChild(el('div', { class: 'entered', text: '✓ You’re in' }));
+    var b = el('div', { class: 'btns' }, []);
+    if (!me) b.appendChild(el('button', { class: 'btn', text: 'Join this match', onclick: function () { act('POST', '/match/' + m.id + '/join').then(tick); } }));
+    if (amHost) b.appendChild(el('button', { class: 'btn', text: 'Start match', disabled: m.count < m.min ? 'disabled' : null, onclick: function () { act('POST', '/match/' + m.id + '/start').then(tick); } }));
+    b.appendChild(me ? el('button', { class: 'btn ghost2', text: 'Leave match', onclick: function () { act('POST', '/leave').then(function () { current = null; tick(); }); } })
+                     : el('button', { class: 'btn ghost2', text: 'Back to lobbies', onclick: function () { current = null; tick(); } }));
+    p.appendChild(b);
+    p.appendChild(el('p', { class: 'okline', text: amHost && m.count < m.min ? 'Waiting for ' + (m.min - m.count) + ' more player(s).' : me ? 'Share the link in your group to fill the lobby.' : '' }));
   }
 
+  // ---------- running match ----------
+  var PHASE = {
+    night: { pill: 'Night', cls: 'nightp', head: ['The city', 'sleeps.'], hero: 'night' },
+    day: { pill: 'Day discussion', cls: '', head: ['Talk it', 'out.'], hero: '' },
+    voting: { pill: 'Voting', cls: 'vote', head: ['Cast your', 'vote.'], hero: '' }
+  };
+  var ACTION = {
+    kill: { title: 'Choose who to eliminate', verb: 'Eliminate', ask: 'Eliminate' },
+    protect: { title: 'Choose who to protect', verb: 'Protect', ask: 'Protect' },
+    investigate: { title: 'Choose who to investigate', verb: 'Investigate', ask: 'Investigate' }
+  };
+
+  function renderGame(m) {
+    var ph = PHASE[m.status] || PHASE.day, you = m.you;
+    var alive = m.players.filter(function (p) { return p.alive; }).length;
+    setPill(ph.pill, ph.cls); setHead(ph.head[0], ph.head[1], ph.hero);
+    setChips(['Round ' + m.round, alive + ' of ' + m.count + ' alive']);
+
+    var p = $('panel'); clear(p);
+    p.appendChild(el('div', { class: 'lab', text: m.status === 'night' ? 'Night ends in' : m.status === 'day' ? 'Voting opens in' : 'Voting ends in' }));
+    p.appendChild(el('div', { class: 'timer', id: 'timer', text: '--:--' }));
+
+    if (!you) {
+      p.appendChild(el('p', { class: 'hint', text: 'You are watching this match.' }));
+    } else {
+      var team = you.team === 'mafia';
+      var role = el('div', { class: 'role' + (team ? ' mafia' : '') }, [
+        el('div', { class: 'lab', text: 'Your role' }),
+        el('div', { class: 'name', text: you.roleName || '—' }),
+        el('p', { text: you.blurb || '' })
+      ]);
+      if (you.teammates && you.teammates.length) {
+        role.appendChild(el('div', { class: 'team' }, [document.createTextNode('Your team: ')].concat(you.teammates.reduce(function (acc, t, i) {
+          if (i) acc.push(document.createTextNode(', ')); acc.push(el('b', { text: t.name + (t.alive ? '' : ' (out)') })); return acc;
+        }, []))));
+      }
+      p.appendChild(role);
+
+      if (!you.alive) {
+        p.appendChild(el('div', { class: 'dead', text: 'You were eliminated. Keep watching, and stay quiet about what you know.' }));
+      } else if (m.status === 'night') {
+        if (you.canAct) {
+          var A = ACTION[you.action] || { title: 'Choose a player', verb: 'Choose', ask: 'Choose' };
+          p.appendChild(el('div', { class: 'sub', text: A.title }));
+          you.targets.forEach(function (pid) {
+            var t = byPid(m, pid); if (!t) return;
+            p.appendChild(el('button', { class: 'tg', onclick: function () {
+              if (busy || !window.confirm(A.ask + ' ' + t.name + '? You cannot change this tonight.')) return;
+              busy = true; act('POST', '/match/' + m.id + '/action', { target: pid }).then(tick).catch(function () {}).then(function () { busy = false; });
+            } }, [document.createTextNode(t.name), el('em', { text: A.verb })]));
+          });
+        } else if (you.acted) {
+          p.appendChild(el('div', { class: 'entered', text: '✓ Locked in. Waiting for dawn.' }));
+        } else {
+          p.appendChild(el('p', { class: 'hint', text: 'You have no night ability. Rest until morning.' }));
+        }
+      } else if (m.status === 'day') {
+        p.appendChild(el('p', { class: 'hint', text: 'Discuss in the WhatsApp group. Voting opens here when the timer ends.' }));
+      } else if (m.status === 'voting') {
+        p.appendChild(el('div', { class: 'sub', text: 'Who should be eliminated?' }));
+        m.players.forEach(function (t) {
+          if (t.you || !t.alive) return;
+          p.appendChild(el('button', { class: 'tg' + (you.vote === t.pid ? ' sel' : ''), onclick: function () { castVote(m, t.pid); } },
+            [document.createTextNode(t.name), el('em', { text: you.vote === t.pid ? '✓ Your vote' : 'Vote' })]));
+        });
+        p.appendChild(el('button', { class: 'tg skip' + (you.vote === 'skip' ? ' sel' : ''), onclick: function () { castVote(m, 'skip'); } },
+          [document.createTextNode('Skip (vote nobody)'), el('em', { text: you.vote === 'skip' ? '✓ Your vote' : '' })]));
+        p.appendChild(el('p', { class: 'okline', text: 'You can change your vote until time runs out.' }));
+      }
+
+      if (you.notes && you.notes.length) {
+        var nb = el('div', { class: 'notes' }, [el('div', { class: 'sub', text: 'Private notes' })]);
+        you.notes.slice().reverse().forEach(function (n) { nb.appendChild(el('div', { class: 'note' }, [el('small', { text: 'Night ' + n.round }), document.createTextNode(n.text)])); });
+        p.appendChild(nb);
+      }
+    }
+
+    // players + announcements
+    var list = $('list'); clear(list);
+    var cols = el('div', { class: 'cols' }, []);
+    var left = el('div', {}, [el('h3', { text: 'Players' })]);
+    var grid = el('div', { class: 'pgrid' }, []);
+    m.players.forEach(function (pl) {
+      grid.appendChild(el('div', { class: 'pc' + (pl.alive ? '' : ' out') }, [
+        el('span', { class: 'n', text: pl.name + (pl.you ? ' (you)' : '') }), el('span', { class: 'st', text: pl.alive ? 'Alive' : 'Out' })]));
+    });
+    left.appendChild(grid); cols.appendChild(left);
+    cols.appendChild(announcements(m)); list.appendChild(cols);
+
+    endsAt = m.phaseEndsAt; firedZero = false; updateClock();
+  }
+
+  function castVote(m, target) {
+    if (busy) return; busy = true;
+    act('POST', '/match/' + m.id + '/vote', { target: target }).then(tick).catch(function () {}).then(function () { busy = false; });
+  }
+
+  // ---------- announcements ----------
+  function logLine(e, m) {
+    var d = e.data || {};
+    switch (e.type) {
+      case 'match_started': return ['The match has started.', 'day'];
+      case 'night_begins': return ['Night ' + d.round + ' falls. The city sleeps.', 'night'];
+      case 'player_died': return [d.name + ' was found dead.', 'death'];
+      case 'no_death': return ['Nobody died last night.', 'night'];
+      case 'saved': return ['Someone was attacked but saved.', 'night'];
+      case 'day_begins': return ['Day ' + d.round + '. Discuss in the WhatsApp group.', 'day'];
+      case 'voting_open': return ['Voting is open.', 'day'];
+      case 'vote_result': {
+        var tally = (d.tally || []).map(function (t) { return t.name + ' ' + t.votes; }).join(' · ');
+        var head = d.eliminated ? d.eliminated.name + ' was voted out.' : d.tie ? 'The vote was tied. Nobody was eliminated.' : 'Nobody was eliminated.';
+        return [head + (tally ? '\n' + tally : ''), d.eliminated ? 'death' : 'day'];
+      }
+      case 'match_ended': return [d.winner === 'town' ? 'The town wins!' : d.winner === 'mafia' ? 'The Mafia wins!' : 'The match was closed.', 'win'];
+      default: return null;
+    }
+  }
+  function announcements(m) {
+    var box = el('div', {}, [el('h3', { text: 'Announcements' })]);
+    var log = el('div', { class: 'log' }, []);
+    var rows = m.log.map(function (e) { var l = logLine(e, m); return l ? { e: e, l: l } : null; }).filter(Boolean).reverse();
+    if (!rows.length) log.appendChild(el('div', { class: 'empty', text: 'Nothing yet.' }));
+    rows.forEach(function (r) {
+      var lines = r.l[0].split('\n');
+      var ev = el('div', { class: 'ev ' + r.l[1] }, [document.createTextNode(lines[0])]);
+      if (lines[1]) ev.appendChild(el('small', { text: lines[1] }));
+      log.appendChild(ev);
+    });
+    box.appendChild(log); return box;
+  }
+
+  // ---------- results ----------
+  function renderResults(m) {
+    endsAt = null;
+    var r = m.result || {}, w = r.winner;
+    setPill('Match ended', 'off');
+    if (w === 'town') setHead('Town', 'wins.'); else if (w === 'mafia') setHead('Mafia', 'wins.', 'end-mafia'); else setHead('Match', 'closed.');
+    setChips(['Rounds: ' + (r.rounds || 0), (r.players || []).length + ' players']);
+    var p = $('panel'); clear(p);
+    p.appendChild(el('div', { class: 'lab', text: 'Final roles' }));
+    p.appendChild(el('div', { class: 'big', text: w === 'town' ? 'Town' : w === 'mafia' ? 'Mafia' : 'No winner', style: 'font-size:clamp(34px,4.5vw,56px)' }));
+    (r.players || []).forEach(function (pl) {
+      var mine = m.you && m.you.pid === pl.pid;
+      var row = el('div', { class: 'rrow' + (mine ? ' you' : '') + (pl.alive ? '' : ' out') }, [
+        el('span', { class: 'n' }, [document.createTextNode(pl.name + (mine ? ' (you)' : '') + (pl.alive ? '' : ' · out'))]),
+        pl.role ? el('span', { class: 'tag ' + (pl.team === 'mafia' ? 'mafia' : 'town'), text: cap(pl.role) }) : null
+      ]);
+      p.appendChild(row);
+    });
+    if (w === null) p.appendChild(el('p', { class: 'hint', text: 'This match was closed early, so no rewards were given.' }));
+    p.appendChild(el('div', { class: 'btns' }, [el('button', { class: 'btn', text: 'Back to lobbies', onclick: function () { current = null; tick(); } })]));
+    var list = $('list'); clear(list);
+    list.appendChild(el('div', { class: 'cols', style: 'grid-template-columns:1fr' }, [announcements(m)]));
+  }
+
+  // ---------- countdown ----------
+  function updateClock() {
+    var t = $('timer'); if (!t || endsAt == null) return;
+    var left = endsAt - (Date.now() + offset);
+    t.textContent = mmss(left); t.className = 'timer' + (left <= 10000 ? ' low' : '');
+    if (left <= -800 && !firedZero) { firedZero = true; tick(); }   // phase should have changed: fetch now
+  }
+  setInterval(updateClock, 500);
+
+  // ---------- polling ----------
   function render(kind, d) {
     var sig = kind + JSON.stringify(d, function (k, v) { return k === 'serverTime' ? undefined : v; });
     if (sig === lastSig) return; lastSig = sig;
@@ -237,16 +452,22 @@
   }
 
   function tick() {
-    if (signedOut) return;
-    var req = current
-      ? call('GET', '/match/' + current).then(function (m) { render('match', m); }).catch(function (e) { if (e.status === 404) { current = null; lastSig = ''; return tick(); } throw e; })
-      : call('GET', '/lobby').then(function (d) { if (d.mine) { current = d.mine; return tick(); } render('lobby', d); });
-    return req.catch(fail);
+    if (signedOut) return Promise.resolve();
+    if (!current) {
+      return call('GET', '/lobby').then(function (d) { if (d.mine) { current = d.mine; return tick(); } render('lobby', d); }).catch(fail);
+    }
+    if (logsFor !== current) { logs = []; lastSeq = 0; logsFor = current; lastSig = ''; }
+    return call('GET', '/match/' + current + '?since=' + lastSeq).then(function (m) {
+      offset = (m.serverTime || Date.now()) - Date.now();
+      (m.log || []).forEach(function (e) { if (e.n > lastSeq) { logs.push(e); lastSeq = e.n; } });
+      m.log = logs.slice();
+      render('match', m);
+    }).catch(function (e) { if (e.status === 404) { current = null; lastSig = ''; return tick(); } fail(e); });
   }
 
   var wanted = new URLSearchParams(location.search).get('match');
   if (wanted && /^[a-f0-9]{10}$/.test(wanted)) current = wanted;
-  tick(); setInterval(tick, 3000);
+  tick(); setInterval(tick, 2500);
 })();
 </script>
 </body>

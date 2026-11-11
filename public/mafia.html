@@ -3,62 +3,151 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EDEN: Social Deduction — Lobby</title>
+<title>EDEN: Social Deduction — Mafia</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#0e0e10; --card:#17171a; --line:#2a2a2f; --text:#c9ccd1; --dim:#7d818a; --red:#b3263e; --red2:#d23a54; }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.6 'Poppins',system-ui,-apple-system,Segoe UI,Roboto,sans-serif; -webkit-font-smoothing:antialiased; }
-  main { max-width:720px; margin:0 auto; padding:0 16px 64px; }
-  .hero { position:relative; text-align:center; padding:48px 16px 40px; margin:0 0 22px; border-bottom:1px solid var(--line);
-          background:radial-gradient(ellipse 70% 120% at 50% 0%, rgba(179,38,62,.28), transparent 70%), linear-gradient(180deg,#141416,var(--bg)); }
-  .hero .eyebrow { display:inline-block; font-size:12px; font-weight:600; letter-spacing:.35em; text-transform:uppercase; color:var(--red2); margin-bottom:10px; }
-  h1 { font-size:clamp(40px,10vw,68px); line-height:1.02; font-weight:800; letter-spacing:.02em; text-transform:uppercase; margin:0; color:#eceef1; }
-  h1 span { display:block; font-size:.5em; font-weight:600; letter-spacing:.22em; color:var(--red2); margin-top:6px; }
-  .rule { width:64px; height:3px; background:var(--red); border-radius:3px; margin:18px auto 12px; }
-  .sub { color:var(--dim); margin:0; font-size:15px; letter-spacing:.04em; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin:10px 0; }
-  .row { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
-  .dim { color:var(--dim); font-size:13px; }
-  button { background:var(--red); color:#fff; border:0; border-radius:8px; padding:10px 18px; font:inherit; font-weight:600; cursor:pointer; transition:background .15s, transform .05s; }
-  button:active { transform:translateY(1px); }
-  button:hover { background:var(--red2); }
-  button.ghost { background:transparent; border:1px solid var(--line); color:var(--text); }
-  button.ghost:hover { border-color:var(--dim); }
-  button:disabled { opacity:.45; cursor:not-allowed; }
-  .tag { font-size:12px; border:1px solid var(--line); border-radius:99px; padding:1px 8px; color:var(--dim); margin-left:6px; }
-  .tag.host { color:var(--red2); border-color:var(--red); }
-  #msg { min-height:22px; color:var(--red2); margin:8px 0; }
-  a { color:var(--red2); }
-  .note { border-left:3px solid var(--red); padding-left:10px; color:var(--dim); font-size:13px; }
+  :root { --bg:#060a10; --nav:#0a1019; --card1:#0c1b27; --card2:#08111a; --line:#15232f; --text:#e9eef4; --dim:#7d8996;
+          --cy:#38f3f0; --cy2:#1fc7c9; --amber:#f2c230; --ok:#58e3b5; --bad:#ff6b7d; }
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,sans-serif; line-height:1.5; -webkit-font-smoothing:antialiased; }
+  a { color:inherit; }
+
+  /* ---------- top bar ---------- */
+  .top { background:var(--nav); border-bottom:1px solid #0f1a24; }
+  .top .in { max-width:1280px; margin:0 auto; padding:14px 28px; display:flex; align-items:center; gap:28px; }
+  .brand img { height:40px; width:auto; display:block; }
+  .links { display:flex; gap:28px; align-items:center; flex:1; justify-content:center; }
+  .links a { color:var(--text); font-weight:600; font-size:17px; text-decoration:none; opacity:.92; }
+  .links a:hover { color:var(--cy); }
+  .links a.on { color:var(--cy); }
+  .cta { border:1.5px solid var(--cy2); background:rgba(56,243,240,.1); color:var(--cy); font:700 16px 'Poppins',sans-serif; border-radius:12px; padding:11px 26px; cursor:pointer; text-decoration:none; white-space:nowrap; }
+  .cta:hover { background:rgba(56,243,240,.18); }
+
+  /* ---------- title ---------- */
+  .wrap { max-width:1280px; margin:0 auto; padding:0 28px 80px; }
+  .titlebar { text-align:center; padding:54px 0 36px; }
+  .ghost { margin:0; font-size:clamp(44px,8vw,84px); font-weight:800; letter-spacing:-.01em; color:#0f3a3c; text-transform:uppercase; line-height:1; }
+  .titlebar p { margin:18px auto 0; max-width:760px; color:#6f7c8a; font-size:clamp(16px,2.2vw,24px); }
+
+  /* ---------- hero card ---------- */
+  .hero { border:1px solid var(--line); border-radius:30px; padding:clamp(22px,4vw,56px); display:grid; grid-template-columns:1.1fr .9fr; gap:clamp(24px,4vw,56px);
+          background:radial-gradient(ellipse 80% 70% at 0% 100%, rgba(31,199,201,.14), transparent 70%), linear-gradient(135deg,var(--card1),var(--card2) 65%); }
+  .left { display:flex; flex-direction:column; justify-content:flex-end; min-height:420px; }
+  .pill { align-self:flex-start; display:inline-flex; align-items:center; gap:12px; padding:13px 24px; border-radius:99px; border:1px solid rgba(56,243,240,.35); background:rgba(56,243,240,.1);
+          color:var(--cy); font-weight:700; letter-spacing:.16em; font-size:14px; text-transform:uppercase; }
+  .pill i { width:10px; height:10px; border-radius:50%; background:var(--cy); box-shadow:0 0 12px var(--cy); }
+  .pill.off { color:#9aa7b4; border-color:#2a3846; background:rgba(255,255,255,.04); } .pill.off i { background:#6b7886; box-shadow:none; }
+  h1 { margin:30px 0 28px; font-size:clamp(46px,7vw,92px); line-height:.98; font-weight:800; letter-spacing:-.05em; }
+  h1 em { display:block; font-style:normal; color:var(--cy); }
+  .chips { display:flex; flex-wrap:wrap; gap:14px; }
+  .chips span { background:rgba(255,255,255,.04); border:1px solid var(--line); border-radius:14px; padding:13px 22px; color:#dbe4ec; font-size:clamp(14px,1.6vw,18px); font-weight:500; }
+
+  /* ---------- right panel ---------- */
+  .panel { background:rgba(6,11,17,.6); border:1px solid #16232f; border-radius:26px; padding:clamp(22px,3vw,40px); align-self:start; }
+  .lab { color:var(--amber); font-weight:800; letter-spacing:.2em; font-size:14px; text-transform:uppercase; }
+  .big { font-size:clamp(46px,6vw,78px); font-weight:800; letter-spacing:-.04em; line-height:1.05; margin:10px 0 24px; }
+  .big small { font-size:.38em; color:var(--dim); font-weight:600; letter-spacing:0; margin-left:8px; }
+  .mini { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .mini div { border:1px solid var(--line); border-radius:18px; padding:16px 20px; display:flex; justify-content:space-between; align-items:center; color:var(--dim); font-size:18px; }
+  .mini b { color:#fff; font-weight:700; }
+  .hint { color:var(--dim); margin:22px 0 0; font-size:16px; }
+  .row2 { display:flex; justify-content:space-between; gap:12px; color:var(--dim); margin:26px 0 14px; font-size:17px; }
+  .row2 b { color:#fff; font-weight:700; }
+  .clock { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .clock div { background:#0b141d; border-radius:18px; padding:16px 0; text-align:center; }
+  .clock strong { display:block; font-size:clamp(28px,3.6vw,42px); font-weight:800; line-height:1.1; }
+  .clock small { letter-spacing:.2em; color:var(--dim); font-size:12px; text-transform:uppercase; }
+  .stat { display:flex; justify-content:space-between; align-items:baseline; margin:26px 0 16px; color:var(--dim); font-size:19px; }
+  .stat b { color:#fff; font-size:30px; font-weight:800; }
+  .btn { display:block; width:100%; background:var(--cy); color:#04181a; border:0; border-radius:16px; padding:17px; font:800 18px 'Poppins',sans-serif; cursor:pointer; transition:filter .15s, transform .05s; }
+  .btn:hover { filter:brightness(1.1); } .btn:active { transform:translateY(1px); } .btn:disabled { opacity:.4; cursor:not-allowed; filter:none; }
+  .btn.ghost2 { background:transparent; color:var(--text); border:1px solid #243342; font-weight:700; }
+  .btns { display:grid; gap:12px; margin-top:18px; }
+  .entered { background:rgba(88,227,181,.1); border:1px solid rgba(88,227,181,.45); color:var(--ok); border-radius:18px; padding:18px; text-align:center; font-weight:800; font-size:20px; margin-top:6px; }
+  .okline { text-align:center; color:var(--dim); margin:14px 0 0; font-size:15px; }
+  .pl { display:flex; justify-content:space-between; align-items:center; gap:10px; border:1px solid var(--line); border-radius:16px; padding:12px 18px; margin-top:10px; font-weight:500; }
+  .tag { font-size:11px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; border-radius:99px; padding:3px 10px; margin-left:8px; border:1px solid #2a3846; color:var(--dim); }
+  .tag.host { color:var(--cy); border-color:rgba(56,243,240,.5); }
+  .tag.you { color:var(--ok); border-color:rgba(88,227,181,.5); }
+  .rm { background:transparent; border:1px solid #33202a; color:var(--bad); border-radius:10px; padding:6px 12px; font:600 13px 'Poppins',sans-serif; cursor:pointer; }
+  .rm:hover { background:rgba(255,107,125,.1); }
+  #msg { min-height:24px; text-align:center; color:var(--bad); margin:0 0 14px; font-weight:500; }
+
+  /* ---------- open lobby list ---------- */
+  .listhead { margin:44px 0 6px; font-size:22px; font-weight:700; }
+  .lob { display:flex; justify-content:space-between; align-items:center; gap:14px; border:1px solid var(--line); border-radius:20px; padding:20px 26px; margin-top:14px; background:linear-gradient(135deg,var(--card1),var(--card2)); }
+  .lob strong { font-size:19px; } .lob span { color:var(--dim); display:block; font-size:15px; }
+  .lob .btn { width:auto; padding:12px 30px; font-size:16px; }
+  .empty { color:var(--dim); border:1px dashed #1d2b38; border-radius:20px; padding:26px; margin-top:14px; text-align:center; }
+
+  @media (max-width:900px) {
+    .top .in { padding:12px 16px; gap:14px; flex-wrap:wrap; }
+    .links { order:3; flex-basis:100%; justify-content:flex-start; overflow-x:auto; gap:22px; padding-bottom:2px; }
+    .links a { font-size:15px; white-space:nowrap; }
+    .brand { margin-right:auto; }
+    .wrap { padding:0 16px 64px; }
+    .hero { grid-template-columns:1fr; }
+    .left { min-height:0; }
+    .lob { padding:16px 18px; }
+    .links { gap:16px; } .links a { font-size:14px; }
+    .chips span { padding:9px 15px; }
+    .clock small { letter-spacing:.1em; font-size:10px; }
+  }
 </style>
 </head>
 <body>
-<header class="hero">
-    <div class="eyebrow">Mafia</div>
-    <h1>EDEN <span>Social Deduction</span></h1>
-    <div class="rule"></div>
-    <p class="sub">Trust no one. Find the Mafia.</p>
-  </header>
-<main>
+<header class="top"><div class="in">
+  <a class="brand" href="/" aria-label="EDEN home"><img src="/assets/eden-logo.png" alt="EDEN" width="120" height="40"></a>
+  <nav class="links" aria-label="Main">
+    <a href="/">Home</a>
+    <a href="/dashboard">Profile</a>
+    <a href="/market">Shop</a>
+    <a href="/guilds">Guilds</a>
+    <a href="/poke-battle">Pokémon</a>
+    <a href="/mafia.html" class="on">Mafia</a>
+  </nav>
+  <a class="cta" id="authBtn" href="/login">Log in</a>
+</div></header>
+
+<div class="wrap">
+  <section class="titlebar">
+    <h2 class="ghost">Mafia</h2>
+    <p>Secret roles, public debate, private votes. Find the Mafia before they find you.</p>
+  </section>
   <div id="msg" role="status"></div>
-  <div id="view"></div>
-</main>
+  <section class="hero">
+    <div class="left">
+      <span class="pill" id="pill"><i></i><span id="pillText">Loading</span></span>
+      <h1>One lie.<em>Find the Mafia.</em></h1>
+      <div class="chips" id="chips"></div>
+    </div>
+    <aside class="panel" id="panel"></aside>
+  </section>
+  <section id="list"></section>
+</div>
+
 <script>
 (function () {
   var API = '/bapi/mafia';
-  var view = document.getElementById('view'), msg = document.getElementById('msg');
-  var timer = null, current = null;   // current = id of the match being shown
+  var $ = function (id) { return document.getElementById(id); };
+  var current = null, lastSig = '', signedOut = false, S = { minPlayers: 5, maxPlayers: 12, nightSec: 90, daySec: 300, voteSec: 90 };
 
   function el(tag, attrs, kids) {
     var e = document.createElement(tag);
-    Object.keys(attrs || {}).forEach(function (k) { if (k === 'text') e.textContent = attrs[k]; else if (k === 'class') e.className = attrs[k]; else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), attrs[k]); else e.setAttribute(k, attrs[k]); });
-    (kids || []).forEach(function (c) { if (c) e.appendChild(c); });
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === 'text') e.textContent = attrs[k]; else if (k === 'class') e.className = attrs[k];
+      else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), attrs[k]); else if (attrs[k] !== null && attrs[k] !== undefined) e.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
     return e;
   }
-  function say(t) { msg.textContent = t || ''; }
+  function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+  function say(t) { $('msg').textContent = t || ''; }
+  function pad(n) { return n < 10 ? '0' + n : String(n); }
+  function dur(sec) { return sec >= 60 && sec % 60 === 0 ? [pad(sec / 60), 'min'] : [pad(sec), 'sec']; }
 
   function call(method, path, body) {
     var opt = { method: method, credentials: 'same-origin', headers: {} };
@@ -66,78 +155,120 @@
     return fetch(API + path, opt).then(function (r) {
       return r.text().then(function (t) {
         var d = null; try { d = JSON.parse(t); } catch (e) {}
-        if (!d) { var err = new Error('The game server did not answer properly (HTTP ' + r.status + ').'); err.status = r.status; throw err; }
+        if (!d) { var e1 = new Error('The game server did not answer properly (HTTP ' + r.status + ').'); e1.status = r.status; throw e1; }
         if (!r.ok) { var e2 = new Error(d.error || 'Something went wrong.'); e2.status = r.status; throw e2; }
         return d;
       });
     });
   }
+  function act(method, path, body) { say(''); return call(method, path, body).then(function (d) { lastSig = ''; return d; }).catch(function (e) { fail(e); throw e; }); }
+  function fail(e) { if (e.status === 401) { signedOut = true; renderSignIn(); } else say(e.message); }
 
-  function failed(e) {
-    if (e.status === 401) { view.textContent = ''; view.appendChild(el('div', { class: 'card' }, [el('p', { text: 'Please sign in to play.' }), el('a', { href: '/login', text: 'Go to sign in' })])); stop(); return; }
-    say(e.message);
+  // ---------- header sign-in / out ----------
+  fetch('/api/me', { credentials: 'same-origin' }).then(function (r) { return r.ok; }).then(function (ok) {
+    var b = $('authBtn'); if (!ok) return;
+    b.textContent = 'Logout'; b.setAttribute('href', '#');
+    b.addEventListener('click', function (ev) { ev.preventDefault(); fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).finally(function () { try { localStorage.removeItem('bk_in'); } catch (e) {} location.href = '/'; }); });
+  }).catch(function () {});
+
+  // ---------- shared bits ----------
+  function setPill(text, off) { $('pill').className = 'pill' + (off ? ' off' : ''); $('pillText').textContent = text; }
+  function setChips(list) { var c = $('chips'); clear(c); list.forEach(function (t) { c.appendChild(el('span', { text: t })); }); }
+  function baseChips() { return [S.minPlayers + '–' + S.maxPlayers + ' players', 'Secret roles on the site', 'Debate in WhatsApp']; }
+
+  function renderSignIn() {
+    setPill('Sign in to play', true); setChips(baseChips());
+    var p = $('panel'); clear(p); clear($('list'));
+    p.appendChild(el('div', { class: 'lab', text: 'Members only' }));
+    p.appendChild(el('div', { class: 'big', text: 'Sign in' }));
+    p.appendChild(el('p', { class: 'hint', text: 'Use your EDEN account (the same number you use on WhatsApp) to join a match.' }));
+    p.appendChild(el('div', { class: 'btns' }, [el('a', { class: 'btn', href: '/login', text: 'Go to sign in', style: 'text-align:center;text-decoration:none' })]));
   }
-  function stop() { if (timer) clearInterval(timer); timer = null; }
 
-  // ---------- lobby list ----------
-  function showLobby() {
-    return call('GET', '/lobby').then(function (d) {
-      if (d.mine) { current = d.mine; return showMatch(); }
-      current = null; say('');
-      view.textContent = '';
-      view.appendChild(el('div', { class: 'row' }, [el('strong', { text: 'Open matches' }), el('button', { text: 'Create match', onclick: function () { act('POST', '/create').then(function (m) { current = m.id; showMatchData(m); }); } })]));
-      if (!d.matches.length) view.appendChild(el('div', { class: 'card dim', text: 'No open matches. Create one!' }));
-      d.matches.forEach(function (m) {
-        view.appendChild(el('div', { class: 'card row' }, [
-          el('div', {}, [el('div', { text: 'Host: ' + m.host }), el('div', { class: 'dim', text: m.count + '/' + m.max + ' players • needs ' + m.min })]),
-          el('button', { text: 'Join', onclick: function () { act('POST', '/match/' + m.id + '/join').then(function (x) { current = x.id; showMatchData(x); }); } })
-        ]));
-      });
-    }).catch(failed);
+  // ---------- no match: lobby list ----------
+  function renderLobby(d) {
+    if (d.settings) S = d.settings;
+    var n = d.matches.length, waiting = d.matches.reduce(function (a, m) { return a + m.count; }, 0);
+    setPill(n ? 'Lobbies open' : 'No open lobbies', !n);
+    setChips(baseChips().concat(['One match at a time']));
+    var p = $('panel'); clear(p);
+    p.appendChild(el('div', { class: 'lab', text: 'Open lobbies' }));
+    p.appendChild(el('div', { class: 'big', text: String(n) }));
+    p.appendChild(el('div', { class: 'mini' }, [
+      el('div', {}, [el('span', { text: 'Min' }), el('b', { text: String(S.minPlayers) })]),
+      el('div', {}, [el('span', { text: 'Max' }), el('b', { text: String(S.maxPlayers) })])
+    ]));
+    p.appendChild(el('p', { class: 'hint', text: 'Roles stay secret until the match ends.' }));
+    p.appendChild(el('div', { class: 'row2' }, [el('span', { text: 'Each round' }), el('b', { text: 'Night · Day · Vote' })]));
+    var clock = el('div', { class: 'clock' }, []);
+    [[S.nightSec, 'Night'], [S.daySec, 'Day'], [S.voteSec, 'Vote']].forEach(function (t) {
+      var v = dur(t[0]); clock.appendChild(el('div', {}, [el('strong', { text: v[0] }), el('small', { text: v[1] + ' ' + t[1] })]));
+    });
+    p.appendChild(clock);
+    p.appendChild(el('div', { class: 'stat' }, [el('span', { text: 'Players waiting' }), el('b', { text: String(waiting) })]));
+    p.appendChild(el('button', { class: 'btn', text: 'Create match', onclick: function () { act('POST', '/create').then(function (m) { current = m.id; tick(); }); } }));
+
+    var list = $('list'); clear(list);
+    list.appendChild(el('div', { class: 'listhead', text: 'Open matches' }));
+    if (!n) list.appendChild(el('div', { class: 'empty', text: 'No open matches yet. Create one and invite your group.' }));
+    d.matches.forEach(function (m) {
+      list.appendChild(el('div', { class: 'lob' }, [
+        el('div', {}, [el('strong', { text: 'Host: ' + m.host }), el('span', { text: m.count + '/' + m.max + ' players · needs ' + m.min })]),
+        el('button', { class: 'btn', text: 'Join', onclick: function () { act('POST', '/match/' + m.id + '/join').then(function (x) { current = x.id; tick(); }); } })
+      ]));
+    });
   }
-
-  function act(method, path, body) { say(''); return call(method, path, body).catch(function (e) { failed(e); throw e; }); }
 
   // ---------- one match ----------
-  function showMatch() {
-    return call('GET', '/match/' + current).then(showMatchData).catch(function (e) { if (e.status === 404) { current = null; return showLobby(); } failed(e); });
-  }
-  function showMatchData(m) {
+  function renderMatch(m) {
     var me = m.you, amHost = !!(me && m.players.some(function (p) { return p.you && p.host; }));
-    view.textContent = '';
-    var head = el('div', { class: 'card' }, [
-      el('div', { class: 'row' }, [el('strong', { text: 'Match ' + m.id }), el('span', { class: 'tag', text: m.status })]),
-      el('div', { class: 'dim', text: 'Host: ' + m.host + ' • ' + m.count + '/' + m.max + ' players • needs at least ' + m.min })
-    ]);
-    view.appendChild(head);
-    m.players.forEach(function (p) {
-      var kids = [el('span', {}, [document.createTextNode(p.name), p.host ? el('span', { class: 'tag host', text: 'host' }) : null, p.you ? el('span', { class: 'tag', text: 'you' }) : null])];
-      if (amHost && !p.you && m.status === 'lobby') kids.push(el('button', { class: 'ghost', text: 'Remove', onclick: function () { act('POST', '/match/' + m.id + '/kick', { pid: p.pid }).then(showMatchData); } }));
-      view.appendChild(el('div', { class: 'card row' }, kids));
+    S.minPlayers = m.min; S.maxPlayers = m.max;
+    clear($('list'));
+    var live = m.status !== 'lobby' && m.status !== 'ended';
+    setPill(m.status === 'lobby' ? (me ? 'You are in the lobby' : 'Lobby open') : m.status === 'ended' ? 'Match ended' : 'Match in progress', m.status === 'ended');
+    setChips(['Host: ' + m.host, m.count + '/' + m.max + ' players', 'Needs ' + m.min + ' to start']);
+    var p = $('panel'); clear(p);
+    p.appendChild(el('div', { class: 'lab', text: m.status === 'lobby' ? 'Lobby' : 'Match' }));
+    p.appendChild(el('div', { class: 'big' }, [document.createTextNode(String(m.count)), el('small', { text: '/ ' + m.max + ' players' })]));
+    m.players.forEach(function (pl) {
+      var tags = [pl.host ? el('span', { class: 'tag host', text: 'host' }) : null, pl.you ? el('span', { class: 'tag you', text: 'you' }) : null];
+      var row = el('div', { class: 'pl' }, [el('span', {}, [document.createTextNode(pl.name)].concat(tags))]);
+      if (amHost && !pl.you && m.status === 'lobby') row.appendChild(el('button', { class: 'rm', text: 'Remove', onclick: function () { act('POST', '/match/' + m.id + '/kick', { pid: pl.pid }).then(tick); } }));
+      p.appendChild(row);
     });
     if (m.status === 'lobby') {
-      var btns = el('div', { class: 'row' }, []);
-      if (!me) {
-        btns.appendChild(el('button', { text: 'Join this match', onclick: function () { act('POST', '/match/' + m.id + '/join').then(showMatchData); } }));
-        btns.appendChild(el('button', { class: 'ghost', text: 'Back to lobby', onclick: function () { current = null; showLobby(); } }));
-      } else btns.appendChild(el('button', { class: 'ghost', text: 'Leave match', onclick: function () { act('POST', '/leave').then(function () { current = null; showLobby(); }); } }));
-      if (amHost) btns.appendChild(el('button', { text: 'Start match', disabled: m.count < m.min ? 'disabled' : null, onclick: function () { act('POST', '/match/' + m.id + '/start').then(showMatchData); } }));
-      view.appendChild(btns);
-      if (amHost && m.count < m.min) view.appendChild(el('p', { class: 'note', text: 'Waiting for ' + (m.min - m.count) + ' more player(s).' }));
+      if (me) p.appendChild(el('div', { class: 'entered', text: '✓ You’re in' }));
+      var b = el('div', { class: 'btns' }, []);
+      if (!me) b.appendChild(el('button', { class: 'btn', text: 'Join this match', onclick: function () { act('POST', '/match/' + m.id + '/join').then(tick); } }));
+      if (amHost) b.appendChild(el('button', { class: 'btn', text: 'Start match', disabled: m.count < m.min ? 'disabled' : null, onclick: function () { act('POST', '/match/' + m.id + '/start').then(tick); } }));
+      b.appendChild(me ? el('button', { class: 'btn ghost2', text: 'Leave match', onclick: function () { act('POST', '/leave').then(function () { current = null; tick(); }); } })
+                       : el('button', { class: 'btn ghost2', text: 'Back to lobbies', onclick: function () { current = null; tick(); } }));
+      p.appendChild(b);
+      p.appendChild(el('p', { class: 'okline', text: amHost && m.count < m.min ? 'Waiting for ' + (m.min - m.count) + ' more player(s).' : me ? 'Share the link in your group to fill the lobby.' : '' }));
     } else if (m.status === 'ended') {
-      view.appendChild(el('div', { class: 'card', text: 'This match has ended.' }));
-      view.appendChild(el('button', { text: 'Back to lobby', onclick: function () { current = null; showLobby(); } }));
-    } else {
-      view.appendChild(el('p', { class: 'note', text: 'The match has started. The full match screen is coming in the next update.' }));
+      p.appendChild(el('div', { class: 'btns' }, [el('button', { class: 'btn', text: 'Back to lobbies', onclick: function () { current = null; tick(); } })]));
+    } else if (live) {
+      p.appendChild(el('p', { class: 'hint', text: 'The match has started. The full match screen arrives in the next update.' }));
     }
   }
 
-  function tick() { if (current) showMatch(); else showLobby(); }
+  function render(kind, d) {
+    var sig = kind + JSON.stringify(d, function (k, v) { return k === 'serverTime' ? undefined : v; });
+    if (sig === lastSig) return; lastSig = sig;
+    say(''); if (kind === 'match') renderMatch(d); else renderLobby(d);
+  }
+
+  function tick() {
+    if (signedOut) return;
+    var req = current
+      ? call('GET', '/match/' + current).then(function (m) { render('match', m); }).catch(function (e) { if (e.status === 404) { current = null; lastSig = ''; return tick(); } throw e; })
+      : call('GET', '/lobby').then(function (d) { if (d.mine) { current = d.mine; return tick(); } render('lobby', d); });
+    return req.catch(fail);
+  }
 
   var wanted = new URLSearchParams(location.search).get('match');
-  if (wanted && /^[a-f0-9]{10}$/.test(wanted)) { current = wanted; }
-  tick();
-  timer = setInterval(tick, 3000);
+  if (wanted && /^[a-f0-9]{10}$/.test(wanted)) current = wanted;
+  tick(); setInterval(tick, 3000);
 })();
 </script>
 </body>

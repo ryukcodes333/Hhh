@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#070d18">
+<title>My Profile · Eden</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/dashboard.css"><link rel="stylesheet" href="/profile.css">
+</head>
+<body>
+<header class="site-header"><div class="wrap nav">
+  <a class="brand" href="/"><img class="brand-logo" src="/assets/eden-logo.png" alt="Eden" width="640" height="214"></a>
+  <nav class="links" aria-label="Main"><a href="/">Home</a><a href="/pokemon/">Pokédex</a><a href="/poke-battle">Battle Arena</a><a href="/guilds">Guilds</a><a href="#" id="communityLink">Community</a></nav>
+  <div class="nav-actions"><button class="btn sm keep" id="logout">Sign out</button></div>
+  <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><span></span></button>
+</div></header>
+<div class="drawer" id="drawer"><a href="/">Home</a><a href="/pokemon/">Pokédex</a><a href="/poke-battle">Battle Arena</a><a href="/guilds">Guilds</a><a href="#" id="communityLink2">Community</a><button class="btn" id="logout2">Sign out</button></div>
+
+<main class="wrap pf">
+  <div class="pf-grid">
+    <aside class="pf-coverbox">
+      <div class="pf-cover" id="cover" role="img" aria-label="Profile cover"></div>
+      <div class="pf-coverbar"><button class="pf-tool" type="button" data-upload="cover"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>Edit Cover</button></div>
+    </aside>
+
+    <div class="pf-main">
+      <section class="pf-head">
+        <div class="avatar-wrap">
+          <div class="avatar" id="avatar">🍃</div>
+          <img class="frame" id="frameImg" alt="" hidden>
+          <span class="lvl" id="levelBadge">LV 1</span>
+        </div>
+        <div class="pf-who">
+          <h1 id="welcomeName"><span class="sk"></span></h1>
+          <p class="pf-bio" id="bio"></p>
+          <div class="pf-tools">
+            <button class="pf-tool" type="button" data-upload="avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Avatar</button>
+            <button class="pf-tool" type="button" data-upload="frame"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="m21 16-5-5-9 9"/></svg>Frame</button>
+          </div>
+          <div class="badges"><span class="badge gold" id="role">MEMBER</span><span class="badge" id="phoneText">+—</span></div>
+        </div>
+      </section>
+
+      <nav class="pf-tabs" role="tablist" aria-label="Profile sections">
+        <button class="pf-tab on" role="tab" aria-selected="true" data-tab="overview">Overview</button>
+        <button class="pf-tab" role="tab" aria-selected="false" data-tab="deck">Deck</button>
+        <button class="pf-tab" role="tab" aria-selected="false" data-tab="inventory">Inventory</button>
+        <button class="pf-tab" role="tab" aria-selected="false" data-tab="party">Pokémon Party</button>
+        <button class="pf-tab" role="tab" aria-selected="false" data-tab="achievements">Achievements</button>
+      </nav>
+
+      <section class="pf-panel on" id="tab-overview" role="tabpanel">
+        <div class="pf-money">
+          <article class="pf-stat pf-icon">
+            <i aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2M6 6l9-3v3"/></svg></i>
+            <div><span>Wallet</span><strong class="glow" id="wallet"><span class="sk"></span></strong></div>
+          </article>
+          <article class="pf-stat pf-icon">
+            <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 9 12 4l9 5M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg></i>
+            <div><span>Bank</span><strong class="glow" id="bank"><span class="sk"></span></strong></div>
+          </article>
+        </div>
+        <div class="pf-trio">
+          <article class="pf-stat"><span>Level</span><strong id="level">—</strong></article>
+          <article class="pf-stat"><span>XP</span><strong id="xp">—</strong></article>
+          <article class="pf-stat"><span>Cards</span><strong id="cards">—</strong></article>
+        </div>
+
+        <div class="pf-level">
+          <div class="xp-top"><span>Level progress</span><b id="xpPercent">0%</b></div>
+          <div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="track"><i id="xpProgress"></i></div>
+          <div class="xp-foot"><span id="xpProgressText">0 XP earned</span><span id="xpLeft"></span></div>
+          <div class="pf-chips"><span>Total balance <b id="total"><span class="sk"></span></b></span><span>Gems <b id="gems"><span class="sk"></span></b></span></div>
+        </div>
+
+        <a class="pf-guild" id="guildCard" href="/guilds">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg>
+          <div><small id="guildLabel">No Affiliation</small><b id="guildName">Lone Wolf</b></div>
+        </a>
+      </section>
+
+      <section class="pf-panel" id="tab-deck" role="tabpanel"><p class="pf-empty">Your deck will show here.</p></section>
+      <section class="pf-panel" id="tab-inventory" role="tabpanel"><p class="pf-empty">Your items will show here.</p></section>
+      <section class="pf-panel" id="tab-party" role="tabpanel"><p class="pf-empty">Your Pokémon party will show here.</p></section>
+      <section class="pf-panel" id="tab-achievements" role="tabpanel"><p class="pf-empty">Your achievements will show here.</p></section>
+      <p id="error" class="error" hidden></p>
+    </div>
+  </div>
+  <input type="file" id="picker" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+</main>
+<script src="/config.js"></script>
+<script src="/dashboard.js" defer></script>
+<script src="/profile.js" defer></script>
+</body></html>

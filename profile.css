@@ -1,0 +1,77 @@
+/* Loads after dashboard.css. Blue Eden theme for the profile page. */
+:root{--red:#3a7bff;--red2:#5ee6ff;--line:rgba(130,170,255,.14);--mute:#7d8aa3;--pf-panel:#0e1624;--pf-cyan:#38f0ff}
+body{background:#070d18}
+.pf{max-width:1200px;padding:36px 0 90px}
+.pf-grid{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.5fr);gap:40px;align-items:start}
+.pf-main{min-width:0}
+
+/* cover card */
+.pf-coverbox{border-radius:32px;border:1px solid var(--line);background:var(--pf-panel);overflow:hidden}
+.pf-cover{aspect-ratio:1/1.1;background:#0a111d center/cover no-repeat}
+.pf-coverbar{padding:22px 26px}
+
+/* buttons */
+.pf-tool{display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.025);color:#fff;font:700 15px var(--head,Poppins),sans-serif;cursor:pointer;transition:.2s}
+.pf-tool svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pf-tool:hover{border-color:rgba(94,230,255,.5);background:rgba(58,123,255,.14)}
+.pf-tool:focus-visible,.pf-tab:focus-visible{outline:2px solid var(--red2);outline-offset:2px}
+.pf-tool[disabled]{opacity:.6;cursor:progress}
+
+/* header */
+.pf-head{display:flex;gap:34px;align-items:center;padding:20px 0 6px 22px}
+.pf-head .avatar-wrap{position:relative;flex:none;width:136px;height:136px}
+.pf-head .avatar{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:42px;background:#16233a center/cover no-repeat;border:2px solid rgba(94,230,255,.5);box-shadow:0 0 0 6px rgba(58,123,255,.1);overflow:hidden}
+.pf-head .lvl{position:absolute;right:-6px;bottom:-2px;z-index:2;min-width:46px;padding:5px 9px;border-radius:999px;background:var(--red);font-weight:800;font-size:12px;text-align:center;border:3px solid #070d18}
+.frame{position:absolute;z-index:1;left:-22%;top:-22%;width:144%;height:144%;object-fit:contain;pointer-events:none}
+.frame[hidden]{display:none}
+.pf-who{min-width:0}
+.pf-who h1{font-size:clamp(28px,3.6vw,46px);margin:0 0 4px;letter-spacing:-.03em;color:#f2f7ff;overflow-wrap:anywhere}
+.pf-bio{margin:0 0 14px;color:var(--mute);font-size:14px;font-weight:500;letter-spacing:.08em;text-transform:uppercase}
+.pf-bio:empty{display:none}
+.pf-tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.pf-who .badge.gold{color:#9fd0ff;border-color:rgba(94,230,255,.3);background:rgba(58,123,255,.12)}
+
+/* tabs */
+.pf-tabs{display:flex;gap:6px;margin-top:26px;padding:9px;border-radius:22px;border:1px solid var(--line);background:var(--pf-panel);overflow-x:auto;scrollbar-width:none}
+.pf-tabs::-webkit-scrollbar{display:none}
+.pf-tab{flex:1;padding:14px 18px;border-radius:14px;border:1px solid transparent;background:none;color:var(--mute);font:600 15px var(--head,Poppins),sans-serif;white-space:nowrap;cursor:pointer;transition:.2s}
+.pf-tab:hover{color:#fff}
+.pf-tab.on{color:var(--pf-cyan);border-color:rgba(94,230,255,.4);background:rgba(58,123,255,.18)}
+.pf-panel{display:none;margin-top:16px}.pf-panel.on{display:block}
+
+/* stats */
+.pf-stat{padding:24px 26px;border-radius:22px;border:1px solid var(--line);background:var(--pf-panel)}
+.pf-stat span{display:block;color:var(--mute);font-size:15px;font-weight:500}
+.pf-stat strong{display:block;margin-top:6px;font-family:var(--head);font-weight:700;font-size:clamp(24px,2.6vw,34px);letter-spacing:-.02em;overflow-wrap:anywhere}
+.pf-stat .glow{color:var(--pf-cyan);text-shadow:0 0 18px rgba(56,240,255,.45)}
+.pf-money{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.pf-trio{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+.pf-icon{display:flex;align-items:center;gap:20px}
+.pf-icon i{flex:none;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:rgba(56,240,255,.1);color:var(--pf-cyan)}
+.pf-icon svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.pf-icon strong{margin-top:2px}
+
+.pf-level{margin-top:16px;padding:24px 26px;border-radius:22px;border:1px solid var(--line);background:var(--pf-panel)}
+.pf-level .xp-top span{color:var(--mute)}
+.track i{background:linear-gradient(90deg,var(--red),var(--red2));box-shadow:0 0 16px rgba(94,230,255,.45)}
+.pf-chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.pf-chips span{padding:8px 14px;border-radius:999px;border:1px solid var(--line);color:var(--mute);font-size:13px;font-weight:600}
+.pf-chips b{color:#f2f7ff;margin-left:6px}
+
+.pf-guild{display:flex;align-items:center;gap:30px;margin-top:16px;padding:34px 40px;border-radius:26px;border:1px dashed rgba(130,170,255,.22);color:var(--mute);transition:.2s}
+.pf-guild:hover{border-color:rgba(94,230,255,.5);background:rgba(58,123,255,.06)}
+.pf-guild svg{flex:none;width:44px;height:44px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+.pf-guild small{display:block;font-size:15px;font-weight:500}
+.pf-guild b{display:block;margin-top:2px;font-family:var(--head);font-size:clamp(26px,3.2vw,38px);color:#f2f7ff;letter-spacing:-.02em}
+.pf-empty{padding:56px 16px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:22px}
+
+@media(max-width:960px){.pf-grid{grid-template-columns:1fr;gap:22px}.pf-cover{aspect-ratio:16/10}}
+@media(max-width:640px){
+  .pf{padding-top:20px}
+  .pf-head{flex-direction:column;text-align:center;padding-left:0;gap:20px}
+  .pf-tools,.pf-who .badges{justify-content:center}
+  .pf-tab{flex:none}
+  .pf-money{grid-template-columns:1fr}
+  .pf-trio{grid-template-columns:repeat(3,1fr);gap:10px}.pf-trio .pf-stat{padding:18px 14px}
+  .pf-guild{padding:24px;gap:20px}
+}

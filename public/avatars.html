@@ -112,8 +112,22 @@
     if (e.key === 'Escape') close(); else if (e.key === 'ArrowLeft') show(openIdx - 1); else if (e.key === 'ArrowRight') show(openIdx + 1);
   });
 
-  fetch(DIR + 'list.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (list) {
-    all = (Array.isArray(list) ? list : []).filter(function (f) { return typeof f === 'string'; });
+  // 1) a list.json next to the frames, if there is one  2) otherwise the folder listing from GitHub
+  var GH = 'https://api.github.com/repos/ryukcodes333/Hhh/contents/public/frames?ref=main';
+  var IMG = /\.(png|webp|jpe?g|gif|avif|svg)$/i;
+  function fromJson() {
+    return fetch(DIR + 'list.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (l) { if (!Array.isArray(l) || !l.length) throw 0; return l; });
+  }
+  function fromGithub() {
+    return fetch(GH).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (l) {
+      if (!Array.isArray(l)) throw 0;
+      return l.filter(function (x) { return x && x.type === 'file' && IMG.test(x.name); }).map(function (x) { return x.name; })
+        .sort(function (a, b) { return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }); });
+    });
+  }
+  fromJson().catch(fromGithub).then(function (list) {
+    all = list.filter(function (f) { return typeof f === 'string'; });
     if (!all.length) { var e = $('empty'); e.hidden = false; e.textContent = 'No frames have been added yet.'; return; }
     filter();
   }).catch(function () { var e = $('empty'); e.hidden = false; e.textContent = 'Could not load the frames list.'; });

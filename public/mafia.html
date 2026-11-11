@@ -4,6 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EDEN: Social Deduction — Mafia</title>
+<meta property="og:url" content="https://theblackknights.vercel.app/mafia.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Eden">
+<meta property="og:title" content="Mafia · Eden Social Deduction">
+<meta property="og:description" content="Secret roles, public debate, private votes. Find the Mafia before they find you.">
+<meta property="og:image" content="https://theblackknights.vercel.app/assets/mafia-og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="675">
+<meta property="og:image:alt" content="EDEN Mafia: Social Deduction — a crew of suspects around a table, one of them hiding in a fedora">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mafia · Eden Social Deduction">
+<meta name="twitter:description" content="Secret roles, public debate, private votes. Find the Mafia before they find you.">
+<meta name="twitter:image" content="https://theblackknights.vercel.app/assets/mafia-og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -15,20 +27,9 @@
   body { margin:0; background:var(--bg); color:var(--text); font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,sans-serif; line-height:1.5; -webkit-font-smoothing:antialiased; }
   a { color:inherit; }
 
-  /* ---------- top bar ---------- */
-  .top { background:var(--nav); border-bottom:1px solid #0f1a24; }
-  .top .in { max-width:1280px; margin:0 auto; padding:14px 28px; display:flex; align-items:center; gap:28px; }
-  .brand img { height:40px; width:auto; display:block; }
-  .links { display:flex; gap:28px; align-items:center; flex:1; justify-content:center; }
-  .links a { color:var(--text); font-weight:600; font-size:17px; text-decoration:none; opacity:.92; }
-  .links a:hover { color:var(--cy); }
-  .links a.on { color:var(--cy); }
-  .cta { border:1.5px solid var(--cy2); background:rgba(56,243,240,.1); color:var(--cy); font:700 16px 'Poppins',sans-serif; border-radius:12px; padding:11px 26px; cursor:pointer; text-decoration:none; white-space:nowrap; }
-  .cta:hover { background:rgba(56,243,240,.18); }
-
   /* ---------- title ---------- */
   .wrap { max-width:1280px; margin:0 auto; padding:0 28px 80px; }
-  .titlebar { text-align:center; padding:54px 0 36px; }
+  .titlebar { text-align:center; padding:48px 0 36px; }
   .ghost { margin:0; font-size:clamp(44px,8vw,84px); font-weight:800; letter-spacing:-.01em; color:#0f3a3c; text-transform:uppercase; line-height:1; }
   .titlebar p { margin:18px auto 0; max-width:760px; color:#6f7c8a; font-size:clamp(16px,2.2vw,24px); }
 
@@ -84,33 +85,16 @@
   .empty { color:var(--dim); border:1px dashed #1d2b38; border-radius:20px; padding:26px; margin-top:14px; text-align:center; }
 
   @media (max-width:900px) {
-    .top .in { padding:12px 16px; gap:14px; flex-wrap:wrap; }
-    .links { order:3; flex-basis:100%; justify-content:flex-start; overflow-x:auto; gap:22px; padding-bottom:2px; }
-    .links a { font-size:15px; white-space:nowrap; }
-    .brand { margin-right:auto; }
-    .wrap { padding:0 16px 64px; }
+        .wrap { padding:0 16px 64px; }
     .hero { grid-template-columns:1fr; }
     .left { min-height:0; }
     .lob { padding:16px 18px; }
-    .links { gap:16px; } .links a { font-size:14px; }
     .chips span { padding:9px 15px; }
     .clock small { letter-spacing:.1em; font-size:10px; }
   }
 </style>
 </head>
 <body>
-<header class="top"><div class="in">
-  <a class="brand" href="/" aria-label="EDEN home"><img src="/assets/eden-logo.png" alt="EDEN" width="120" height="40"></a>
-  <nav class="links" aria-label="Main">
-    <a href="/">Home</a>
-    <a href="/dashboard">Profile</a>
-    <a href="/market">Shop</a>
-    <a href="/guilds">Guilds</a>
-    <a href="/poke-battle">Pokémon</a>
-    <a href="/mafia.html" class="on">Mafia</a>
-  </nav>
-  <a class="cta" id="authBtn" href="/login">Log in</a>
-</div></header>
 
 <div class="wrap">
   <section class="titlebar">
@@ -163,13 +147,6 @@
   }
   function act(method, path, body) { say(''); return call(method, path, body).then(function (d) { lastSig = ''; return d; }).catch(function (e) { fail(e); throw e; }); }
   function fail(e) { if (e.status === 401) { signedOut = true; renderSignIn(); } else say(e.message); }
-
-  // ---------- header sign-in / out ----------
-  fetch('/api/me', { credentials: 'same-origin' }).then(function (r) { return r.ok; }).then(function (ok) {
-    var b = $('authBtn'); if (!ok) return;
-    b.textContent = 'Logout'; b.setAttribute('href', '#');
-    b.addEventListener('click', function (ev) { ev.preventDefault(); fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).finally(function () { try { localStorage.removeItem('bk_in'); } catch (e) {} location.href = '/'; }); });
-  }).catch(function () {});
 
   // ---------- shared bits ----------
   function setPill(text, off) { $('pill').className = 'pill' + (off ? ' off' : ''); $('pillText').textContent = text; }

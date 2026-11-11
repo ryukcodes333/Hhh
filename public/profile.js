@@ -17,7 +17,7 @@
     setAvatar(url) { const a = $('#avatar'); if (url) { a.textContent = ''; a.style.backgroundImage = `url("${url}")`; } },
     setFrame(url)  { const f = $('#frameImg'); f.hidden = !url; if (url) f.src = url; },
     setBio(text)   { $('#bio').textContent = text || ''; },
-    setGuild(name) { $('#guildName').textContent = name || 'Lone Wolf'; $('#guildLabel').textContent = name ? 'Guild' : 'No guild'; },
+    setGuild(name) { $('#guildName').textContent = name || 'Lone Wolf'; $('#guildLabel').textContent = name ? 'Affiliation' : 'No Affiliation'; },
     setStats(s)    { for (const k of ['xp', 'cards']) if (s[k] != null) $('#' + k).textContent = Number(s[k]).toLocaleString(); },
   };
 

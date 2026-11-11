@@ -49,7 +49,7 @@
         P.setStats({ xp, cards: u.cards });
         P.setCover(u.cover);          // falls back to the default bg.jpg
         P.setAvatar(u.avatar);        // WhatsApp photo, or the one they uploaded
-        P.setFrame(u.frame);          // frame name, e.g. "gold"
+        P.setFrame(u.frameUrl || u.frame);  // frame file URL, or a bare name like "gold"
         P.setBio(u.title || u.bio); P.setGuild(u.guild);
       }
     } catch (err) {

@@ -5,7 +5,7 @@
 <title>My Profile · Eden</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/dashboard.css">
+<link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/dashboard.css"><link rel="stylesheet" href="/profile.css">
 </head>
 <body>
 <header class="site-header"><div class="wrap nav">
@@ -16,40 +16,66 @@
 </div></header>
 <div class="drawer" id="drawer"><a href="/">Home</a><a href="/pokemon/">Pokédex</a><a href="/poke-battle">Battle Arena</a><a href="/guilds">Guilds</a><a href="#" id="communityLink2">Community</a><button class="btn" id="logout2">Sign out</button></div>
 
-<main class="wrap dash">
-  <section class="profile-card">
-    <div class="avatar-wrap"><div class="avatar" id="avatar">🍃</div><span class="lvl" id="levelBadge">LV 1</span></div>
-    <div class="who"><small>Welcome back</small><h1 id="welcomeName"><span class="sk"></span></h1>
-      <div class="badges"><span class="badge gold" id="role">MEMBER</span><span class="badge" id="phoneText">+—</span></div></div>
-    <a class="btn primary" href="/poke-battle">Play Battle Arena</a>
+<main class="wrap pf">
+  <section class="pf-cover" id="cover">
+    <div class="pf-tools">
+      <button class="pf-tool" type="button" data-upload="cover">⬆ Edit cover</button>
+      <button class="pf-tool" type="button" data-upload="avatar">☺ Avatar</button>
+      <button class="pf-tool" type="button" data-upload="frame">▣ Frame</button>
+    </div>
   </section>
 
-  <section class="stat-grid" aria-label="Your stats">
-    <article class="stat hl"><p>◈ Total balance</p><strong id="total"><span class="sk"></span></strong></article>
-    <article class="stat"><p>$ Wallet</p><strong id="wallet"><span class="sk"></span></strong></article>
-    <article class="stat"><p>⌂ Bank</p><strong id="bank"><span class="sk"></span></strong></article>
-    <article class="stat"><p>✦ Gems</p><strong id="gems"><span class="sk"></span></strong></article>
+  <section class="pf-id">
+    <div class="avatar-wrap">
+      <div class="avatar" id="avatar">🍃</div>
+      <img class="frame" id="frameImg" alt="" hidden>
+      <span class="lvl" id="levelBadge">LV 1</span>
+    </div>
+    <h1 id="welcomeName"><span class="sk"></span></h1>
+    <p class="pf-bio" id="bio"></p>
+    <div class="badges"><span class="badge gold" id="role">MEMBER</span><span class="badge" id="phoneText">+—</span></div>
   </section>
 
-  <section class="two">
-    <div class="panel">
-      <h2>Level progress</h2>
-      <div class="xp-top" style="margin-top:14px"><span>Level <b id="level">—</b></span><b id="xpPercent">0%</b></div>
+  <nav class="pf-tabs" role="tablist" aria-label="Profile sections">
+    <button class="pf-tab on" role="tab" aria-selected="true" data-tab="overview">Overview</button>
+    <button class="pf-tab" role="tab" aria-selected="false" data-tab="deck">Deck</button>
+    <button class="pf-tab" role="tab" aria-selected="false" data-tab="inventory">Inventory</button>
+    <button class="pf-tab" role="tab" aria-selected="false" data-tab="party">Pokémon Party</button>
+    <button class="pf-tab" role="tab" aria-selected="false" data-tab="achievements">Achievements</button>
+  </nav>
+
+  <section class="pf-panel on" id="tab-overview" role="tabpanel">
+    <div class="pf-stats">
+      <article class="pf-stat hl wide"><strong id="total"><span class="sk"></span></strong><span>Total balance</span></article>
+      <article class="pf-stat"><strong id="wallet"><span class="sk"></span></strong><span>Wallet</span></article>
+      <article class="pf-stat"><strong id="bank"><span class="sk"></span></strong><span>Bank</span></article>
+      <article class="pf-stat"><strong id="level">—</strong><span>Level</span></article>
+      <article class="pf-stat"><strong id="xp">—</strong><span>XP</span></article>
+      <article class="pf-stat"><strong id="gems"><span class="sk"></span></strong><span>Gems</span></article>
+      <article class="pf-stat"><strong id="cards">—</strong><span>Cards</span></article>
+    </div>
+
+    <div class="pf-level">
+      <div class="xp-top"><span>Level progress</span><b id="xpPercent">0%</b></div>
       <div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="track"><i id="xpProgress"></i></div>
       <div class="xp-foot"><span id="xpProgressText">0 XP earned</span><span id="xpLeft"></span></div>
     </div>
-    <div class="panel">
-      <h2>Jump in</h2>
-      <div class="quick">
-        <a class="q" href="/poke-battle"><i>⚔</i><div><b>Battle Arena</b><small>Fight with your Pokémon</small></div></a>
-        <a class="q" href="/guilds"><i>⚑</i><div><b>Guilds</b><small>See every guild</small></div></a>
-        <a class="q" href="/pokemon/"><i>◎</i><div><b>Pokédex</b><small>Look up any Pokémon</small></div></a>
-        <button class="q" id="communityQuick" type="button"><i>🍃</i><div><b>Community</b><small>Meet other members</small></div></button>
-      </div>
-    </div>
+
+    <a class="pf-guild" id="guildCard" href="/guilds">
+      <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg>
+      <div><small id="guildLabel">No guild</small><b id="guildName">Lone Wolf</b></div>
+    </a>
   </section>
+
+  <section class="pf-panel" id="tab-deck" role="tabpanel"><p class="pf-empty">Your deck will show here.</p></section>
+  <section class="pf-panel" id="tab-inventory" role="tabpanel"><p class="pf-empty">Your items will show here.</p></section>
+  <section class="pf-panel" id="tab-party" role="tabpanel"><p class="pf-empty">Your Pokémon party will show here.</p></section>
+  <section class="pf-panel" id="tab-achievements" role="tabpanel"><p class="pf-empty">Your achievements will show here.</p></section>
+
   <p id="error" class="error" hidden></p>
+  <input type="file" id="picker" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
 </main>
 <script src="/config.js"></script>
 <script src="/dashboard.js" defer></script>
+<script src="/profile.js" defer></script>
 </body></html>

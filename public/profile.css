@@ -1,0 +1,43 @@
+/* Load after dashboard.css. Reuses Eden tokens: --head --mute --line --r --red --red2 --gold */
+.pf{padding:0 0 80px;max-width:980px}
+.pf-cover{position:relative;height:clamp(220px,34vw,340px);border-radius:0 0 28px 28px;overflow:hidden;border:1px solid rgba(143,240,164,.22);border-top:0;
+  background:radial-gradient(500px 260px at 100% 0,rgba(143,240,164,.28),transparent 70%),radial-gradient(400px 260px at 0 100%,rgba(143,208,255,.2),transparent 70%),#0b1a12;background-size:cover;background-position:center}
+.pf-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(11,26,18,0) 45%,rgba(11,26,18,.92));pointer-events:none}
+.pf-tools{position:absolute;z-index:2;top:16px;right:16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pf-tool{padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(8,18,12,.72);backdrop-filter:blur(8px);color:#fff;font:700 13px var(--head,Poppins),sans-serif;cursor:pointer;transition:.2s}
+.pf-tool:hover{border-color:rgba(143,240,164,.5);background:rgba(143,240,164,.16)}
+.pf-tool:focus-visible,.pf-tab:focus-visible{outline:2px solid var(--red2);outline-offset:2px}
+.pf-tool[disabled]{opacity:.6;cursor:progress}
+
+.pf-id{position:relative;z-index:1;margin-top:-84px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 16px}
+.pf-id .avatar-wrap{width:150px;height:150px}
+.pf-id .avatar{background-size:cover;background-position:center;overflow:hidden}
+.frame{position:absolute;left:-22%;top:-22%;width:144%;height:144%;object-fit:contain;pointer-events:none}
+.frame[hidden]{display:none}
+.pf-id h1{font-size:clamp(26px,4.2vw,44px);margin:18px 0 6px;letter-spacing:-.03em;color:#eafff0;overflow-wrap:anywhere}
+.pf-bio{margin:0 0 14px;max-width:46ch;color:var(--mute);font-size:14px;font-weight:500;letter-spacing:.02em}
+.pf-bio:empty{display:none}
+
+.pf-tabs{display:flex;gap:6px;margin:28px 12px 0;padding:8px;border-radius:24px;border:1px solid var(--line);background:rgba(11,26,18,.88);overflow-x:auto;scrollbar-width:none}
+.pf-tabs::-webkit-scrollbar{display:none}
+.pf-tab{flex:none;padding:12px 20px;border-radius:16px;border:1px solid transparent;background:none;color:var(--mute);font:600 15px var(--head,Poppins),sans-serif;cursor:pointer;transition:.2s}
+.pf-tab:hover{color:#fff}
+.pf-tab.on{color:var(--red2);border-color:rgba(143,240,164,.4);background:rgba(143,240,164,.14)}
+
+.pf-panel{display:none;margin:14px 12px 0}.pf-panel.on{display:block}
+.pf-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.pf-stat{padding:26px 16px;border-radius:20px;border:1px solid var(--line);text-align:center;background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.015))}
+.pf-stat strong{display:block;font-family:var(--head);font-weight:700;font-size:clamp(22px,3vw,30px);letter-spacing:-.02em;overflow-wrap:anywhere}
+.pf-stat span{display:block;margin-top:6px;color:var(--mute);font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.pf-stat.hl{border-color:rgba(143,240,164,.4);background:linear-gradient(160deg,rgba(143,240,164,.18),rgba(143,240,164,.03))}
+#wallet,#bank,#total{color:var(--red2);text-shadow:0 0 18px rgba(143,240,164,.45)}
+.pf-stat.wide{grid-column:1/-1}
+.pf-stats .pf-stat:last-child{grid-column:1/-1}
+.pf-level{margin-top:14px;padding:22px 26px;border-radius:20px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.pf-guild{display:flex;align-items:center;gap:22px;margin-top:14px;padding:30px 36px;border-radius:24px;border:1px dashed rgba(143,240,164,.28);color:var(--mute);transition:.2s}
+.pf-guild:hover{border-color:rgba(143,240,164,.55);background:rgba(143,240,164,.06)}
+.pf-guild small{display:block;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.pf-guild b{display:block;margin-top:4px;font-family:var(--head);font-size:clamp(24px,3.4vw,34px);color:#eafff0;letter-spacing:-.02em}
+.pf-empty{padding:48px 16px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:20px}
+
+@media(max-width:560px){.pf-tools{top:10px;right:10px;gap:6px}.pf-tool{padding:8px 12px;font-size:12px}.pf-id .avatar-wrap{width:124px;height:124px}.pf-guild{padding:22px}.pf-tabs,.pf-panel{margin-left:0;margin-right:0}}

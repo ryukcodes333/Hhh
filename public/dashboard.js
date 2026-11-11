@@ -12,7 +12,7 @@
   burger.addEventListener('click', () => { const o = !drawer.classList.contains('open'); drawer.classList.toggle('open', o); burger.setAttribute('aria-expanded', o); document.body.style.overflow = o ? 'hidden' : ''; });
   /* community link from config.js */
   const community = e => { e.preventDefault(); const u = (window.BK || {}).COMMUNITY_URL; if (u) window.open(u, '_blank', 'noopener,noreferrer'); else alert('Community link coming soon.'); };
-  ['communityLink', 'communityLink2', 'communityQuick'].forEach(id => $(id).addEventListener('click', community));
+  ['communityLink', 'communityLink2'].forEach(id => $(id)?.addEventListener('click', community));
   /* sign out */
   async function logout() {
     try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }); } finally { try { localStorage.removeItem('bk_in'); } catch {} location.href = '/'; }
@@ -36,6 +36,14 @@
       $('xpPercent').textContent = `${pct}%`; $('track').setAttribute('aria-valuenow', pct);
       requestAnimationFrame(() => { $('xpProgress').style.width = `${pct}%`; });
       $('xpProgressText').textContent = `${money(xp)} XP earned`; $('xpLeft').textContent = `${100 - pct} XP to next level`;
+
+      /* new profile fields: these must come back from /api/dashboard (all optional) */
+      const P = window.EdenProfile;
+      if (P) {
+        P.setStats({ xp: xp, cards: u.cards });
+        P.setCover(u.cover); P.setAvatar(u.avatar); P.setFrame(u.frame);
+        P.setBio(u.bio); P.setGuild(u.guild);
+      }
     } catch (err) {
       if (err.status === 401) { try { localStorage.removeItem('bk_in'); } catch {} location.href = '/login'; return; }
       $('error').textContent = err.message; $('error').hidden = false;

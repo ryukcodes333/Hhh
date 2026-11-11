@@ -3,7 +3,7 @@
 
   /* ---- endpoints: change here if your server uses other paths ---- */
   const API = {
-    upload: kind => `/api/profile/${kind}`,   // POST multipart "file" (cover | avatar) -> { url }
+    upload: kind => `/api/profile/${kind}`,   // POST the raw image bytes (cover | avatar) -> { url }
     equip: '/api/profile/frame',              // POST { frame: "<name>", file: "<file name>" } or { frame: null } -> { ok: true }
   };
   const FRAMES_DIR = '/frames/';              // public/frames: list.json (or names.txt), optional levels.json { "name": level }
@@ -50,8 +50,7 @@
     if (file.size > MAX_BYTES) return showError(`${kind === 'cover' ? 'Cover' : 'Avatar'} must be under 1 MB. This one is ${(file.size / 1048576).toFixed(1)} MB.`);
     btn.disabled = true;
     try {
-      const fd = new FormData(); fd.append('file', file);
-      const r = await fetch(API.upload(kind), { method: 'POST', body: fd, credentials: 'same-origin' });
+      const r = await fetch(API.upload(kind), { method: 'POST', body: file, headers: { 'Content-Type': file.type || 'application/octet-stream' }, credentials: 'same-origin' });
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d.url) throw new Error(d.error);
       (kind === 'cover' ? EdenProfile.setCover : EdenProfile.setAvatar)(d.url);

@@ -31,7 +31,7 @@
       $('role').textContent = String(u.role || 'member').toUpperCase();
       if (u.rank) { $('rankBadge').textContent = `RANK #${money(u.rank)}`; $('rankBadge').hidden = false; }
       $('levelBadge').textContent = `LV ${money(u.level || 1)}`; $('level').textContent = money(u.level || 1);
-      $('wallet').textContent = money(u.wallet); $('bank').textContent = money(u.bank); $('gems').textContent = money(u.gems);
+      $('wallet').textContent = money(u.wallet); $('bank').textContent = money(u.bank); $('gems').textContent = money(u.stardust ?? u.gems);
       $('total').textContent = money((Number(u.wallet) || 0) + (Number(u.bank) || 0));
 
       /* XP bar: same maths as the bot card (xp / xpNeeded) */

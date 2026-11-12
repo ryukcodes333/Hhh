@@ -13,6 +13,8 @@
 //                      LID-only messages can be matched. NEVER counts as registration.
 //   bk        bot game state (wallet, inventory, cards …); mirrored wallet/bank/xp/level
 //
+// bk_profile collection: frame / cover / avatar / WhatsApp photo per phone (set on the website or with .setframe).
+//
 // Bot: `await init()` once, then use db / user / group / save like before.
 // Portal: getUser / createUser / updateUser / recordUserIp / createLinkCode (lazy connect).
 // ─────────────────────────────────────────────────────────────────────────────
@@ -170,7 +172,7 @@ let initialised = false;
 
 const clone = o => JSON.parse(JSON.stringify(o));
 const newUser = () => ({
-  name: 'Hunter', wallet: 1000, bank: 0, loan: 0, xp: 0, level: 1, hp: 100, maxhp: 100, rep: 0,
+  name: 'Hunter', wallet: 50000, bank: 0, loan: 0, xp: 0, level: 1, hp: 100, maxhp: 100, rep: 0,
   inv: {}, cds: {}, ach: [], titles: [], title: null, chests: 0, guard: false,
   skills: { combat: 1, stealth: 1, tracking: 1, negotiation: 1, speed: 1 }, skillxp: {},
   stats: { msgs: 0, wins: 0, contracts: 0, casino: 0, heists: 0, robs: 0 },
@@ -412,6 +414,7 @@ async function wipeUser(rawPhone) {
   if (otp.deletedCount) found = true;
   await BattleToken.deleteMany({ phone });
   await ResetCode.deleteMany({ phone });
+  await Profile.deleteOne({ _id: phone });
 
   if (initialised) {
     if (db.users[phone]) found = true;
@@ -545,9 +548,59 @@ async function recordUserIp(phone, ip) {
   await User.updateOne({ phone, reg_ip: null }, { $set: { reg_ip: ip } });
 }
 
+// ── profile extras: frame, cover, avatar, WhatsApp photo ─────────────────────
+// Own collection so the bot's `bk` saves can never overwrite what the website set.
+const imgField = { data: Buffer, mime: String, v: Number };
+const profileSchema = new mongoose.Schema({
+  _id: String,                       // phone
+  frame: String,                     // frame name, lowercase. null = no frame. missing = fall back to old bk.frame
+  frameFile: String,                 // file name on the website, e.g. "Gold_Wings.png" (optional)
+  cover: imgField,                   // custom cover (max 1 MB, set on the website)
+  avatar: imgField,                  // custom avatar (max 1 MB, set on the website)
+  waAvatar: { data: Buffer, mime: String, v: Number, at: Number },   // WhatsApp photo, saved by the bot
+  updatedAt: Number,                 // bumped on every change; the bot's card warmer watches it
+}, { collection: 'bk_profile', versionKey: false });
+const Profile = mongoose.models.BkProfile || mongoose.model('BkProfile', profileSchema);
+const IMG_KINDS = ['cover', 'avatar', 'waAvatar'];
+
+async function getProfileMeta(phone) {            // everything except the image bytes
+  await connect();
+  return Profile.findById(num(phone)).select('-cover.data -avatar.data -waAvatar.data').lean();
+}
+async function getProfileImage(phone, kind) {     // -> { buf, mime } | null
+  if (!IMG_KINDS.includes(kind)) return null;
+  await connect();
+  const p = await Profile.findById(num(phone)).select(kind);
+  const i = p && p[kind];
+  return i && i.data && i.data.length ? { buf: Buffer.from(i.data), mime: i.mime || 'image/jpeg' } : null;
+}
+async function setProfileImage(phone, kind, buf, mime, extra = {}) {
+  if (!IMG_KINDS.includes(kind)) throw new Error('bad image kind');
+  await connect();
+  await Profile.updateOne({ _id: num(phone) }, { $set: { [kind]: { data: buf, mime, v: Date.now(), ...extra }, updatedAt: Date.now() } }, { upsert: true });
+}
+async function setProfileFrame(phone, frame, file) {
+  await connect();
+  await Profile.updateOne({ _id: num(phone) }, { $set: { frame: frame || null, frameFile: file || null, updatedAt: Date.now() } }, { upsert: true });
+}
+// BOT: what the profile card needs. frame === undefined means "never set here, use u.frame".
+// avatar = the uploaded one, else the saved WhatsApp photo (so the bot needs no WhatsApp call at all)
+async function getProfileForCard(phone) {
+  await connect();
+  const p = await Profile.findById(num(phone));
+  const buf = k => (p && p[k] && p[k].data && p[k].data.length ? Buffer.from(p[k].data) : null);
+  return { frame: p ? p.frame : undefined, avatar: buf('avatar') || buf('waAvatar'), cover: buf('cover') };
+}
+// BOT card warmer: which profiles changed since `ts`
+async function getProfilesChangedSince(ts) {
+  await connect();
+  return Profile.find({ updatedAt: { $gt: ts } }).select('_id updatedAt').lean();
+}
+
 module.exports = {
   db, user, group, save, flush, num, init, connect,
   NotRegistered, resolve, peek, createLinkCode, createBattleToken, verifyBattleToken, createReset, getResetCodeFor, resetPassword, linkWithCode, autoLink, unlinkWeb, wipeUser, linkJid, mergeBk,
   getUser, createUser, updateUser, recordUserIp,
   cleanPhone, toJid, User, LinkOtp,
+  Profile, getProfileMeta, getProfileImage, setProfileImage, setProfileFrame, getProfileForCard, getProfilesChangedSince,
 };

@@ -1,0 +1,126 @@
+'use strict';
+// portal/profileRoutes.js — cover / avatar / frame for the dashboard (Express).
+// Needs the profile snippet pasted into portal/db.js. Mounted by apply-server-patch.js (3 small edits to server.js).
+const fs = require('node:fs');
+const path = require('node:path');
+const express = require('express');
+const mongoose = require('mongoose');
+
+const FRAMES = path.join(__dirname, 'public', 'frames');   // list.json (or names.txt), optional levels.json
+const MAX = 1024 * 1024;                                   // 1 MB for cover and avatar
+const IMG = /\.(png|webp|jpe?g|gif|avif|svg)$/i;
+const base = f => String(f).replace(/\.[^.]+$/, '');
+const sniff = b => {                                       // trust the bytes, not the header
+  if (b.length < 12) return null;
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return 'image/png';
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
+  if (b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP') return 'image/webp';
+  if (b.toString('latin1', 0, 4) === 'GIF8') return 'image/gif';
+  return null;
+};
+
+let cache = null;
+async function frameList(req) {
+  if (cache && Date.now() - cache.t < 60000) return cache;
+  const readText = async name => {
+    try { return fs.readFileSync(path.join(FRAMES, name), 'utf8'); } catch {}
+    try { const r = await fetch(`${req.protocol}://${req.get('host')}/frames/${name}`); if (r.ok) return await r.text(); } catch {}
+    return null;
+  };
+  let list = [];
+  const j = await readText('list.json');
+  if (j) { try { list = JSON.parse(j); } catch {} }
+  if (!Array.isArray(list) || !list.length) { const t = await readText('names.txt'); list = t ? t.replace(/^\uFEFF/, '').split(/\r?\n/).map(x => x.trim()) : []; }
+  list = list.filter(f => typeof f === 'string' && IMG.test(f));
+  let levels = {};
+  const l = await readText('levels.json');
+  if (l) { try { levels = Object.fromEntries(Object.entries(JSON.parse(l)).map(([k, v]) => [k.toLowerCase(), Number(v) || 1])); } catch {} }
+  const out = { t: Date.now(), list, levels };
+  if (list.length) cache = out;
+  return out;
+}
+
+// extra fields for /api/dashboard
+async function profileExtras(db, req, phone, doc) {
+  const bk = doc.bk || {};
+  const meta = await db.getProfileMeta(phone);
+  const img = k => (meta && meta[k] && meta[k].v ? `/api/profile-img?kind=${k}&v=${meta[k].v}` : null);
+  const L = doc.level || 1, X = doc.xp || 0;
+  const rank = 1 + await db.User.countDocuments({ jid: { $type: 'string' }, $or: [{ level: { $gt: L } }, { level: L, xp: { $gt: X } }] });
+  let guild = null;
+  if (bk.guild) { const g = await mongoose.connection.collection('bk_guilds').findOne({ _id: bk.guild }); guild = (g && g.data && g.data.name) || null; }
+  const frame = meta && meta.frame !== undefined ? meta.frame : (bk.frame || null);
+  let frameUrl = null;
+  if (frame) {
+    const f = (meta && meta.frameFile) || (await frameList(req)).list.find(x => base(x).toLowerCase() === String(frame).toLowerCase());
+    if (f) frameUrl = '/frames/' + encodeURIComponent(f);
+  }
+  const stardust = (bk.stardust || 0) + Object.values(bk.dust || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+  return {
+    cover: img('cover'),                       // null -> page uses the default bg.jpg
+    avatar: img('avatar') || img('waAvatar'),  // uploaded one wins, else the WhatsApp photo the bot saved
+    frame, frameUrl,
+    title: bk.title || null, rank, xpNeeded: L * 120,   // L * 120 = core.need() in the bot
+    cards: (bk.cards || []).length, guild, stardust,
+  };
+}
+
+function mountProfile(app, { db, requireSession }) {
+  const sameOrigin = (req, res, next) => {
+    const o = req.headers.origin;
+    if (o) { try { if (new URL(o).host !== req.get('host')) return res.status(403).json({ error: 'Blocked.' }); } catch { return res.status(403).json({ error: 'Blocked.' }); } }
+    next();
+  };
+  const rawImg = express.raw({ type: ['image/png', 'image/jpeg', 'image/webp', 'image/gif'], limit: MAX });
+
+  // POST /api/profile/cover | avatar  (raw image bytes, max 1 MB)   POST /api/profile/frame  (JSON)
+  app.post('/api/profile/:kind', requireSession, sameOrigin, rawImg, async (req, res) => {
+    const phone = req.sessionUser.phone, kind = req.params.kind;
+    try {
+      if (kind === 'cover' || kind === 'avatar') {
+        const body = req.body;
+        const mime = Buffer.isBuffer(body) ? sniff(body) : null;
+        if (!mime) return res.status(400).json({ error: 'Use a PNG, JPEG, WebP or GIF image.' });
+        await db.setProfileImage(phone, kind, body, mime);
+        const meta = await db.getProfileMeta(phone);
+        return res.json({ url: `/api/profile-img?kind=${kind}&v=${meta[kind].v}` });
+      }
+      if (kind === 'frame') {
+        const b = req.body && typeof req.body === 'object' ? req.body : {};
+        if (b.frame === null) { await db.setProfileFrame(phone, null, null); return res.json({ ok: true }); }
+        const { list, levels } = await frameList(req);
+        const file = list.find(f => f === b.file);
+        if (!file) return res.status(400).json({ error: 'That frame does not exist.' });
+        const name = base(file).toLowerCase(), need = levels[name] || 1;
+        const u = await db.getUser(phone);
+        if (!u) return res.status(404).json({ error: 'Account not found.' });
+        if ((u.level || 1) < need) return res.status(403).json({ error: `That frame unlocks at level ${need}.` });
+        await db.setProfileFrame(phone, name, file);
+        return res.json({ ok: true });
+      }
+      return res.status(404).json({ error: 'Not found.' });
+    } catch (e) {
+      console.error('[portal profile]', e.message);
+      return res.status(500).json({ error: 'Something went wrong. Try again.' });
+    }
+  });
+  app.use('/api/profile', (err, _req, res, next) => {
+    if (err && err.type === 'entity.too.large') return res.status(413).json({ error: 'That image is over 1 MB.' });
+    next(err);
+  });
+
+  // quick check that the routes are mounted: open /api/profile/frame in a browser and you should see {"error":"Use POST."}
+  app.get('/api/profile/:kind', (_req, res) => res.status(405).json({ error: 'Use POST.' }));
+
+  // GET /api/profile-img?kind=cover|avatar|waAvatar&v=...   (your own images only)
+  app.get('/api/profile-img', requireSession, async (req, res) => {
+    try {
+      const img = await db.getProfileImage(req.sessionUser.phone, String(req.query.kind || ''));
+      if (!img) return res.status(404).end();
+      res.setHeader('Content-Type', img.mime);
+      res.setHeader('Cache-Control', 'private, max-age=31536000, immutable');   // ?v= changes on every upload
+      res.send(img.buf);
+    } catch (e) { console.error('[portal profile-img]', e.message); res.status(500).end(); }
+  });
+}
+module.exports = { mountProfile, profileExtras, frameList };

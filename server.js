@@ -7,6 +7,7 @@ const express = require('express');
 const crypto = require('node:crypto');
 const path = require('node:path');
 const db = require('./db');
+const { mountProfile, profileExtras } = require('./profileRoutes');
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -180,7 +181,9 @@ app.get('/api/dashboard', requireSession, async (req, res) => {
   try {
     const user = await db.getUser(req.sessionUser.phone);
     if (!user) return res.status(404).json({ error: 'Account not found.' });
-    res.json({ user: publicUser(user) });
+    // profile extras: cover, avatar, frame, title, rank, cards, guild, stardust (a failure here never breaks the dashboard)
+    const extras = await profileExtras(db, req, req.sessionUser.phone, user).catch(e => { console.error('[portal profile]', e.message); return {}; });
+    res.json({ user: { ...publicUser(user), ...extras } });
   } catch (error) { res.status(500).json({ error: 'Could not load dashboard.' }); }
 });
 
@@ -237,6 +240,9 @@ app.get('/api/guilds', requireSession, async (_req, res) => {
     res.status(500).json({ error: 'Could not load guilds.' });
   }
 });
+
+// Profile: cover / avatar / frame uploads and the user's own saved images (see profileRoutes.js)
+mountProfile(app, { db, requireSession });
 
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
 app.get('/dashboard', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'dashboard.html')));

@@ -66,10 +66,21 @@ async function profileExtras(db, req, phone, doc) {
 }
 
 function mountProfile(app, { db, requireSession }) {
+  // Defence in depth only (the session cookie is SameSite=Lax, so other sites cannot send it on a POST anyway).
+  // Browsers always send Sec-Fetch-Site, which stays correct behind proxies; the Host comparison is only a fallback.
   const sameOrigin = (req, res, next) => {
+    const blocked = () => res.status(403).json({ error: 'Blocked.' });
+    const site = req.headers['sec-fetch-site'];
+    if (site) return site === 'cross-site' ? blocked() : next();
     const o = req.headers.origin;
-    if (o) { try { if (new URL(o).host !== req.get('host')) return res.status(403).json({ error: 'Blocked.' }); } catch { return res.status(403).json({ error: 'Blocked.' }); } }
-    next();
+    if (!o) return next();
+    try {
+      const h = new URL(o).host.toLowerCase();
+      const allowed = [req.get('host'), req.headers['x-forwarded-host'], ...String(process.env.PORTAL_ORIGINS || '').split(',')]
+        .map(x => String(x || '').trim().toLowerCase()).filter(Boolean);
+      if (allowed.includes(h)) return next();
+    } catch {}
+    return blocked();
   };
   const rawImg = express.raw({ type: ['image/png', 'image/jpeg', 'image/webp', 'image/gif'], limit: MAX });
 

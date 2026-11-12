@@ -1,6 +1,6 @@
 'use strict';
-// portal/profileRoutes.js - cover / avatar / frame for the dashboard (Express).
-// Needs the profile snippet pasted into portal/db.js.
+// portal/profileRoutes.js - cover / avatar / frame / name colour for the dashboard (Express).
+// Needs the profile snippet pasted into portal/db.js (including setProfileNameColor).
 const fs = require('node:fs');
 const path = require('node:path');
 const express = require('express');
@@ -122,11 +122,13 @@ async function profileExtras(db, req, phone, doc) {
       else frameUrl = '/frames/' + encodeURIComponent(f);
     }
   }
+  // the name colour is a staff perk: it stops showing if the person is no longer staff
+  const nameColor = meta && meta.nameColor && (await staffOk(db, phone)) ? meta.nameColor : null;
   const stardust = (bk.stardust || 0) + Object.values(bk.dust || {}).reduce((a, b) => a + (Number(b) || 0), 0);
   return {
     cover: img('cover'),                       // null -> page uses the default bg.jpg
     avatar: img('avatar') || img('waAvatar'),  // uploaded one wins, else the WhatsApp photo the bot saved
-    frame, frameUrl,
+    frame, frameUrl, nameColor,
     title: bk.title || null, rank, xpNeeded: L * 120,   // L * 120 = core.need() in the bot
     cards: (bk.cards || []).length, guild, stardust,
   };
@@ -164,6 +166,37 @@ function mountProfile(app, { db, requireSession }) {
       return res.json(out);
     } catch (e) {
       console.error('[portal frames]', e.message);
+      return res.status(500).json({ error: 'Something went wrong. Try again.' });
+    }
+  });
+
+  // GET /api/profile/color -> { staff, color }      POST /api/profile/color  { color: "#rrggbb" | null }   (staff only)
+  // These two must stay above the :kind routes.
+  app.get('/api/profile/color', requireSession, async (req, res) => {
+    try {
+      const phone = req.sessionUser.phone;
+      const meta = await db.getProfileMeta(phone);
+      const staff = await staffOk(db, phone);
+      res.setHeader('Cache-Control', 'no-store');
+      return res.json({ staff, color: staff && meta && meta.nameColor ? meta.nameColor : null });
+    } catch (e) {
+      console.error('[portal color]', e.message);
+      return res.status(500).json({ error: 'Something went wrong. Try again.' });
+    }
+  });
+  app.post('/api/profile/color', requireSession, sameOrigin, express.json({ limit: '1kb' }), async (req, res) => {
+    const phone = req.sessionUser.phone;
+    try {
+      if (!(await staffOk(db, phone))) return res.status(403).json({ error: 'Name colours are for staff only.' });
+      if (typeof db.setProfileNameColor !== 'function') return res.status(500).json({ error: 'The server db.js is missing setProfileNameColor.' });
+      const b = req.body && typeof req.body === 'object' ? req.body : {};
+      if (b.color === null) { await db.setProfileNameColor(phone, null); return res.json({ ok: true, color: null }); }
+      const color = String(b.color || '').trim().toLowerCase();
+      if (!/^#[0-9a-f]{6}$/.test(color)) return res.status(400).json({ error: 'Pick a colour like #ff3b6b.' });
+      await db.setProfileNameColor(phone, color);
+      return res.json({ ok: true, color });
+    } catch (e) {
+      console.error('[portal color]', e.message);
       return res.status(500).json({ error: 'Something went wrong. Try again.' });
     }
   });

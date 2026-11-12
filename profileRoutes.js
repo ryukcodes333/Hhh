@@ -1,10 +1,11 @@
 'use strict';
-// portal/profileRoutes.js — cover / avatar / frame for the dashboard (Express).
-// Needs the profile snippet pasted into portal/db.js. Mounted by apply-server-patch.js (3 small edits to server.js).
+// portal/profileRoutes.js - cover / avatar / frame for the dashboard (Express).
+// Needs the profile snippet pasted into portal/db.js, and portal/frameKind.js next to it.
 const fs = require('node:fs');
 const path = require('node:path');
 const express = require('express');
 const mongoose = require('mongoose');
+const { isAnimatedBuffer } = require('./frameKind');
 
 const FRAMES = path.join(__dirname, 'public', 'frames');   // list.json (or names.txt), optional levels.json
 const MAX = 1024 * 1024;                                   // 1 MB for cover and avatar
@@ -40,6 +41,27 @@ async function frameList(req) {
   return out;
 }
 
+// ---- animated or static? (checked from the file itself, remembered after the first check) ----
+const kindCache = new Map();   // file name -> true (animated) / false (static)
+async function isAnimated(req, file) {   // true / false, or null if the file could not be read
+  if (kindCache.has(file)) return kindCache.get(file);
+  let buf = null;
+  try { buf = fs.readFileSync(path.join(FRAMES, file)); } catch {}
+  if (!buf) {
+    try {
+      const r = await fetch(`${req.protocol}://${req.get('host')}/frames/${encodeURIComponent(file)}`);
+      if (r.ok) buf = Buffer.from(await r.arrayBuffer());
+    } catch {}
+  }
+  if (!buf) { console.warn('[frames] could not read', file, 'so it is treated as animated (staff only)'); return null; }
+  const a = isAnimatedBuffer(buf);
+  kindCache.set(file, a);
+  return a;
+}
+// unknown counts as animated, so a frame we cannot check never slips through
+const needsStaff = async (req, file) => (await isAnimated(req, file)) !== false;
+const staffOk = async (db, phone) => (typeof db.isStaff === 'function' ? !!(await db.isStaff(phone)) : false);
+
 // extra fields for /api/dashboard
 async function profileExtras(db, req, phone, doc) {
   const bk = doc.bk || {};
@@ -49,11 +71,15 @@ async function profileExtras(db, req, phone, doc) {
   const rank = 1 + await db.User.countDocuments({ jid: { $type: 'string' }, $or: [{ level: { $gt: L } }, { level: L, xp: { $gt: X } }] });
   let guild = null;
   if (bk.guild) { const g = await mongoose.connection.collection('bk_guilds').findOne({ _id: bk.guild }); guild = (g && g.data && g.data.name) || null; }
-  const frame = meta && meta.frame !== undefined ? meta.frame : (bk.frame || null);
+  let frame = meta && meta.frame !== undefined ? meta.frame : (bk.frame || null);
   let frameUrl = null;
   if (frame) {
     const f = (meta && meta.frameFile) || (await frameList(req)).list.find(x => base(x).toLowerCase() === String(frame).toLowerCase());
-    if (f) frameUrl = '/frames/' + encodeURIComponent(f);
+    if (f) {
+      // an animated frame only shows while the person is still staff
+      if ((await needsStaff(req, f)) && !(await staffOk(db, phone))) frame = null;
+      else frameUrl = '/frames/' + encodeURIComponent(f);
+    }
   }
   const stardust = (bk.stardust || 0) + Object.values(bk.dust || {}).reduce((a, b) => a + (Number(b) || 0), 0);
   return {
@@ -67,7 +93,6 @@ async function profileExtras(db, req, phone, doc) {
 
 function mountProfile(app, { db, requireSession }) {
   // Defence in depth only (the session cookie is SameSite=Lax, so other sites cannot send it on a POST anyway).
-  // Browsers always send Sec-Fetch-Site, which stays correct behind proxies; the Host comparison is only a fallback.
   const sameOrigin = (req, res, next) => {
     const blocked = () => res.status(403).json({ error: 'Blocked.' });
     const site = req.headers['sec-fetch-site'];
@@ -83,6 +108,24 @@ function mountProfile(app, { db, requireSession }) {
     return blocked();
   };
   const rawImg = express.raw({ type: ['image/png', 'image/jpeg', 'image/webp', 'image/gif'], limit: MAX });
+
+  // GET /api/profile/frames  ->  { static: [...], animated: [...], staff: true/false }   (must stay above the :kind route)
+  app.get('/api/profile/frames', requireSession, async (req, res) => {
+    try {
+      const phone = req.sessionUser.phone;
+      const { list, levels } = await frameList(req);
+      const out = { static: [], animated: [], staff: await staffOk(db, phone) };
+      for (const f of list) {
+        const name = base(f).toLowerCase();
+        const item = { file: f, name, level: levels[name] || 1, url: '/frames/' + encodeURIComponent(f) };
+        (await needsStaff(req, f) ? out.animated : out.static).push(item);
+      }
+      return res.json(out);
+    } catch (e) {
+      console.error('[portal frames]', e.message);
+      return res.status(500).json({ error: 'Something went wrong. Try again.' });
+    }
+  });
 
   // POST /api/profile/cover | avatar  (raw image bytes, max 1 MB)   POST /api/profile/frame  (JSON)
   app.post('/api/profile/:kind', requireSession, sameOrigin, rawImg, async (req, res) => {
@@ -102,6 +145,7 @@ function mountProfile(app, { db, requireSession }) {
         const { list, levels } = await frameList(req);
         const file = list.find(f => f === b.file);
         if (!file) return res.status(400).json({ error: 'That frame does not exist.' });
+        if ((await needsStaff(req, file)) && !(await staffOk(db, phone))) return res.status(403).json({ error: 'Animated frames are for staff only.' });
         const name = base(file).toLowerCase(), need = levels[name] || 1;
         const u = await db.getUser(phone);
         if (!u) return res.status(404).json({ error: 'Account not found.' });

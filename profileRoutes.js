@@ -1,6 +1,7 @@
 'use strict';
 // portal/profileRoutes.js - cover / avatar / frame / name colour for the dashboard (Express).
-// Needs the profile snippet pasted into portal/db.js (including setProfileNameColor).
+// Needs the profile snippet pasted into portal/db.js (getProfileMeta, setProfileImage, setProfileFrame, getProfileImage).
+// The name colour is saved and read straight in Mongo, so portal/db.js needs no changes for it.
 const fs = require('node:fs');
 const path = require('node:path');
 const express = require('express');
@@ -19,6 +20,20 @@ const sniff = b => {                                       // trust the bytes, n
   if (b.toString('latin1', 0, 4) === 'GIF8') return 'image/gif';
   return null;
 };
+
+// ---- name colour: saved and read straight in Mongo ----
+const profileCol = () => mongoose.connection.collection('bk_profile');
+async function setNameColor(phone, color) {
+  await profileCol().updateOne(
+    { _id: digits(phone) },
+    { $set: { nameColor: color || null, updatedAt: Date.now() } },
+    { upsert: true }
+  );
+}
+async function getNameColor(phone) {
+  const d = await profileCol().findOne({ _id: digits(phone) }, { projection: { nameColor: 1 } });
+  return d && typeof d.nameColor === 'string' ? d.nameColor : null;
+}
 
 // true if the image bytes are an animation (APNG, animated GIF, animated WebP)
 function isAnimatedBuffer(buf) {
@@ -112,18 +127,19 @@ async function profileExtras(db, req, phone, doc) {
   const rank = 1 + await db.User.countDocuments({ jid: { $type: 'string' }, $or: [{ level: { $gt: L } }, { level: L, xp: { $gt: X } }] });
   let guild = null;
   if (bk.guild) { const g = await mongoose.connection.collection('bk_guilds').findOne({ _id: bk.guild }); guild = (g && g.data && g.data.name) || null; }
+  const staff = await staffOk(db, phone);
   let frame = meta && meta.frame !== undefined ? meta.frame : (bk.frame || null);
   let frameUrl = null;
   if (frame) {
     const f = (meta && meta.frameFile) || (await frameList(req)).list.find(x => base(x).toLowerCase() === String(frame).toLowerCase());
     if (f) {
       // an animated frame only shows while the person is still staff
-      if ((await needsStaff(req, f)) && !(await staffOk(db, phone))) frame = null;
+      if ((await needsStaff(req, f)) && !staff) frame = null;
       else frameUrl = '/frames/' + encodeURIComponent(f);
     }
   }
   // the name colour is a staff perk: it stops showing if the person is no longer staff
-  const nameColor = meta && meta.nameColor && (await staffOk(db, phone)) ? meta.nameColor : null;
+  const nameColor = staff ? await getNameColor(phone) : null;
   const stardust = (bk.stardust || 0) + Object.values(bk.dust || {}).reduce((a, b) => a + (Number(b) || 0), 0);
   return {
     cover: img('cover'),                       // null -> page uses the default bg.jpg
@@ -175,10 +191,10 @@ function mountProfile(app, { db, requireSession }) {
   app.get('/api/profile/color', requireSession, async (req, res) => {
     try {
       const phone = req.sessionUser.phone;
-      const meta = await db.getProfileMeta(phone);
       const staff = await staffOk(db, phone);
+      const color = staff ? await getNameColor(phone) : null;
       res.setHeader('Cache-Control', 'no-store');
-      return res.json({ staff, color: staff && meta && meta.nameColor ? meta.nameColor : null });
+      return res.json({ staff, color });
     } catch (e) {
       console.error('[portal color]', e.message);
       return res.status(500).json({ error: 'Something went wrong. Try again.' });
@@ -188,12 +204,11 @@ function mountProfile(app, { db, requireSession }) {
     const phone = req.sessionUser.phone;
     try {
       if (!(await staffOk(db, phone))) return res.status(403).json({ error: 'Name colours are for staff only.' });
-      if (typeof db.setProfileNameColor !== 'function') return res.status(500).json({ error: 'The server db.js is missing setProfileNameColor.' });
       const b = req.body && typeof req.body === 'object' ? req.body : {};
-      if (b.color === null) { await db.setProfileNameColor(phone, null); return res.json({ ok: true, color: null }); }
+      if (b.color === null) { await setNameColor(phone, null); return res.json({ ok: true, color: null }); }
       const color = String(b.color || '').trim().toLowerCase();
       if (!/^#[0-9a-f]{6}$/.test(color)) return res.status(400).json({ error: 'Pick a colour like #ff3b6b.' });
-      await db.setProfileNameColor(phone, color);
+      await setNameColor(phone, color);
       return res.json({ ok: true, color });
     } catch (e) {
       console.error('[portal color]', e.message);

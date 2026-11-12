@@ -52,7 +52,7 @@
     try {
       const r = await fetch(API.upload(kind), { method: 'POST', body: file, headers: { 'Content-Type': file.type || 'application/octet-stream' }, credentials: 'same-origin' });
       const d = await r.json().catch(() => ({}));
-      if (!r.ok || !d.url) throw new Error(d.error);
+      if (!r.ok || !d.url) throw new Error(d.error || `Upload failed (server answered ${r.status}).`);
       (kind === 'cover' ? EdenProfile.setCover : EdenProfile.setAvatar)(d.url);
     } catch (e) { showError(e.message || 'Upload failed. Try again.'); }
     btn.disabled = false;
@@ -116,7 +116,7 @@
     try {
       const r = await fetch(API.equip, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(file ? { frame: base(file), file } : { frame: null }) });
       const d = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(d.error);
+      if (!r.ok) throw new Error(d.error || `Could not save your frame (server answered ${r.status}).`);
       EdenProfile.setFrame(file ? fUrl(file) : null);
       close();
     } catch (e) { note.textContent = e.message || 'Could not save your frame. Try again.'; }

@@ -1,16 +1,16 @@
 'use strict';
 // portal/profileRoutes.js - cover / avatar / frame for the dashboard (Express).
-// Needs the profile snippet pasted into portal/db.js, and portal/frameKind.js next to it.
+// Needs the profile snippet pasted into portal/db.js.
 const fs = require('node:fs');
 const path = require('node:path');
 const express = require('express');
 const mongoose = require('mongoose');
-const { isAnimatedBuffer } = require('./frameKind');
 
 const FRAMES = path.join(__dirname, 'public', 'frames');   // list.json (or names.txt), optional levels.json
 const MAX = 1024 * 1024;                                   // 1 MB for cover and avatar
 const IMG = /\.(png|webp|jpe?g|gif|avif|svg)$/i;
 const base = f => String(f).replace(/\.[^.]+$/, '');
+const digits = v => String(v || '').replace(/\D/g, '');
 const sniff = b => {                                       // trust the bytes, not the header
   if (b.length < 12) return null;
   if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return 'image/png';
@@ -19,6 +19,27 @@ const sniff = b => {                                       // trust the bytes, n
   if (b.toString('latin1', 0, 4) === 'GIF8') return 'image/gif';
   return null;
 };
+
+// true if the image bytes are an animation (APNG, animated GIF, animated WebP)
+function isAnimatedBuffer(buf) {
+  if (!buf || buf.length < 16) return false;
+  const head = buf.slice(0, 12);
+  if (head[0] === 0x89 && head.toString('ascii', 1, 4) === 'PNG') {
+    const actl = buf.indexOf('acTL');
+    const idat = buf.indexOf('IDAT');
+    return actl !== -1 && (idat === -1 || actl < idat);
+  }
+  if (head.toString('ascii', 0, 3) === 'GIF') {
+    let n = 0, i = 0;
+    const gce = Buffer.from([0x21, 0xF9, 0x04]);
+    while ((i = buf.indexOf(gce, i)) !== -1) { n++; i += 3; if (n > 1) return true; }
+    return false;
+  }
+  if (head.toString('ascii', 0, 4) === 'RIFF' && head.toString('ascii', 8, 12) === 'WEBP') {
+    return buf.indexOf('ANIM') !== -1 || buf.indexOf('ANMF') !== -1;
+  }
+  return false;
+}
 
 let cache = null;
 async function frameList(req) {
@@ -53,14 +74,34 @@ async function isAnimated(req, file) {   // true / false, or null if the file co
       if (r.ok) buf = Buffer.from(await r.arrayBuffer());
     } catch {}
   }
-  if (!buf) { console.warn('[frames] could not read', file, 'so it is treated as animated (staff only)'); return null; }
+  if (!buf) { console.warn('[frames] could not read', file, '- treated as animated (staff only)'); return null; }
   const a = isAnimatedBuffer(buf);
   kindCache.set(file, a);
   return a;
 }
 // unknown counts as animated, so a frame we cannot check never slips through
 const needsStaff = async (req, file) => (await isAnimated(req, file)) !== false;
-const staffOk = async (db, phone) => (typeof db.isStaff === 'function' ? !!(await db.isStaff(phone)) : false);
+
+// ---- is this person staff? any one of these is enough ----
+async function staffOk(db, phone) {
+  const p = digits(phone);
+  try {
+    // 1) the owner number set on this web service
+    const owner = digits(process.env.OWNER_NUMBER || process.env.OWNER);
+    if (owner && p === owner) { console.log('[staff]', p, 'ok: owner number'); return true; }
+    // 2) the role badge (set by the bot's .role and .mods)
+    const u = await db.getUser(p);
+    const role = String((u && u.role) || '').toLowerCase();
+    if (['owner', 'guardian', 'mod'].includes(role)) { console.log('[staff]', p, 'ok: role', role); return true; }
+    // 3) the shared staff list in Mongo
+    if (typeof db.isStaff === 'function' && await db.isStaff(p)) { console.log('[staff]', p, 'ok: staff list'); return true; }
+    // 4) read the staff list straight from Mongo
+    const d = await mongoose.connection.collection('bk_meta').findOne({ _id: 'world' });
+    if (d && d.data && d.data.staff && d.data.staff[p]) { console.log('[staff]', p, 'ok: bk_meta'); return true; }
+    console.log('[staff]', p, 'NOT staff. role in database =', role || '(none)', '| OWNER_NUMBER set =', !!owner);
+  } catch (e) { console.error('[staff] check failed:', e.message); }
+  return false;
+}
 
 // extra fields for /api/dashboard
 async function profileExtras(db, req, phone, doc) {

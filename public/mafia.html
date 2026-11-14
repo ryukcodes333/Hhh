@@ -429,6 +429,14 @@
       ]);
       p.appendChild(row);
     });
+    if (r.reward) {
+      var rw = r.reward, rb = el('div', { class: 'rrow you', style: 'flex-direction:column;align-items:flex-start;gap:4px' }, [
+        el('span', { class: 'lab', text: 'Your rewards' }),
+        el('span', { text: '+' + rw.coins + ' coins  ·  +' + rw.xp + ' XP' + (rw.levelUp ? '  ·  Level up! Now level ' + rw.level : '') })
+      ]);
+      (rw.achievements || []).forEach(function (a) { rb.appendChild(el('span', { style: 'color:var(--amber)', text: '🏆 ' + a })); });
+      p.appendChild(rb);
+    }
     if (w === null) p.appendChild(el('p', { class: 'hint', text: 'This match was closed early, so no rewards were given.' }));
     p.appendChild(el('div', { class: 'btns' }, [el('button', { class: 'btn', text: 'Back to lobbies', onclick: function () { current = null; tick(); } })]));
     var list = $('list'); clear(list);

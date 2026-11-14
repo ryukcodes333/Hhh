@@ -236,6 +236,8 @@
     p.appendChild(clock);
     p.appendChild(el('div', { class: 'stat' }, [el('span', { text: 'Players waiting' }), el('b', { text: String(waiting) })]));
     p.appendChild(el('button', { class: 'btn', text: 'Create match', onclick: function () { act('POST', '/create').then(function (m) { current = m.id; tick(); }); } }));
+    p.appendChild(el('button', { class: 'btn ghost2', style: 'margin-top:12px', text: 'Play demo (with bots)', onclick: function () { act('POST', '/create', { demo: true }).then(function (m) { current = m.id; tick(); }); } }));
+    p.appendChild(el('p', { class: 'hint', text: 'Demo: play a full practice match alone. Bots fill the seats. Nothing is posted in the group and no rewards are given.' }));
 
     var list = $('list'); clear(list);
     list.appendChild(el('div', { class: 'listhead', text: 'Open matches' }));
@@ -259,8 +261,8 @@
   function renderMatchLobby(m) {
     var me = m.you, amHost = !!(me && m.players.some(function (p) { return p.you && p.host; }));
     endsAt = null; clear($('list'));
-    setPill(me ? 'You are in the lobby' : 'Lobby open'); setHead('One lie.', 'Find the Mafia.');
-    setChips(['Host: ' + m.host, m.count + '/' + m.max + ' players', 'Needs ' + m.min + ' to start']);
+    setPill(m.demo ? 'Demo lobby' : me ? 'You are in the lobby' : 'Lobby open'); setHead('One lie.', 'Find the Mafia.');
+    setChips(m.demo ? ['Demo match', 'Bots fill the empty seats', 'No rewards'] : ['Host: ' + m.host, m.count + '/' + m.max + ' players', 'Needs ' + m.min + ' to start']);
     var p = $('panel'); clear(p);
     p.appendChild(el('div', { class: 'lab', text: 'Lobby' }));
     p.appendChild(el('div', { class: 'big' }, [document.createTextNode(String(m.count)), el('small', { text: '/ ' + m.max + ' players' })]));
@@ -273,11 +275,11 @@
     if (me) p.appendChild(el('div', { class: 'entered', text: '✓ You’re in' }));
     var b = el('div', { class: 'btns' }, []);
     if (!me) b.appendChild(el('button', { class: 'btn', text: 'Join this match', onclick: function () { act('POST', '/match/' + m.id + '/join').then(tick); } }));
-    if (amHost) b.appendChild(el('button', { class: 'btn', text: 'Start match', disabled: m.count < m.min ? 'disabled' : null, onclick: function () { act('POST', '/match/' + m.id + '/start').then(tick); } }));
+    if (amHost) b.appendChild(el('button', { class: 'btn', text: m.demo ? 'Start demo' : 'Start match', disabled: !m.demo && m.count < m.min ? 'disabled' : null, onclick: function () { act('POST', '/match/' + m.id + '/start').then(tick); } }));
     b.appendChild(me ? el('button', { class: 'btn ghost2', text: 'Leave match', onclick: function () { act('POST', '/leave').then(function () { current = null; tick(); }); } })
                      : el('button', { class: 'btn ghost2', text: 'Back to lobbies', onclick: function () { current = null; tick(); } }));
     p.appendChild(b);
-    p.appendChild(el('p', { class: 'okline', text: amHost && m.count < m.min ? 'Waiting for ' + (m.min - m.count) + ' more player(s).' : me ? 'Share the link in your group to fill the lobby.' : '' }));
+    p.appendChild(el('p', { class: 'okline', text: m.demo ? 'Press Start demo. Bots will take the empty seats and play like real players.' : amHost && m.count < m.min ? 'Waiting for ' + (m.min - m.count) + ' more player(s).' : me ? 'Share the link in your group to fill the lobby.' : '' }));
   }
 
   // ---------- running match ----------
@@ -296,7 +298,7 @@
     var ph = PHASE[m.status] || PHASE.day, you = m.you;
     var alive = m.players.filter(function (p) { return p.alive; }).length;
     setPill(ph.pill, ph.cls); setHead(ph.head[0], ph.head[1], ph.hero);
-    setChips(['Round ' + m.round, alive + ' of ' + m.count + ' alive']);
+    setChips(['Round ' + m.round, alive + ' of ' + m.count + ' alive'].concat(m.demo ? ['Demo match'] : []));
 
     var p = $('panel'); clear(p);
     p.appendChild(el('div', { class: 'lab', text: m.status === 'night' ? 'Night ends in' : m.status === 'day' ? 'Voting opens in' : 'Voting ends in' }));
@@ -364,7 +366,7 @@
     var grid = el('div', { class: 'pgrid' }, []);
     m.players.forEach(function (pl) {
       grid.appendChild(el('div', { class: 'pc' + (pl.alive ? '' : ' out') }, [
-        el('span', { class: 'n', text: pl.name + (pl.you ? ' (you)' : '') }), el('span', { class: 'st', text: pl.alive ? 'Alive' : 'Out' })]));
+        el('span', { class: 'n', text: pl.name + (pl.you ? ' (you)' : '') + (pl.bot ? ' · bot' : '') }), el('span', { class: 'st', text: pl.alive ? 'Alive' : 'Out' })]));
     });
     left.appendChild(grid); cols.appendChild(left);
     cols.appendChild(announcements(m)); list.appendChild(cols);
@@ -424,7 +426,7 @@
     (r.players || []).forEach(function (pl) {
       var mine = m.you && m.you.pid === pl.pid;
       var row = el('div', { class: 'rrow' + (mine ? ' you' : '') + (pl.alive ? '' : ' out') }, [
-        el('span', { class: 'n' }, [document.createTextNode(pl.name + (mine ? ' (you)' : '') + (pl.alive ? '' : ' · out'))]),
+        el('span', { class: 'n' }, [document.createTextNode(pl.name + (mine ? ' (you)' : '') + (pl.bot ? ' · bot' : '') + (pl.alive ? '' : ' · out'))]),
         pl.role ? el('span', { class: 'tag ' + (pl.team === 'mafia' ? 'mafia' : 'town'), text: cap(pl.role) }) : null
       ]);
       p.appendChild(row);
@@ -437,7 +439,8 @@
       (rw.achievements || []).forEach(function (a) { rb.appendChild(el('span', { style: 'color:var(--amber)', text: '🏆 ' + a })); });
       p.appendChild(rb);
     }
-    if (w === null) p.appendChild(el('p', { class: 'hint', text: 'This match was closed early, so no rewards were given.' }));
+    if (m.demo) p.appendChild(el('p', { class: 'hint', text: 'This was a demo match: no rewards and no stats.' }));
+    else if (w === null) p.appendChild(el('p', { class: 'hint', text: 'This match was closed early, so no rewards were given.' }));
     p.appendChild(el('div', { class: 'btns' }, [el('button', { class: 'btn', text: 'Back to lobbies', onclick: function () { current = null; tick(); } })]));
     var list = $('list'); clear(list);
     list.appendChild(el('div', { class: 'cols', style: 'grid-template-columns:1fr' }, [announcements(m)]));

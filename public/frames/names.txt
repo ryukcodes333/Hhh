@@ -14,3 +14,6 @@ towerborne_play.png
 trash.png
 travel_ring.png
 treasure_and_key.png
+starlight_tiara.png
+starlight_whales.png
+spirit_embers.png

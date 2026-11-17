@@ -2,11 +2,11 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://black-knights-portal-api.onrender.com/api/:path*"
+      "destination": "https://black-knights-portal-api-e1je.onrender.com/api/:path*"
     },
     {
       "source": "/health",
-      "destination": "https://black-knights-portal-api.onrender.com/health"
+      "destination": "https://black-knights-portal-api-e1je.onrender.com/health"
     },
     {
       "source": "/dashboard",

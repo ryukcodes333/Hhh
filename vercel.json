@@ -33,6 +33,10 @@
       "destination": "/poke-battle.html"
     },
     {
+      "source": "/creators",
+      "destination": "/creators.html"
+    },
+    {
       "source": "/login",
       "destination": "/index.html"
     },

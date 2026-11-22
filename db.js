@@ -554,6 +554,7 @@ const imgField = { data: Buffer, mime: String, v: Number };
 const profileSchema = new mongoose.Schema({
   _id: String,                       // phone
   frame: String,                     // frame name, lowercase. null = no frame. missing = fall back to old bk.frame
+  nameColor: String,                 // staff perk: name colour like "#ff3b6b" (null = default)
   frameFile: String,                 // file name on the website, e.g. "Gold_Wings.png" (optional)
   cover: imgField,                   // custom cover (max 1 MB, set on the website)
   avatar: imgField,                  // custom avatar (max 1 MB, set on the website)
@@ -585,11 +586,20 @@ async function setProfileFrame(phone, frame, file) {
 }
 // BOT: what the profile card needs. frame === undefined means "never set here, use u.frame".
 // avatar = the uploaded one, else the saved WhatsApp photo (so the bot needs no WhatsApp call at all)
+// nameColor = the staff name colour saved on the website; role = the account role (the website treats
+// owner / guardian / mod as staff, so the bot needs it to make the same decision)
 async function getProfileForCard(phone) {
   await connect();
   const p = await Profile.findById(num(phone));
   const buf = k => (p && p[k] && p[k].data && p[k].data.length ? Buffer.from(p[k].data) : null);
-  return { frame: p ? p.frame : undefined, avatar: buf('avatar') || buf('waAvatar'), cover: buf('cover') };
+  const ud = await User.collection.findOne({ phone: num(phone) }, { projection: { role: 1 } });
+  return {
+    frame: p ? p.frame : undefined,
+    avatar: buf('avatar') || buf('waAvatar'),
+    cover: buf('cover'),
+    nameColor: p && typeof p.nameColor === 'string' ? p.nameColor : null,
+    role: String((ud && ud.role) || '').toLowerCase(),
+  };
 }
 // BOT card warmer: which profiles changed since `ts`
 async function getProfilesChangedSince(ts) {
@@ -597,10 +607,40 @@ async function getProfilesChangedSince(ts) {
   return Profile.find({ updatedAt: { $gt: ts } }).select('_id updatedAt').lean();
 }
 
+// ── creator program: approved cards per creator (Hall of Fame on /creators) ───
+// One row per approved creator card. Add one when you approve a card:
+//   await addCreatorCard(phone, { card: 'Nova Reaver', tier: '3', img: 'https://…', creator: 'Nova' })
+const creatorCardSchema = new mongoose.Schema({
+  phone:   { type: String, index: true },   // creator's phone (same key as users)
+  creator: String,                          // display name (optional, falls back to users.name)
+  card:    String,
+  tier:    String,
+  img:     String,
+  at:      { type: Date, default: Date.now },
+}, { collection: 'bk_creator_cards', versionKey: false });
+const CreatorCard = mongoose.models.BkCreatorCard || mongoose.model('BkCreatorCard', creatorCardSchema);
+
+async function addCreatorCard(phone, { card, tier, img, creator } = {}) {
+  await connect();
+  return CreatorCard.create({ phone: num(phone), card, tier: tier == null ? undefined : String(tier), img, creator });
+}
+// -> [{ name, cards }] sorted by approved cards (public data only: name + count)
+async function getTopCreators(limit = 6) {
+  await connect();
+  const rows = await CreatorCard.aggregate([
+    { $group: { _id: '$phone', cards: { $sum: 1 }, creator: { $last: '$creator' } } },
+    { $sort: { cards: -1 } },
+    { $limit: Math.max(1, Math.min(20, +limit || 6)) },
+    { $lookup: { from: 'users', localField: '_id', foreignField: 'phone', as: 'u' } },
+  ]);
+  return rows.map(r => ({ name: r.creator || (r.u[0] && r.u[0].name) || 'Creator', cards: r.cards }));
+}
+
 module.exports = {
   db, user, group, save, flush, num, init, connect,
   NotRegistered, resolve, peek, createLinkCode, createBattleToken, verifyBattleToken, createReset, getResetCodeFor, resetPassword, linkWithCode, autoLink, unlinkWeb, wipeUser, linkJid, mergeBk,
   getUser, createUser, updateUser, recordUserIp,
   cleanPhone, toJid, User, LinkOtp,
+  addCreatorCard, getTopCreators,
   Profile, getProfileMeta, getProfileImage, setProfileImage, setProfileFrame, getProfileForCard, getProfilesChangedSince,
 };

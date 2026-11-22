@@ -241,6 +241,21 @@ app.get('/api/guilds', requireSession, async (_req, res) => {
   }
 });
 
+// Public Hall of Fame for /creators (names + approved-card counts only)
+let creatorCache = { at: 0, list: null };
+app.get('/api/creators/top', async (_req, res) => {
+  try {
+    res.setHeader('Cache-Control', 'public, max-age=60');
+    if (creatorCache.list && Date.now() - creatorCache.at < 60000) return res.json(creatorCache.list);
+    const list = (await db.getTopCreators(6)).map(c => ({ name: String(c.name || 'Creator').slice(0, 32), cards: Number(c.cards) || 0 }));
+    creatorCache = { at: Date.now(), list };
+    res.json(list);
+  } catch (error) {
+    console.error('[portal creators]', error.message);
+    res.status(500).json([]);
+  }
+});
+
 // Profile: cover / avatar / frame uploads and the user's own saved images (see profileRoutes.js)
 mountProfile(app, { db, requireSession });
 

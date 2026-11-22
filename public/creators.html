@@ -490,7 +490,6 @@ const lb=$('#lb'),esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;
 const JOIN='https://chat.whatsapp.com/JV9yAA2dRY9AjOTWmqWyyF?s=cl&p=a&iam=2';
 function emptyLB(){
   lb.innerHTML=`<div class="empty rv" data-from="zoom"><div class="m">👑</div><b>No creators yet</b><p>The hall of fame is waiting for its first name. Get a card approved and the top spot is yours.</p><a class="btn p" href="${JOIN}" target="_blank" rel="noopener">Become a creator</a></div>`;
-  obs();
 }
 function drawLB(top){
   const mx=Math.max(1,top[0][1]);let h='';

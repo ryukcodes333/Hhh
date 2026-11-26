@@ -6,6 +6,7 @@
 const express = require('express');
 const crypto = require('node:crypto');
 const path = require('node:path');
+const { isIP } = require('node:net');
 const db = require('./db');
 const { mountProfile, profileExtras } = require('./profileRoutes');
 
@@ -70,9 +71,12 @@ function clearSession(res) {
   const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
   res.setHeader('Set-Cookie', `${COOKIE_NAME}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${secure}`);
 }
+// Behind Render, req.socket.remoteAddress is the proxy (the same for many visitors), so read the forwarded headers.
+// CF-Connecting-IP is set by Cloudflare. X-Forwarded-For is only a fallback (a client can add entries to it).
 function clientIp(req) {
-  // Only trust forwarded headers when your deployment proxy is configured and trusted.
-  return req.socket?.remoteAddress || '';
+  const first = v => String(v || '').split(',')[0].trim();
+  return [req.headers['cf-connecting-ip'], req.headers['true-client-ip'], req.headers['x-forwarded-for'], req.socket?.remoteAddress]
+    .map(first).find(ip => isIP(ip)) || '';
 }
 function requireSession(req, res, next) {
   const session = readSession(req);

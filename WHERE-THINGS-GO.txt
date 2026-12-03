@@ -4,6 +4,6 @@ relay.js            -> NEW: put it next to server.js in portal/
 package.json        -> add  "ws": "^8.18.0"  to dependencies of the PORTAL (or run: npm i ws)
 public/*            -> unchanged
 
-Then: redeploy Render, open https://<your-service>.onrender.com/health (should say ok), and in the Render logs look for
+Then: redeploy Render, open https://hhh-rl5v.onrender.com/health (should say ok), and in the Render logs look for
   [relay] ready on /relay
-Put the same Render address in eggbound/scripts/consts.gd -> RELAY_URL = "wss://<your-service>.onrender.com/relay"
+Put the same Render address in eggbound/scripts/consts.gd -> RELAY_URL = "wss://hhh-rl5v.onrender.com/relay"

@@ -90,7 +90,12 @@ function attach(server, db) {
 
   function onClient(ws, codeRaw) {
     const code = String(codeRaw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-    const room = rooms.get(code);
+    let room = rooms.get(code);
+    if (code === 'PLAY') {                  // "Play Now": the newest open room
+      room = null;
+      for (const r of rooms.values()) if (r.host.readyState === 1) room = r;
+      if (!room) return fail(ws, 4004, 'No room is open right now. Ask the owner to open one.');
+    }
     if (!room || room.host.readyState !== 1) return fail(ws, 4004, 'Room not found. Check the code.');
     if (room.clients.size >= MAX_CLIENTS) return fail(ws, 4005, 'The room is full.');
     const id = room.next++;

@@ -37,6 +37,10 @@
       "destination": "/creators.html"
     },
     {
+      "source": "/eggbound",
+      "destination": "/eggbound.html"
+    },
+    {
       "source": "/login",
       "destination": "/index.html"
     },

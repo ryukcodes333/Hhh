@@ -413,7 +413,7 @@ form.addEventListener('submit',async e=>{
  if(mode==='signup'&&$('authPassword').value!==$('authConfirm').value){fb.textContent='Those passwords do not match. Check them and try again.';fb.classList.add('show');return}
  btn.disabled=true;btn.textContent=mode==='signup'?'Creating account…':'Logging in…';
  try{await readApi(await fetch(`/api/auth/${mode}`,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({name:$('authName').value,phone:fullPhone(),password:$('authPassword').value})}));
-  location.href='/dashboard'}
+  location.href=new URLSearchParams(location.search).get('next')==='eggbound'?'/eggbound':'/dashboard'}
  catch(err){fb.textContent=err.message||'Something went wrong. Please try again.';fb.classList.add('show');btn.disabled=false;btn.textContent=mode==='signup'?'Create account':'Log in'}
 });
 if(location.pathname==='/login'||location.pathname==='/signup')openAuth(location.pathname==='/signup'?'signup':'login');

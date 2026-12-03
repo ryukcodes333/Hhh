@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1a12">
+<title>Log in to Eggbound · Eden</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1a12;--card:#12271b;--line:#24402f;--ink:#f1f7f2;--mute:#9db5a5;--gold:#ffd84a;--green:#5dff9a;--red:#ff6b6b}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(1200px 600px at 50% -10%,#16402a 0,var(--bg) 60%);color:var(--ink);font-family:'Poppins',system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px 16px;min-height:100vh}
+.card{width:100%;max-width:440px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px 24px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.logo{font-weight:800;font-size:13px;letter-spacing:.18em;color:var(--green);text-transform:uppercase}
+h1{font-size:26px;margin:6px 0 6px;line-height:1.15}
+p{color:var(--mute);font-size:14px;line-height:1.55;margin:0 0 16px}
+label{display:block;font-size:12px;font-weight:600;color:var(--mute);margin:12px 0 6px}
+.row{display:flex;gap:8px}
+input,select{width:100%;background:#0b1a12;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:12px 14px;font:inherit;font-size:15px;outline:none}
+input:focus,select:focus{border-color:var(--green)}
+select{width:96px;flex:none;padding-right:6px}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:13px 16px;cursor:pointer;font-size:15px}
+.primary{background:var(--green);color:#06210f;width:100%;margin-top:16px}
+.primary:disabled{opacity:.55;cursor:default}
+.ghost{background:transparent;color:var(--mute);border:1px solid var(--line);padding:10px 14px;font-size:13px}
+.link{background:none;color:var(--green);padding:0;font-size:13px;text-decoration:underline}
+.err{color:var(--red);font-size:13px;min-height:18px;margin-top:10px}
+.codebox{margin:18px 0 8px;background:#0b1a12;border:2px dashed var(--gold);border-radius:16px;padding:20px 10px;text-align:center}
+.code{font-size:clamp(26px,8vw,36px);font-weight:800;letter-spacing:.08em;color:var(--gold);user-select:all;-webkit-user-select:all;word-break:keep-all}
+.timer{font-size:12px;color:var(--mute);margin-top:6px}
+.steps{margin:14px 0 0;padding-left:18px;color:var(--mute);font-size:13px;line-height:1.7}
+.steps b{color:var(--ink)}
+.who{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="logo">Eden · Eggbound</div>
+
+  <!-- checking the session -->
+  <section id="vLoad"><h1>One moment…</h1><p>Checking your account.</p></section>
+
+  <!-- not signed in -->
+  <section id="vLogin" hidden>
+    <h1>Log in to Eggbound</h1>
+    <p>Use your Eden website account. Your password stays on this page and never goes into the game.</p>
+    <form id="loginForm" autocomplete="on">
+      <label for="cc">Phone number (with country code)</label>
+      <div class="row">
+        <select id="cc" aria-label="Country code">
+          <option value="234" selected>+234</option><option value="233">+233</option><option value="27">+27</option><option value="254">+254</option>
+          <option value="1">+1</option><option value="44">+44</option><option value="91">+91</option><option value="92">+92</option>
+          <option value="62">+62</option><option value="63">+63</option><option value="55">+55</option><option value="52">+52</option><option value="">Other</option>
+        </select>
+        <input id="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="801 234 5678" required>
+      </div>
+      <label for="pw">Password</label>
+      <input id="pw" type="password" autocomplete="current-password" placeholder="Your password" required>
+      <div class="err" id="loginErr" role="alert"></div>
+      <button class="primary" id="loginBtn" type="submit">Log in</button>
+    </form>
+    <p style="margin:16px 0 0;text-align:center">New here? <a class="link" href="/signup?next=eggbound">Create an Eden account</a></p>
+  </section>
+
+  <!-- signed in: show the code -->
+  <section id="vCode" hidden>
+    <h1>Your game code</h1>
+    <p>Copy this code, go back to Eggbound and tap <b style="color:var(--ink)">Paste code</b>.</p>
+    <div class="codebox">
+      <div class="code" id="codeText">EGG-····-····</div>
+      <div class="timer" id="timer"></div>
+    </div>
+    <button class="primary" id="copyBtn" type="button" style="margin-top:6px">Copy code</button>
+    <ol class="steps">
+      <li>Open <b>Eggbound</b> on your phone or PC.</li>
+      <li>On the main menu tap <b>Sign up</b>, then <b>Paste code</b>.</li>
+      <li>Your name and eggs appear at the top right.</li>
+    </ol>
+    <div class="err" id="codeErr" role="alert"></div>
+    <div class="who">
+      <span>Signed in as <b id="whoName" style="color:var(--ink)"></b></span>
+      <span><button class="ghost" id="newBtn" type="button">New code</button> <button class="ghost" id="outBtn" type="button">Log out</button></span>
+    </div>
+  </section>
+</main>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const show=v=>{['vLoad','vLogin','vCode'].forEach(x=>$(x).hidden=x!==v)};
+async function api(path,opt){
+  const r=await fetch(path,Object.assign({credentials:'same-origin',headers:{'Content-Type':'application/json'}},opt||{}));
+  const raw=await r.text();let d={};try{d=JSON.parse(raw)}catch{}
+  if(!r.ok){const e=new Error(d.error||('Request failed ('+r.status+').'));e.status=r.status;throw e}
+  return d;
+}
+const fullPhone=()=>{const cc=$('cc').value;let d=$('phone').value.replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(cc&&d.startsWith(cc)&&d.length>=cc.length+5)return d;return cc+d.replace(/^0+/,'')};
+
+let tick=null,expires=0,codeName='';
+function startTimer(){
+  clearInterval(tick);
+  const draw=()=>{
+    const left=Math.max(0,Math.floor((expires-Date.now())/1000));
+    $('timer').textContent=left>0?('Expires in '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' · works once'):'This code expired. Tap New code.';
+    if(left<=0)clearInterval(tick);
+  };
+  draw();tick=setInterval(draw,1000);
+}
+async function newCode(){
+  $('codeErr').textContent='';$('newBtn').disabled=true;
+  try{
+    const d=await api('/api/game/code',{method:'POST',body:'{}'});
+    $('codeText').textContent=d.code;$('whoName').textContent=d.name||codeName;codeName=d.name||codeName;
+    expires=new Date(d.expiresAt).getTime();startTimer();show('vCode');
+  }catch(e){
+    if(e.status===401){show('vLogin')}else{show('vCode');$('codeErr').textContent=e.message}
+  }finally{$('newBtn').disabled=false}
+}
+$('copyBtn').addEventListener('click',async()=>{
+  const t=$('codeText').textContent;
+  try{await navigator.clipboard.writeText(t);$('copyBtn').textContent='Copied!'}
+  catch{const r=document.createRange();r.selectNodeContents($('codeText'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('copyBtn').textContent='Now press Copy on your keyboard'}
+  setTimeout(()=>{$('copyBtn').textContent='Copy code'},2500);
+});
+$('newBtn').addEventListener('click',newCode);
+$('outBtn').addEventListener('click',async()=>{
+  try{await api('/api/auth/logout',{method:'POST',body:'{}'})}catch{}
+  clearInterval(tick);try{localStorage.removeItem('bk_in')}catch{}show('vLogin');
+});
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('loginErr').textContent='';$('loginBtn').disabled=true;$('loginBtn').textContent='Logging in…';
+  try{
+    await api('/api/auth/login',{method:'POST',body:JSON.stringify({phone:fullPhone(),password:$('pw').value})});
+    $('pw').value='';await newCode();
+  }catch(err){$('loginErr').textContent=err.message}
+  finally{$('loginBtn').disabled=false;$('loginBtn').textContent='Log in'}
+});
+// already signed in on this browser? go straight to a code
+(async()=>{
+  try{await api('/api/me');await newCode()}catch{show('vLogin')}
+})();
+})();
+</script>
+</body>
+</html>

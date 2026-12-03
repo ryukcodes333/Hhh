@@ -396,11 +396,13 @@ app.get('/eggbound', (_req, res) => res.sendFile(path.join(__dirname, 'public', 
 app.get('/signup', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 app.get('/login', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 app.get('/', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
+let relayOn = false, relayError = '';
+app.get('/relay', (_req, res) => res.json({ relay: relayOn, error: relayError || undefined }));   // open this in a browser to check the relay is on
 app.get('/health', (_req, res) => res.json({ ok: true, service: 'black-knights-portal' }));
 
 if (require.main === module) {
   const server = app.listen(PORT, () => console.log(`[portal] listening on port ${PORT}`));
-  try { require('./relay').attach(server, db); }   // Eggbound room relay (needs `npm i ws`; the portal runs fine without it)
-  catch (e) { console.error('[relay] not started:', e.message); }
+  try { require('./relay').attach(server, db); relayOn = true; }   // Eggbound room relay (needs `npm i ws`; the portal runs fine without it)
+  catch (e) { console.error('[relay] not started:', e.message); relayError = e.message; }
 }
 module.exports = app;

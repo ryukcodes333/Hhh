@@ -12,6 +12,7 @@
 //   lid       alias    the account's WhatsApp LID, learned so group mentions /
 //                      LID-only messages can be matched. NEVER counts as registration.
 //   bk        bot game state (wallet, inventory, cards …); mirrored wallet/bank/xp/level
+//   eggs      top-level number: Eggbound eggs (atomic $inc, kept apart from bk so the bot's saves never touch it)
 //
 // bk_profile collection: frame / cover / avatar / WhatsApp photo per phone (set on the website or with .setframe).
 //
@@ -63,6 +64,7 @@ const userSchema = new mongoose.Schema({
   banned:     { type: Boolean, default: false },
   role:       { type: String, default: 'member' },
   premium:    { type: Boolean, default: false },
+  eggs:       { type: Number, default: 0 },
   reg_ip:     { type: String, default: null },
   ip_history: { type: [{ ip: String, seenAt: { type: Date, default: Date.now } }], default: [] },
   created_at: { type: Date, default: Date.now },
@@ -101,6 +103,65 @@ async function verifyBattleToken(token) {
   const r = await BattleToken.findOne({ hash: sha(token) }).lean();
   return r && new Date(r.expiresAt).getTime() > Date.now() ? r.phone : null;
 }
+
+// ── Eggbound (the game): one-time login codes + long-lived game tokens ─────────────────────────────────────────
+// Same idea as the battle token, in two steps so a password never goes near the game:
+//   1. the website (player already signed in) calls createGameCode(phone) and shows "EGG-XXXX-XXXX" (valid 5 min, one use)
+//   2. the game sends that code to exchangeGameCode(code) and gets a game token back (valid 30 days, kept hashed here)
+// verifyGameToken(token) -> phone | null is how the API knows who a game client is. No database access lives in the game.
+// <GAME-AUTH>
+const gcSchema = new mongoose.Schema({
+  hash: { type: String, required: true, index: true }, phone: { type: String, required: true, index: true }, expiresAt: { type: Date, required: true },
+}, { collection: 'bk_game_codes' });
+gcSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+const GameCode = mongoose.models.BkGameCode || mongoose.model('BkGameCode', gcSchema);
+const gtSchema = new mongoose.Schema({
+  hash: { type: String, required: true, index: true }, phone: { type: String, required: true, index: true },
+  createdAt: { type: Date, default: Date.now }, expiresAt: { type: Date, required: true },
+}, { collection: 'bk_game_tokens' });
+gtSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+const GameToken = mongoose.models.BkGameToken || mongoose.model('BkGameToken', gtSchema);
+const GAME_CODE_TTL = 5 * 60 * 1000, GAME_TOKEN_TTL = 30 * 24 * 3600 * 1000, GAME_TOKENS_PER_USER = 5;
+const GAME_ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // 32 symbols, no I / O / 0 / 1 (the game uses the same list)
+// accepts "EGG-7K2Q-9XMD", "egg7k2q9xmd", " EGG 7K2Q 9XMD " ... -> "EGG7K2Q9XMD" or null
+const normGameCode = raw => {
+  const s = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return /^EGG[A-HJ-NP-Z2-9]{8}$/.test(s) ? s : null;
+};
+async function createGameCode(phone) {
+  await connect(); phone = num(phone);
+  let body = '';
+  for (const b of crypto.randomBytes(8)) body += GAME_ALPHA[b % 32];   // 256 is a multiple of 32, so no modulo bias
+  await GameCode.deleteMany({ phone });                                 // one live code per player
+  const expiresAt = new Date(Date.now() + GAME_CODE_TTL);
+  await GameCode.create({ hash: sha('EGG' + body), phone, expiresAt });
+  return { code: `EGG-${body.slice(0, 4)}-${body.slice(4)}`, expiresAt };
+}
+async function exchangeGameCode(rawCode) {
+  const code = normGameCode(rawCode);
+  if (!code) return null;
+  await connect();
+  // deleting IS the claim: if two requests race with the same code only one gets the record back
+  const rec = await GameCode.findOneAndDelete({ hash: sha(code) }).lean();
+  if (!rec || new Date(rec.expiresAt).getTime() <= Date.now()) return null;
+  const token = crypto.randomBytes(24).toString('hex');
+  await GameToken.create({ hash: sha(token), phone: rec.phone, expiresAt: new Date(Date.now() + GAME_TOKEN_TTL) });
+  const extra = await GameToken.find({ phone: rec.phone }).sort({ createdAt: -1 }).skip(GAME_TOKENS_PER_USER).select('_id').lean();
+  if (extra.length) await GameToken.deleteMany({ _id: { $in: extra.map(x => x._id) } });   // keep the newest few devices only
+  return { phone: rec.phone, token };
+}
+async function verifyGameToken(token) {
+  if (!/^[a-f0-9]{48}$/.test(String(token || ''))) return null;
+  await connect();
+  const r = await GameToken.findOne({ hash: sha(token) }).lean();
+  return r && new Date(r.expiresAt).getTime() > Date.now() ? r.phone : null;
+}
+async function revokeGameToken(token) {
+  if (!/^[a-f0-9]{48}$/.test(String(token || ''))) return;
+  await connect();
+  await GameToken.deleteOne({ hash: sha(token) });
+}
+// </GAME-AUTH>
 
 // ── forgot password: the website makes a code and keeps it; the player reads it in WhatsApp with .otp ──
 // Nothing is ever sent to the player. The browser that tapped "Get code" also gets a secret token, and the
@@ -169,6 +230,7 @@ const lidMap = new Map();   // lid number -> phone
 const checked = new Map();  // phone -> last time registration was verified against Mongo
 const negative = new Map(); // lookup key -> expiry (recently-unregistered senders)
 let initialised = false;
+let importing = false;      // true while .importbackup runs, so the cache cannot overwrite imported data
 
 const clone = o => JSON.parse(JSON.stringify(o));
 const newUser = () => ({
@@ -254,7 +316,7 @@ async function flushOnce() {
 
 let flushing = null, again = false, timer = null;
 function flush() {
-  if (!initialised) return Promise.resolve();
+  if (!initialised || importing) return Promise.resolve();
   if (flushing) { again = true; return flushing; }
   flushing = (async () => {
     try { do { again = false; await flushOnce(); } while (again); }
@@ -274,6 +336,7 @@ function split(ids) {
     const s = String(raw), n = num(s);
     if (!n) continue;
     if (s.endsWith('@lid')) ls.add(n);
+    else if (s.endsWith('@discord')) pj.add(s);   // Discord-only players are indexed by their dc<id>@discord jid
     else if (!s.includes('@') || s.endsWith('@s.whatsapp.net')) pj.add(toJid(n));
   }
   return { pj: [...pj], ls: [...ls] };
@@ -413,6 +476,8 @@ async function wipeUser(rawPhone) {
   const otp = await LinkOtp.deleteMany({ phone });
   if (otp.deletedCount) found = true;
   await BattleToken.deleteMany({ phone });
+  await GameCode.deleteMany({ phone });
+  await GameToken.deleteMany({ phone });
   await ResetCode.deleteMany({ phone });
   await Profile.deleteOne({ _id: phone });
 
@@ -636,11 +701,341 @@ async function getTopCreators(limit = 6) {
   return rows.map(r => ({ name: r.creator || (r.u[0] && r.u[0].name) || 'Creator', cards: r.cards }));
 }
 
+// ── snapshots, restore, transfer / merge (staff tools, run from the BOT) ─────
+const snapCol = () => mongoose.connection.collection('bk_snapshots');
+const GAME_FIELDS = ['bk', 'wallet', 'bank', 'xp', 'level', 'premium'];
+const inGuild = (g, p) => g.owner === p || (Array.isArray(g.members) && g.members.includes(p));
+
+async function readAccount(phone) {
+  const doc = await User.collection.findOne({ phone });
+  if (!doc) throw new Error(`No account found for +${phone}.`);
+  return doc;
+}
+// full copy of an account + its profile extras + its guild membership
+async function capture(doc) {
+  const phone = doc.phone;
+  return {
+    phone, user: doc,
+    profile: await Profile.collection.findOne({ _id: phone }),
+    guilds: Object.entries(db.guilds).filter(([, g]) => inGuild(g, phone)).map(([key, g]) => ({
+      key, owner: g.owner === phone, member: Array.isArray(g.members) && g.members.includes(phone),
+    })),
+  };
+}
+async function writeSnapshot(mode, from, to, by, extra = {}) {
+  const r = await snapCol().insertOne({ mode, from, to, by: by || '', at: new Date(), ...extra });
+  return String(r.insertedId);
+}
+// drop the cached copy and load what Mongo has now
+async function reload(phone) {
+  evict(phone);
+  const doc = await User.findOne({ phone }).lean();
+  if (doc && doc.jid) loadDoc(doc);
+}
+
+async function snapshotUser(rawPhone, by) {
+  await connect();
+  if (initialised) await flush();   // include unsaved progress
+  const doc = await readAccount(num(rawPhone));
+  return writeSnapshot('snapshot', null, await capture(doc), by);
+}
+
+async function listSnapshots(limit = 5, phone = null) {
+  await connect();
+  const q = phone ? { $or: [{ 'from.phone': num(phone) }, { 'to.phone': num(phone) }] } : {};
+  return snapCol().find(q, { projection: { mode: 1, at: 1, 'from.phone': 1, 'to.phone': 1 } })
+    .sort({ at: -1 }).limit(limit).toArray();
+}
+
+// transfer: the new account gets the old one's game data. merge: both are combined (mergeBk rules).
+// The new account keeps its own login (password / jid / lid / role). The old account is deleted.
+async function transferUser(rawFrom, rawTo, { merge = false, by = '' } = {}) {
+  if (!initialised) throw new Error('Transfer can only run inside the bot.');
+  const from = num(rawFrom), to = num(rawTo);
+  if (!PHONE_RE.test(from) || !PHONE_RE.test(to)) throw new Error('Invalid phone number.');
+  if (from === to) throw new Error('Both numbers are the same.');
+  await connect();
+  await flush();
+  const a = await readAccount(from), b = await readAccount(to);
+
+  // one player, one guild: work out whose guild survives, and refuse to orphan a guild
+  const keep = merge && b.bk?.guild ? to : from, drop = keep === to ? from : to;
+  const leaving = Object.values(db.guilds).filter(g => inGuild(g, drop) && !inGuild(g, keep));
+  if (leaving.some(g => g.owner === drop)) throw new Error(`+${drop} owns a guild that would be left without an owner. Hand over or delete that guild first.`);
+
+  const cardIds = (await CreatorCard.collection.find({ phone: from }, { projection: { _id: 1 } }).toArray()).map(c => c._id);
+  const oldSide = await capture(a), newSide = await capture(b);
+  const snap = await writeSnapshot(merge ? 'merge' : 'transfer', oldSide, newSide, by, { cardIds });
+
+  const bk = merge ? mergeBk(b.bk, a.bk) : Object.assign(newUser(), clone(a.bk || {}));
+  await User.collection.updateOne({ _id: b._id }, { $set: {
+    bk, wallet: bk.wallet, bank: bk.bank, xp: bk.xp, level: bk.level, premium: !!(a.premium || (merge && b.premium)),
+  } });
+  evict(to);
+
+  if (oldSide.profile && (!merge || !newSide.profile)) {
+    await Profile.collection.replaceOne({ _id: to }, { ...oldSide.profile, _id: to, updatedAt: Date.now() }, { upsert: true });
+  }
+  if (cardIds.length) await CreatorCard.collection.updateMany({ _id: { $in: cardIds } }, { $set: { phone: to } });
+
+  for (const g of leaving) if (Array.isArray(g.members)) g.members = g.members.filter(m => m !== drop);
+  remapGuilds(from, to);
+
+  await User.collection.deleteOne({ _id: a._id });
+  evict(from);
+  await Profile.collection.deleteOne({ _id: from });
+  await LinkOtp.deleteMany({ phone: from });
+  await BattleToken.deleteMany({ phone: from });
+  await ResetCode.deleteMany({ phone: from });
+
+  await reload(to);
+  negative.clear(); autoNeg.delete(from);
+  save();
+  await flush();
+  return { snap };
+}
+
+// puts the saved game data back. A deleted account is re-created in full (login included);
+// an existing account keeps its current login and role.
+async function restoreSnapshot(id) {
+  if (!initialised) throw new Error('Restore can only run inside the bot.');
+  await connect();
+  const s = await snapCol().findOne({ _id: new mongoose.Types.ObjectId(String(id)) });
+  if (!s) throw new Error('Snapshot not found.');
+  await flush();
+  const sides = [s.from, s.to].filter(Boolean);
+
+  // check everything before changing anything
+  const current = new Map();
+  for (const side of sides) {
+    const now = await User.collection.findOne({ phone: side.phone });
+    current.set(side.phone, now);
+    if (now) continue;
+    const or = ['jid', 'lid'].filter(k => side.user[k]).map(k => ({ [k]: side.user[k] }));
+    const clash = or.length && await User.collection.findOne({ $or: or });
+    if (clash) throw new Error(`Cannot re-create +${side.phone}: its WhatsApp is now linked to +${clash.phone}.`);
+  }
+  // safety copy of the current state, so a restore can be undone too
+  for (const doc of current.values()) if (doc) await writeSnapshot('before-restore', null, await capture(doc), '');
+
+  for (const side of sides) {
+    const now = current.get(side.phone);
+    evict(side.phone);
+    if (now) {
+      const set = {}, unset = {};
+      for (const k of GAME_FIELDS) { if (side.user[k] !== undefined) set[k] = side.user[k]; else unset[k] = ''; }
+      const update = {};
+      if (Object.keys(set).length) update.$set = set;
+      if (Object.keys(unset).length) update.$unset = unset;
+      await User.collection.updateOne({ _id: now._id }, update);
+    } else {
+      const doc = { ...side.user };
+      for (const k of ['jid', 'lid']) if (!doc[k]) delete doc[k];
+      await User.collection.insertOne(doc);
+    }
+    if (side.profile) await Profile.collection.replaceOne({ _id: side.phone }, { ...side.profile, updatedAt: Date.now() }, { upsert: true });
+    else await Profile.collection.deleteOne({ _id: side.phone });
+  }
+
+  if (s.from && s.cardIds?.length) await CreatorCard.collection.updateMany({ _id: { $in: s.cardIds } }, { $set: { phone: s.from.phone } });
+
+  // guild membership of the restored accounts only; other members are left alone
+  const phones = sides.map(x => x.phone);
+  for (const [key, g] of Object.entries(db.guilds)) {
+    const saved = sides.flatMap(x => x.guilds.filter(e => e.key === key).map(e => ({ ...e, phone: x.phone })));
+    if (!saved.length && !phones.some(p => inGuild(g, p))) continue;
+    if (Array.isArray(g.members)) g.members = uniq([...g.members.filter(m => !phones.includes(m)), ...saved.filter(e => e.member).map(e => e.phone)]);
+    const owner = saved.find(e => e.owner);
+    if (owner) g.owner = owner.phone;
+  }
+
+  for (const p of phones) { await reload(p); autoNeg.delete(p); }
+  negative.clear();
+  save();
+  await flush();
+  return phones;
+}
+
+// ── full database export (.backup) ───────────────────────────────────────────
+// gzipped file, one JSON line per record: {"c":"<collection>","d":<Extended JSON doc>}
+// Skipped: short-lived codes/tokens and WhatsApp session data (anyone holding that could take over the bot).
+const SKIP_BACKUP = /^system\.|auth|session|creds|^bk_(link_codes|reset_codes|battle_tokens|backups)$/i;
+async function exportAll(by) {
+  await connect();
+  if (initialised) await flush();
+  const { EJSON } = mongoose.mongo.BSON;
+  const gz = require('zlib').createGzip(), chunks = [];
+  const done = new Promise((ok, fail) => { gz.on('data', d => chunks.push(d)); gz.on('end', ok); gz.on('error', fail); });
+  let docs = 0;
+  const names = (await mongoose.connection.db.listCollections({}, { nameOnly: true }).toArray()).map(x => x.name);
+  for (const name of names.filter(n => !SKIP_BACKUP.test(n)).sort()) {
+    for await (const d of mongoose.connection.collection(name).find({})) {
+      if (!gz.write(`{"c":${JSON.stringify(name)},"d":${EJSON.stringify(d, { relaxed: false })}}\n`)) await new Promise(r => gz.once('drain', r));
+      docs++;
+    }
+  }
+  gz.end();
+  await done;
+  const at = new Date();
+  return { buf: Buffer.concat(chunks), docs, at, by: by || '', name: `backup-${at.toISOString().slice(0, 19).replace(/[:T]/g, '-')}.jsonl.gz` };
+}
+async function logBackup({ buf, docs, at, by, name }) {
+  await connect();
+  await mongoose.connection.collection('bk_backups').insertOne({ name, docs, size: buf.length, at, by });
+}
+async function listBackups(limit = 5) {
+  await connect();
+  return mongoose.connection.collection('bk_backups').find({}).sort({ at: -1 }).limit(limit).toArray();
+}
+
+// ── import a .backup file (.importbackup) ────────────────────────────────────
+// Never deletes. apply=false only counts. overwrite=false only adds missing records.
+async function readBackup(buf) {
+  const { EJSON } = mongoose.mongo.BSON;
+  const text = require('zlib').gunzipSync(buf).toString('utf8');
+  const byCol = new Map();
+  let bad = 0;
+  for (const line of text.split('\n')) {
+    if (!line.trim()) continue;
+    try {
+      const r = JSON.parse(line);
+      if (!r.c || !r.d) throw new Error('bad line');
+      if (SKIP_BACKUP.test(r.c)) continue;
+      if (!byCol.has(r.c)) byCol.set(r.c, []);
+      byCol.get(r.c).push(EJSON.deserialize(r.d));
+    } catch { bad++; }
+  }
+  if (!byCol.size) throw new Error('That is not a .backup file, or it is empty.');
+  return { byCol, bad };
+}
+
+// refresh the bot's memory from Mongo (everything is fetched first, then swapped in one go)
+async function reloadCache() {
+  const users = await User.collection.find({ jid: { $type: 'string' } }).toArray();
+  const read = n => mongoose.connection.collection(n).find({}).toArray();
+  const groups = await read('bk_groups'), guilds = await read('bk_guilds'), meta = await read('bk_meta');
+  for (const m of [snapUsers, snapGroups, snapGuilds, snapMeta, jidMap, lidMap, checked, negative, autoNeg]) m.clear();
+  for (const k of Object.keys(db.users)) delete db.users[k];
+  for (const d of users) loadDoc(d);
+  for (const [docs, target, snap] of [[groups, db.groups, snapGroups], [guilds, db.guilds, snapGuilds]]) {
+    for (const k of Object.keys(target)) delete target[k];
+    for (const d of docs) { target[d._id] = d.data; snap.set(d._id, JSON.stringify(d.data)); }
+  }
+  for (const d of meta) {
+    if (d._id === 'world' || d._id === 'lottery') { db[d._id] = d.data; snapMeta.set(d._id, JSON.stringify(d.data)); }
+  }
+}
+
+async function importBackup(buf, { apply = false, overwrite = false } = {}) {
+  if (!initialised) throw new Error('Import can only run inside the bot.');
+  if (importing) throw new Error('An import is already running.');
+  await connect();
+  const { byCol, bad } = await readBackup(buf);
+  const rows = [];
+
+  if (!apply) {
+    for (const [name, docs] of byCol) {
+      const col = mongoose.connection.collection(name);
+      let present = 0;
+      for (let i = 0; i < docs.length; i += 1000) present += await col.countDocuments({ _id: { $in: docs.slice(i, i + 1000).map(d => d._id) } });
+      rows.push({ name, total: docs.length, present, missing: docs.length - present });
+    }
+    return { rows, bad };
+  }
+
+  await flush();
+  importing = true;
+  try {
+    if (flushing) await flushing;
+    for (const [name, docs] of byCol) {
+      const col = mongoose.connection.collection(name);
+      const row = { name, added: 0, replaced: 0, failed: 0 };
+      for (let i = 0; i < docs.length; i += 500) {
+        const ops = docs.slice(i, i + 500).map(d => overwrite
+          ? { replaceOne: { filter: { _id: d._id }, replacement: d, upsert: true } }
+          : { updateOne: { filter: { _id: d._id }, update: { $setOnInsert: d }, upsert: true } });
+        try {
+          const r = await col.bulkWrite(ops, { ordered: false });
+          row.added += r.upsertedCount || 0;
+          row.replaced += r.modifiedCount || 0;
+        } catch (e) {
+          // e.g. a phone/jid that now belongs to a different record; the rest still go in
+          const r = e.result || {};
+          row.added += r.upsertedCount || 0;
+          row.replaced += r.modifiedCount || 0;
+          row.failed += [].concat(e.writeErrors || []).length || ops.length;
+          console.error('import ' + name + ':', e.message);
+        }
+      }
+      rows.push(row);
+    }
+  } finally {
+    // reload even if something failed half way, otherwise old memory would be saved over the imported data
+    try { await reloadCache(); } finally { importing = false; }
+  }
+  return { rows, bad };
+}
+
+// ── staff tools: .linkid / .unlinkid, .wipe, .reload (run from the BOT) ──────
+// set (or with lid = null, remove) the WhatsApp LID alias of an account
+async function setLid(rawPhone, rawLid) {
+  if (!initialised) throw new Error('This can only run inside the bot.');
+  await connect();
+  const phone = num(rawPhone);
+  const doc = await readAccount(phone);
+  await flush();
+  const old = doc.lid ? num(doc.lid) : null;
+  if (rawLid) {
+    const lid = num(rawLid) + '@lid';
+    const clash = await User.collection.findOne({ lid, phone: { $ne: phone } });
+    if (clash) throw new Error(`That LID already belongs to +${clash.phone}. Run .unlinkid ${clash.phone} first.`);
+    await User.collection.updateOne({ _id: doc._id }, { $set: { lid } });
+  } else {
+    await User.collection.updateOne({ _id: doc._id }, { $unset: { lid: '' } });
+  }
+  if (old) lidMap.delete(old);
+  const u = db.users[phone];
+  if (u) { u.lid = rawLid ? num(rawLid) + '@lid' : null; if (u.lid) index(phone, null, u.lid); checked.set(phone, Date.now()); }
+  negative.clear();
+  return { old: old ? old + '@lid' : null };
+}
+
+// reset an account's game data to a fresh start (login, name and join date kept). A snapshot is saved first.
+async function resetGame(rawPhone, by) {
+  if (!initialised) throw new Error('This can only run inside the bot.');
+  await connect();
+  const phone = num(rawPhone);
+  await flush();
+  const doc = await readAccount(phone);
+  const snap = await writeSnapshot('snapshot', null, await capture(doc), by, { note: 'before .wipe' });
+  const old = doc.bk || {};
+  const bk = Object.assign(newUser(), { name: old.name || doc.name || 'Hunter', created: old.created || Date.now() });
+  await User.collection.updateOne({ _id: doc._id }, { $set: { bk, wallet: bk.wallet, bank: bk.bank, xp: bk.xp, level: bk.level } });
+  for (const g of Object.values(db.guilds)) if (Array.isArray(g.members)) g.members = g.members.filter(m => m !== phone);
+  await reload(phone);
+  save();
+  await flush();
+  return { snap };
+}
+
+// save everything, then reload the bot's memory from the database
+async function reloadAll() {
+  if (!initialised) throw new Error('This can only run inside the bot.');
+  await flush();
+  if (flushing) await flushing;
+  importing = true;   // nothing may save while memory is swapped
+  try { await reloadCache(); } finally { importing = false; }
+  return { users: Object.keys(db.users).length, groups: Object.keys(db.groups).length, guilds: Object.keys(db.guilds).length };
+}
+
 module.exports = {
   db, user, group, save, flush, num, init, connect,
-  NotRegistered, resolve, peek, createLinkCode, createBattleToken, verifyBattleToken, createReset, getResetCodeFor, resetPassword, linkWithCode, autoLink, unlinkWeb, wipeUser, linkJid, mergeBk,
+  NotRegistered, resolve, peek, createLinkCode, createBattleToken, verifyBattleToken, createGameCode, exchangeGameCode, verifyGameToken, revokeGameToken, createReset, getResetCodeFor, resetPassword, linkWithCode, autoLink, unlinkWeb, wipeUser, linkJid, mergeBk,
   getUser, createUser, updateUser, recordUserIp,
   cleanPhone, toJid, User, LinkOtp,
   addCreatorCard, getTopCreators,
+  exportAll, logBackup, listBackups, importBackup,
+  snapshotUser, listSnapshots, restoreSnapshot, transferUser,
+  setLid, resetGame, reloadAll, reload,
   Profile, getProfileMeta, getProfileImage, setProfileImage, setProfileFrame, getProfileForCard, getProfilesChangedSince,
 };

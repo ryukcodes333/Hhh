@@ -208,6 +208,65 @@ app.post('/api/link-code', requireSession, async (req, res) => {
   }
 });
 
+// ── Eggbound (the game) login ─────────────────────────────────────────────────────────────────────────────────
+// 1. the signed-in website user taps "Get my game code"  -> POST /api/game/code   (cookie session) -> { code: "EGG-XXXX-XXXX" }
+// 2. the game sends the code                              -> POST /api/game/login  { code }          -> { token, user }
+// 3. later the game calls GET /api/game/me or POST /api/game/logout with  Authorization: Bearer <token>
+// The game never sees a password and never touches the database.
+const gameFails = new Map();   // ip -> { n, reset }  (wrong codes only)
+const gameBlocked = ip => { const r = gameFails.get(ip); return !!r && r.reset > Date.now() && r.n >= 10; };
+const gameFail = ip => {
+  const now = Date.now(); let r = gameFails.get(ip);
+  if (!r || r.reset < now) r = { n: 0, reset: now + 10 * 60 * 1000 };
+  r.n++; gameFails.set(ip, r);
+  if (gameFails.size > 5000) gameFails.clear();
+};
+const gameUser = user => ({
+  phone: user.phone,
+  name: String(user.name || 'Player'),
+  role: String(user.role || 'member').toLowerCase(),
+  eggs: Math.max(0, Math.floor(Number(user.eggs) || 0)),
+});
+const bearer = req => { const m = /^Bearer ([a-f0-9]{48})$/.exec(String(req.headers.authorization || '')); return m ? m[1] : null; };
+async function requireGameToken(req, res, next) {
+  try {
+    const token = bearer(req);
+    const phone = token ? await db.verifyGameToken(token) : null;
+    if (!phone) return res.status(401).json({ error: 'Your game login expired. Sign in again.' });
+    const user = await db.getUser(phone);
+    if (!user || user.banned) return res.status(401).json({ error: 'This account cannot play right now.' });
+    req.gameToken = token; req.gameUser = user;
+    next();
+  } catch (error) { console.error('[portal game auth]', error.message); res.status(500).json({ error: 'Could not check your login.' }); }
+}
+app.post('/api/game/code', requireSession, async (req, res) => {
+  try {
+    const user = await db.getUser(req.sessionUser.phone);
+    if (!user) { clearSession(res); return res.status(401).json({ error: 'Account not found. Please sign in again.' }); }
+    if (user.banned) return res.status(403).json({ error: 'This account is currently restricted.' });
+    const { code, expiresAt } = await db.createGameCode(user.phone);
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ code, expiresAt, name: user.name });
+  } catch (error) { console.error('[portal game code]', error.message); res.status(500).json({ error: 'Could not create a game code right now.' }); }
+});
+app.post('/api/game/login', async (req, res) => {
+  try {
+    res.setHeader('Cache-Control', 'no-store');
+    const ip = clientIp(req);
+    if (gameBlocked(ip)) return res.status(429).json({ error: 'Too many wrong codes. Wait a few minutes and try again.' });
+    const out = await db.exchangeGameCode(req.body && req.body.code);
+    if (!out) { gameFail(ip); return res.status(400).json({ error: 'That code is wrong or expired. Get a new one from the website.' }); }
+    const user = await db.getUser(out.phone);
+    if (!user || user.banned) { await db.revokeGameToken(out.token); return res.status(403).json({ error: 'This account cannot play right now.' }); }
+    res.json({ token: out.token, user: gameUser(user) });
+  } catch (error) { console.error('[portal game login]', error.message); res.status(500).json({ error: 'Could not sign you in right now.' }); }
+});
+app.get('/api/game/me', requireGameToken, (req, res) => { res.setHeader('Cache-Control', 'no-store'); res.json({ user: gameUser(req.gameUser) }); });
+app.post('/api/game/logout', requireGameToken, async (req, res) => {
+  try { await db.revokeGameToken(req.gameToken); res.json({ ok: true }); }
+  catch (error) { console.error('[portal game logout]', error.message); res.status(500).json({ error: 'Could not sign you out.' }); }
+});
+
 // Battle rooms run inside the bot. If BOT_URL is set, forward /bapi/* to it (so the website and bot share one origin).
 if (process.env.BOT_URL) {
   app.use('/bapi', express.raw({ type: '*/*', limit: '4kb' }), async (req, res) => {
@@ -267,6 +326,7 @@ app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] })
 app.get('/dashboard', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'dashboard.html')));
 app.get('/guilds', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'guilds.html')));
 app.get('/poke-battle', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'poke-battle.html')));
+app.get('/eggbound', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'eggbound.html')));
 app.get('/signup', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 app.get('/login', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 app.get('/', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));

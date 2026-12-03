@@ -1,0 +1,7 @@
+db.js               -> replace portal/db.js AND the bot's lib/db.js (they must stay identical)
+server.js           -> replace portal/server.js
+public/index.html   -> replace portal/public/index.html (only change: after login it can return to /eggbound)
+public/eggbound.html-> NEW, put in portal/public/
+
+Game: set SITE_URL and API_BASE in eggbound/scripts/consts.gd.
+API_BASE must be the address where /api/game/* answers (your site if /api is proxied to Render, otherwise your Render URL).

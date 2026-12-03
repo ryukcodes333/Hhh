@@ -399,6 +399,8 @@ app.get('/', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'index.h
 app.get('/health', (_req, res) => res.json({ ok: true, service: 'black-knights-portal' }));
 
 if (require.main === module) {
-  app.listen(PORT, () => console.log(`[portal] listening on port ${PORT}`));
+  const server = app.listen(PORT, () => console.log(`[portal] listening on port ${PORT}`));
+  try { require('./relay').attach(server, db); }   // Eggbound room relay (needs `npm i ws`; the portal runs fine without it)
+  catch (e) { console.error('[relay] not started:', e.message); }
 }
 module.exports = app;

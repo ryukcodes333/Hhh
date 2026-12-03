@@ -1,6 +1,9 @@
-db.js               -> replace portal/db.js AND the bot's lib/db.js (they must stay identical)
-server.js           -> replace portal/server.js   (Render portal API: new routes /api/game/ticket, /verify, /match)
-public/index.html   -> already in your site from last time (no change this time)
-public/eggbound.html-> already in your site from last time (no change this time)
+db.js               -> replace portal/db.js AND the bot's lib/db.js (they must stay identical)  [unchanged this time]
+server.js           -> replace portal/server.js   (now starts the relay after listen)
+relay.js            -> NEW: put it next to server.js in portal/
+package.json        -> add  "ws": "^8.18.0"  to dependencies of the PORTAL (or run: npm i ws)
+public/*            -> unchanged
 
-After replacing db.js + server.js: redeploy Render. Then replace the game folder with eggbound/.
+Then: redeploy Render, open https://<your-service>.onrender.com/health (should say ok), and in the Render logs look for
+  [relay] ready on /relay
+Put the same Render address in eggbound/scripts/consts.gd -> RELAY_URL = "wss://<your-service>.onrender.com/relay"

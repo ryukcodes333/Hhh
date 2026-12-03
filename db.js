@@ -161,6 +161,24 @@ async function revokeGameToken(token) {
   await connect();
   await GameToken.deleteOne({ hash: sha(token) });
 }
+
+// Eggbound match results: each match id can be credited exactly once (the insert is the claim, like the code exchange above).
+// eggs is a top-level number on the user document, changed only with an atomic $inc so the bot's saves never touch it.
+async function creditGameMatch(matchId, owner, credits) {
+  await connect();
+  try { await mongoose.connection.collection('bk_game_matches').insertOne({ _id: String(matchId), owner: num(owner), at: new Date(), credits }); }
+  catch (e) { if (e && e.code === 11000) return null; throw e; }   // null = this match was already credited
+  const out = [];
+  for (const c of credits) {
+    const phone = num(c.phone), n = Math.floor(Number(c.eggs) || 0);
+    if (!phone || n <= 0) continue;
+    const r = await User.collection.updateOne({ phone }, { $inc: { eggs: n } });
+    if (!r.matchedCount) continue;
+    const u = await User.collection.findOne({ phone }, { projection: { eggs: 1 } });
+    out.push({ phone, added: n, eggs: Math.max(0, Math.floor(Number(u && u.eggs) || 0)) });
+  }
+  return out;
+}
 // </GAME-AUTH>
 
 // ── forgot password: the website makes a code and keeps it; the player reads it in WhatsApp with .otp ──
@@ -1030,7 +1048,7 @@ async function reloadAll() {
 
 module.exports = {
   db, user, group, save, flush, num, init, connect,
-  NotRegistered, resolve, peek, createLinkCode, createBattleToken, verifyBattleToken, createGameCode, exchangeGameCode, verifyGameToken, revokeGameToken, createReset, getResetCodeFor, resetPassword, linkWithCode, autoLink, unlinkWeb, wipeUser, linkJid, mergeBk,
+  NotRegistered, resolve, peek, createLinkCode, createBattleToken, verifyBattleToken, createGameCode, exchangeGameCode, verifyGameToken, revokeGameToken, creditGameMatch, createReset, getResetCodeFor, resetPassword, linkWithCode, autoLink, unlinkWeb, wipeUser, linkJid, mergeBk,
   getUser, createUser, updateUser, recordUserIp,
   cleanPhone, toJid, User, LinkOtp,
   addCreatorCard, getTopCreators,

@@ -267,6 +267,72 @@ app.post('/api/game/logout', requireGameToken, async (req, res) => {
   catch (error) { console.error('[portal game logout]', error.message); res.status(500).json({ error: 'Could not sign you out.' }); }
 });
 
+// ── Eggbound online play ──────────────────────────────────────────────────────────────────────────────────────
+// Joining a room: the player asks for a short one-time ticket (/api/game/ticket), sends it to the room host, and the host
+// (an owner account) trades it for the player's name with /api/game/verify. The player's game token never leaves their device.
+// After a match the host posts the banked eggs to /api/game/match. Only an owner's token is accepted there, only for players
+// that host verified, once per match id, and with a cap per player.
+const GAME_TICKET_TTL = 2 * 60 * 1000, GAME_VERIFIED_TTL = 6 * 3600 * 1000;
+const GAME_EGG_CAP = 60, GAME_MATCH_TOTAL_CAP = 600;
+const gameTickets = new Map();     // ticket -> { phone, exp }
+const gameVerified = new Map();    // owner phone -> Map(player phone -> time verified)
+const isOwner = user => String(user.role || '').toLowerCase() === 'owner';
+function requireGameOwner(req, res, next) {
+  if (!isOwner(req.gameUser)) return res.status(403).json({ error: 'Only the owner can host Eggbound rooms.' });
+  next();
+}
+app.post('/api/game/ticket', requireGameToken, (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const now = Date.now();
+  for (const [t, r] of gameTickets) if (r.exp < now || r.phone === req.gameUser.phone) gameTickets.delete(t);   // one live ticket per player
+  if (gameTickets.size > 5000) gameTickets.clear();
+  const ticket = crypto.randomBytes(12).toString('hex');
+  gameTickets.set(ticket, { phone: req.gameUser.phone, exp: now + GAME_TICKET_TTL });
+  res.json({ ticket });
+});
+app.post('/api/game/verify', requireGameToken, requireGameOwner, async (req, res) => {
+  try {
+    res.setHeader('Cache-Control', 'no-store');
+    const ticket = String((req.body && req.body.ticket) || '');
+    const rec = /^[a-f0-9]{24}$/.test(ticket) ? gameTickets.get(ticket) : null;
+    if (rec) gameTickets.delete(ticket);                       // single use
+    if (!rec || rec.exp < Date.now()) return res.status(400).json({ error: 'That join ticket is wrong or expired.' });
+    const user = await db.getUser(rec.phone);
+    if (!user || user.banned) return res.status(403).json({ error: 'That account cannot play right now.' });
+    const owner = req.gameUser.phone, now = Date.now();
+    let mine = gameVerified.get(owner);
+    if (!mine) { mine = new Map(); gameVerified.set(owner, mine); }
+    for (const [p, t] of mine) if (now - t > GAME_VERIFIED_TTL) mine.delete(p);
+    mine.set(user.phone, now);
+    res.json({ phone: user.phone, name: String(user.name || 'Player'), role: String(user.role || 'member').toLowerCase() });
+  } catch (error) { console.error('[portal game verify]', error.message); res.status(500).json({ error: 'Could not check that player.' }); }
+});
+app.post('/api/game/match', requireGameToken, requireGameOwner, async (req, res) => {
+  try {
+    res.setHeader('Cache-Control', 'no-store');
+    const body = req.body || {};
+    const matchId = String(body.matchId || '');
+    if (!/^[A-Za-z0-9_-]{8,48}$/.test(matchId)) return res.status(400).json({ error: 'Bad match id.' });
+    const list = Array.isArray(body.results) ? body.results.slice(0, 30) : [];
+    const owner = req.gameUser.phone, now = Date.now();
+    const mine = gameVerified.get(owner) || new Map();
+    const merged = new Map();
+    for (const r of list) {
+      const phone = db.num(r && r.phone);
+      const n = Math.max(0, Math.min(GAME_EGG_CAP, Math.floor(Number(r && r.eggs) || 0)));
+      if (!phone || !n) continue;
+      const t = mine.get(phone);
+      if (phone !== owner && (!t || now - t > GAME_VERIFIED_TTL)) continue;   // only players this host verified
+      merged.set(phone, Math.min(GAME_EGG_CAP, (merged.get(phone) || 0) + n));
+    }
+    let credits = [...merged].map(([phone, eggs]) => ({ phone, eggs }));
+    if (credits.reduce((a, c) => a + c.eggs, 0) > GAME_MATCH_TOTAL_CAP) return res.status(400).json({ error: 'Match total is too high.' });
+    const done = credits.length ? await db.creditGameMatch(matchId, owner, credits) : [];
+    if (done === null) return res.status(409).json({ error: 'That match was already counted.' });
+    res.json({ credited: done });
+  } catch (error) { console.error('[portal game match]', error.message); res.status(500).json({ error: 'Could not save the match eggs.' }); }
+});
+
 // Battle rooms run inside the bot. If BOT_URL is set, forward /bapi/* to it (so the website and bot share one origin).
 if (process.env.BOT_URL) {
   app.use('/bapi', express.raw({ type: '*/*', limit: '4kb' }), async (req, res) => {

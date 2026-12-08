@@ -1,4 +1,5 @@
 the_fantastic_four.png
+fairy_sprites_blue.png
 the_final_peel.png
 the_hexcore.png
 the_mark.png

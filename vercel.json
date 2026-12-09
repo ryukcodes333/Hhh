@@ -14,7 +14,7 @@
     },
     {
       "source": "/bapi/:path*",
-      "destination": "https://the-black-knights-3f6x.onrender.com/bapi/:path*"
+      "destination": "https://the-black-knights-pcju.onrender.com/bapi/:path*"
     },
     {
       "source": "/guilds",

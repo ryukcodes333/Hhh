@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#08090b">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<title>Leaderboard · Eden</title>
+<meta name="description" content="Eden's top players ranked by XP, coins, cards and pokemons.">
+<meta property="og:site_name" content="Eden"><meta property="og:title" content="Leaderboard · Eden"><meta property="og:description" content="Eden's top players ranked by XP, coins, cards and pokemons.">
+<style>
+:root{--mint:#22d3ee;--lime:#22d3ee;--lb-blue:#2f7bff;--lb-ice:#bdf3ff;--lb-gold:#ffd166;--lb-silver:#c9d6e2;--lb-bronze:#e29a62;--lb-card:#16191e;--lb-bg2:#121418;--lb-line:#262b33}
+body{background:radial-gradient(800px 320px at 50% -6%,rgba(34,211,238,.12),transparent 70%),#08090b}
+svg.i{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.125em}
+.lb-hero{padding:56px 0 8px;text-align:center}
+.lb-hero h1{margin:0;font-size:clamp(2.4rem,7vw,4.4rem);animation:lbpulse 3.2s ease-in-out infinite;
+  background:linear-gradient(90deg,var(--lb-ice),#22d3ee,var(--lb-blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lb-hero p{color:var(--muted);margin:8px 0 0}
+.lb-tabs{display:flex;gap:8px;overflow-x:auto;padding:6px;margin-top:26px;border:1px solid var(--lb-line);border-radius:16px;background:rgba(18,20,24,.85)}
+.lb-tab{flex:1;min-width:108px;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 10px;border:0;border-radius:11px;background:transparent;color:var(--muted);font:600 .95rem Poppins,system-ui,sans-serif;cursor:pointer;transition:.2s}
+.lb-tab:hover{color:#fff}.lb-tab:focus-visible{outline:2px solid #22d3ee;outline-offset:2px}
+.lb-tab svg{font-size:1.15rem;transition:transform .25s}.lb-tab:hover svg{transform:scale(1.2) rotate(-8deg)}
+.lb-tab.on{color:#00131f;background:linear-gradient(135deg,#22d3ee,var(--lb-blue));box-shadow:0 0 22px rgba(34,211,238,.45)}
+.lb-search{position:relative;margin:16px 0 6px}
+.lb-search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:1.1rem}
+.lb-search input{width:100%;padding:13px 14px 13px 42px;border-radius:14px;border:1px solid var(--lb-line);background:var(--lb-bg2);color:inherit;font:inherit;outline:none}
+.lb-search input:focus{border-color:#22d3ee;box-shadow:0 0 0 3px rgba(34,211,238,.18)}
+.lb-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:.8rem;margin:6px 2px 0}
+.lb-podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:12px;align-items:end;margin:24px 0 20px}
+.lb-pod{position:relative;text-align:center;padding:18px 10px 16px;border-radius:20px;border:1px solid var(--lb-line);background:linear-gradient(180deg,#1b1e24,#101215);cursor:pointer;animation:lbrise .6s cubic-bezier(.2,.8,.2,1) both}
+.lb-pod.r1{padding-top:26px;border-color:var(--lb-gold);box-shadow:0 0 34px rgba(255,209,102,.22)}
+.lb-pod.r2{border-color:var(--lb-silver)}.lb-pod.r3{border-color:var(--lb-bronze)}
+.lb-pod:focus-visible,.lb-row:focus-visible{outline:2px solid #22d3ee;outline-offset:2px}
+.lb-crown{font-size:1.7rem;display:block;margin:0 auto 6px}
+.r1 .lb-crown{color:var(--lb-gold);animation:lbfloat 2.4s ease-in-out infinite}.r2 .lb-crown{color:var(--lb-silver)}.r3 .lb-crown{color:var(--lb-bronze)}
+.lb-av{width:62px;height:62px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;font-weight:800;font-size:1.5rem;color:#22d3ee;
+  background:linear-gradient(135deg,#22d3ee,var(--lb-blue));box-shadow:0 0 0 3px #08090b,0 0 0 5px currentColor}
+.lb-av span{color:#00131f}
+.r1 .lb-av{width:76px;height:76px;font-size:1.85rem;color:var(--lb-gold)}.r2 .lb-av{color:var(--lb-silver)}.r3 .lb-av{color:var(--lb-bronze)}
+.lb-pod b{display:block;font-size:1.05rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
+.lb-val{margin-top:6px;font-size:1.2rem;font-weight:800;color:#22d3ee;display:flex;justify-content:center;align-items:center;gap:6px}
+.lb-list{display:grid;gap:8px}
+.lb-row{display:grid;grid-template-columns:44px 42px 1fr auto;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;border:1px solid var(--lb-line);background:rgba(22,25,30,.9);position:relative;overflow:hidden;cursor:pointer;
+  animation:lbslide .45s ease both;transition:transform .2s,border-color .2s,background .2s}
+.lb-row:hover{border-color:#22d3ee;background:rgba(34,211,238,.06);transform:translateX(5px)}
+.lb-row.me{border-color:rgba(47,123,255,.7)}
+.lb-rk{font-weight:800;color:var(--muted);font-size:1.1rem;text-align:center}
+.lb-row .lb-av{width:40px;height:40px;font-size:1.05rem;margin:0;box-shadow:none}
+.lb-nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-nm small{display:block;color:var(--muted);font-weight:400;font-size:.75rem}
+.lb-you{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--lb-blue);color:#fff;font-size:.65rem;font-weight:700;vertical-align:middle}
+.lb-sc{font-weight:800;color:var(--lb-ice);display:flex;align-items:center;gap:6px;font-size:1.05rem}.lb-sc svg{color:#22d3ee}
+.lb-bar{position:absolute;left:0;bottom:0;height:3px;background:linear-gradient(90deg,#22d3ee,var(--lb-blue));box-shadow:0 0 10px #22d3ee;transform-origin:left;animation:lbgrow .9s .3s cubic-bezier(.2,.8,.2,1) both}
+.lb-skel{height:64px;border-radius:16px;background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(255,255,255,.1),rgba(255,255,255,.04));background-size:200% 100%;animation:lbsk 1.4s linear infinite}
+.lb-empty{padding:46px 24px;text-align:center;border-radius:24px;border:1px dashed rgba(255,255,255,.25);background:var(--panel)}
+.lb-empty h3{margin:0 0 8px;font-size:1.3rem}.lb-empty p{color:var(--muted);margin:0 0 18px}
+.noanim .lb-pod,.noanim .lb-row,.noanim .lb-bar{animation:none!important}
+.lb-modal{position:fixed;inset:0;display:none;place-items:center;padding:16px;background:rgba(2,4,8,.78);backdrop-filter:blur(6px);z-index:100}
+.lb-modal.open{display:grid}
+.lb-sheet{position:relative;width:100%;max-width:480px;max-height:90vh;overflow:auto;border-radius:22px;border:1px solid #22d3ee;background:linear-gradient(180deg,#1b1e24,#0e1013);padding:26px 20px 22px;box-shadow:0 0 40px rgba(34,211,238,.25);animation:lbrise .35s cubic-bezier(.2,.8,.2,1) both}
+.lb-x{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:10px;border:1px solid var(--lb-line);background:var(--lb-bg2);color:inherit;cursor:pointer;font-size:1.1rem;display:grid;place-items:center}
+.lb-x:hover{border-color:#22d3ee;color:#22d3ee}.lb-x:focus-visible{outline:2px solid #22d3ee}
+.lb-ph{text-align:center}
+.lb-ph .lb-av{width:84px;height:84px;font-size:2.1rem}
+.lb-ph h2{margin:0;font-size:1.6rem;overflow-wrap:anywhere}
+.lb-ph p{margin:4px 0 0;color:var(--muted)}
+.lb-badge{display:inline-block;margin:10px 4px 0;padding:3px 12px;border-radius:999px;border:1px solid #22d3ee;color:#22d3ee;font-size:.75rem;font-weight:700}
+.lb-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 8px}
+.lb-tile{display:grid;gap:2px;padding:14px;border-radius:14px;border:1px solid var(--lb-line);background:var(--lb-card)}
+.lb-tile svg{color:#22d3ee;font-size:1.3rem;margin-bottom:4px}
+.lb-tile b{font-size:1.25rem;color:var(--lb-ice)}.lb-tile span{color:var(--muted);font-size:.8rem}
+.lb-tile em{font-style:normal;color:#22d3ee;font-weight:600;font-size:.8rem}
+.lb-tile.top{border-color:var(--lb-gold)}.lb-tile.top em{color:var(--lb-gold)}
+.lb-info{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--lb-line);border-radius:12px;background:var(--lb-card);margin-top:8px;font-size:.9rem}
+.lb-info span{color:var(--muted)}
+@keyframes lbrise{from{opacity:0;transform:translateY(28px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes lbslide{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+@keyframes lbgrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes lbfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes lbpulse{0%,100%{filter:drop-shadow(0 0 12px rgba(34,211,238,.35))}50%{filter:drop-shadow(0 0 26px rgba(34,211,238,.8))}}
+@keyframes lbsk{to{background-position:-200% 0}}
+@media(max-width:560px){.lb-podium{gap:8px}.lb-pod{padding:14px 6px}.lb-av{width:50px;height:50px;font-size:1.2rem}.r1 .lb-av{width:60px;height:60px}.lb-val{font-size:.95rem}.lb-row{grid-template-columns:34px 38px 1fr auto;gap:8px;padding:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol>
+  <symbol id="coins" viewBox="0 0 24 24"><circle cx="8" cy="8" r="6"/><path d="M18.1 10.4A6 6 0 1 1 10.4 18.1"/><path d="M7 6h1v4"/><path d="m16.7 13.9.7.7-2.8 2.8"/></symbol>
+  <symbol id="cards" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="16" rx="2"/><path d="M8 6V4.5A1.5 1.5 0 0 1 9.5 3h9A1.5 1.5 0 0 1 20 4.5v13a1.5 1.5 0 0 1-1.5 1.5H16"/><path d="m9.5 14 1.5-3 1.5 3-1.5 3z"/></symbol>
+  <symbol id="ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h6.5"/><path d="M15.5 12H22"/><circle cx="12" cy="12" r="3.5"/></symbol>
+  <symbol id="crown" viewBox="0 0 24 24"><path d="m2 7 5 5 5-8 5 8 5-5-2 13H4z"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="swords" viewBox="0 0 24 24"><path d="m14.5 17.5 6 3.5 .5-.5-3.5-6"/><path d="M13 19 3 9V3h6l10 10"/><path d="m9.5 17.5-6 3.5-.5-.5 3.5-6"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+</svg>
+
+<header class="site-header"><div class="wrap nav">
+  <a class="brand" href="/" aria-label="Eden home"><img class="brand-logo" src="/assets/eden-logo.png" alt="Eden" width="640" height="214"></a>
+  <nav class="links" aria-label="Main">
+    <a href="/">Home</a>
+    <a href="/pokemon/">Pokédex</a>
+    <a href="/poke-battle">Battle Arena</a>
+    <a href="/guilds" data-authonly hidden>Guilds</a>
+    <a href="/leaderboard" class="on" data-authonly hidden>Leaderboard</a>
+    <a href="/#community">Community</a>
+  </nav>
+  <div class="nav-actions">
+    <a class="btn sm keep" id="loginLink" href="/login">Log in</a>
+    <a class="btn sm primary" id="signupLink" href="/signup">Sign up</a>
+    <a class="profile-btn keep" id="profileBtn" href="/dashboard" hidden><i id="profileInitial">B</i><span class="t">Profile</span></a>
+  </div>
+  <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><span></span></button>
+</div></header>
+<div class="drawer" id="drawer">
+  <a href="/">Home</a><a href="/pokemon/">Pokédex</a><a href="/poke-battle">Battle Arena</a><a href="/guilds" data-authonly hidden>Guilds</a><a href="/leaderboard" data-authonly hidden>Leaderboard</a><a href="/#community">Community</a>
+  <div id="drawerGuest"><a class="btn" href="/login">Log in</a><a class="btn primary" href="/signup">Create account</a></div>
+  <a class="btn primary" id="drawerProfile" href="/dashboard" hidden>Open my profile</a>
+</div>
+
+<main class="wrap" id="lbMain">
+  <section class="lb-hero">
+    <h1>Leaderboard</h1>
+    <p>Eden's top players. Tap a player to see their profile.</p>
+    <div class="lb-tabs" role="tablist" id="tabs" aria-label="Leaderboard type"></div>
+    <div class="lb-search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#search"/></svg>
+      <input id="q" type="search" placeholder="Search a player" aria-label="Search a player" autocomplete="off">
+    </div>
+    <div class="lb-meta"><span id="count">Loading…</span><span>Updates about once a minute</span></div>
+  </section>
+  <div id="podium" class="lb-podium" hidden></div>
+  <div id="list" class="lb-list" aria-live="polite"><div class="lb-skel"></div><div class="lb-skel"></div><div class="lb-skel"></div><div class="lb-skel"></div></div>
+  <div style="height:80px"></div>
+</main>
+<footer><div class="wrap" style="padding:26px 0;font-size:.85rem">Eden · Unofficial fan project · <a href="/" style="color:var(--mint)">Back to the main site</a></div></footer>
+
+<div class="lb-modal" id="modal"><div class="lb-sheet" role="dialog" aria-modal="true" aria-label="Player profile">
+  <button class="lb-x" id="mx" type="button" aria-label="Close profile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#close"/></svg></button>
+  <div id="pbody"></div>
+</div></div>
+
+<script src="/nav.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('en-US');
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#${n}"/></svg>`;
+const CATS={xp:{label:'XP',icon:'zap'},coins:{label:'Coins',icon:'coins'},cards:{label:'Cards',icon:'cards'},pokemon:{label:'Pokemons',icon:'ball'}};
+const ROLES={owner:'Owner',guardian:'Guardian',mod:'Mod'};
+const SKEL='<div class="lb-skel"></div><div class="lb-skel"></div><div class="lb-skel"></div><div class="lb-skel"></div>';
+let boards=null,me='',cur='xp',lastFocus=null;
+const main=$('lbMain');
+const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+function tabs(){
+  $('tabs').innerHTML=Object.keys(CATS).map(k=>`<button class="lb-tab${k===cur?' on':''}" role="tab" aria-selected="${k===cur}" data-k="${k}" type="button">${ic(CATS[k].icon)}${CATS[k].label}</button>`).join('');
+}
+function countUp(){
+  if(main.classList.contains('noanim')||reduced())return;
+  document.querySelectorAll('[data-n]').forEach(el=>{
+    const t=+el.getAttribute('data-n');let s=null;
+    const step=ts=>{if(s===null)s=ts;const p=Math.min((ts-s)/900,1);el.textContent=fmt(Math.round(t*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(step);};
+    requestAnimationFrame(step);
+  });
+}
+function num(v){return `<span data-n="${Number(v)||0}">${fmt(v)}</span>`;}
+function render(){
+  const pod=$('podium'),list=$('list');
+  if(!boards){return;}
+  const all=boards[cur]||[];
+  const q=$('q').value.trim().toLowerCase();
+  const c=CATS[cur];
+  const ranked=all.map((p,i)=>Object.assign({rank:i+1},p));
+  const shown=q?ranked.filter(p=>p.name.toLowerCase().includes(q)):ranked;
+  $('count').textContent=all.length?`${shown.length} of ${all.length} player${all.length===1?'':'s'}`:'No players yet';
+  if(!all.length){pod.hidden=true;list.innerHTML='<div class="lb-empty"><h3>No one on this board yet</h3><p>Play the bot on WhatsApp and you will show up here.</p></div>';return;}
+  if(!shown.length){pod.hidden=true;list.innerHTML='<div class="lb-empty"><h3>Nothing found</h3><p>No player matches that search. Only the top 100 are listed.</p></div>';return;}
+  const showPod=!q&&shown.length>=3;
+  pod.hidden=!showPod;
+  let rest=shown;
+  if(showPod){
+    const t=shown.slice(0,3);
+    pod.innerHTML=[t[1],t[0],t[2]].map(p=>`<div class="lb-pod r${p.rank}" data-id="${esc(p.id)}" tabindex="0" role="button" aria-label="Open ${esc(p.name)}'s profile" style="animation-delay:${p.rank*0.12}s">${ic('crown').replace('class="i"','class="i lb-crown"')}<div class="lb-av"><span>${esc(p.name.charAt(0).toUpperCase())}</span></div><b>${esc(p.name)}</b><div class="lb-val">${ic(c.icon)}${num(p.value)}</div></div>`).join('');
+    rest=shown.slice(3);
+  }
+  const max=all[0].value||1;
+  list.innerHTML=rest.map((p,i)=>`<div class="lb-row${p.id===me?' me':''}" data-id="${esc(p.id)}" tabindex="0" role="button" aria-label="Open ${esc(p.name)}'s profile" style="animation-delay:${i*0.05}s"><div class="lb-rk">#${p.rank}</div><div class="lb-av"><span>${esc(p.name.charAt(0).toUpperCase())}</span></div><div class="lb-nm">${esc(p.name)}${p.id===me?'<span class="lb-you">You</span>':''}<small>Level ${fmt(p.level)}${p.title?' - '+esc(p.title):''}</small></div><div class="lb-sc">${ic(c.icon)}${num(p.value)}</div><div class="lb-bar" style="width:${Math.max(4,Math.round(p.value/max*100))}%"></div></div>`).join('');
+  countUp();
+}
+function gate(){
+  $('podium').hidden=true;$('count').textContent='Members only';
+  $('list').innerHTML='<div class="lb-empty"><h3>Log in to see the leaderboard</h3><p>The leaderboard is for signed-in members.</p><a class="btn primary" href="/login">Log in</a> <a class="btn" href="/signup">Create account</a></div>';
+}
+async function load(){
+  $('count').textContent='Loading…';$('podium').hidden=true;$('list').innerHTML=SKEL;
+  try{
+    const r=await fetch('/api/leaderboard',{headers:{Accept:'application/json'}});
+    if(r.status===401){gate();return;}
+    if(!r.ok)throw new Error('http '+r.status);
+    const d=await r.json();
+    boards=d.boards||{};me=d.me||'';
+    render();
+  }catch(e){
+    $('podium').hidden=true;$('count').textContent='Could not load';
+    $('list').innerHTML='<div class="lb-empty"><h3>Could not load the leaderboard</h3><p>Check your connection and try again.</p><button class="btn primary" id="retry" type="button">Try again</button></div>';
+    $('retry').addEventListener('click',load);
+  }
+}
+async function openProfile(id){
+  lastFocus=document.activeElement;
+  $('pbody').innerHTML='<div class="lb-skel" style="height:220px;margin-top:24px"></div>';
+  $('modal').classList.add('open');document.body.style.overflow='hidden';$('mx').focus();
+  try{
+    const r=await fetch('/api/leaderboard/player/'+encodeURIComponent(id),{headers:{Accept:'application/json'}});
+    if(!r.ok)throw new Error('http '+r.status);
+    const p=(await r.json()).player;
+    const tile=k=>{const rk=p.ranks[k];return `<div class="lb-tile${rk<=3?' top':''}">${ic(CATS[k].icon)}<b>${fmt(p[k])}</b><span>${CATS[k].label}</span><em>#${fmt(rk)} of ${fmt(p.total)}</em></div>`;};
+    $('pbody').innerHTML=
+      `<div class="lb-ph"><div class="lb-av"><span>${esc(p.name.charAt(0).toUpperCase())}</span></div><h2>${esc(p.name)}${p.id===me?'<span class="lb-you">You</span>':''}</h2><p>Level ${fmt(p.level)}${p.title?' - '+esc(p.title):''}</p>`+
+      (p.role?`<span class="lb-badge">${esc(ROLES[p.role]||p.role)}</span>`:'')+(p.premium?'<span class="lb-badge">Premium</span>':'')+`</div>`+
+      `<div class="lb-tiles">${tile('xp')}${tile('coins')}${tile('cards')}${tile('pokemon')}</div>`+
+      `<div class="lb-info"><span>${ic('swords')} Wins</span><b>${fmt(p.wins)}</b></div>`+
+      `<div class="lb-info"><span>${ic('coins')} Wallet / Bank</span><b>${fmt(p.wallet)} / ${fmt(p.bank)}</b></div>`;
+  }catch(e){
+    $('pbody').innerHTML='<div class="lb-empty" style="margin-top:28px"><h3>Could not load this profile</h3><p>Close this window and try again.</p></div>';
+  }
+}
+function closeProfile(){
+  $('modal').classList.remove('open');document.body.style.overflow='';
+  if(lastFocus&&lastFocus.focus)lastFocus.focus();
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('.lb-tab');
+  if(t){cur=t.getAttribute('data-k');main.classList.remove('noanim');tabs();render();return;}
+  const row=e.target.closest('[data-id]');
+  if(row){openProfile(row.getAttribute('data-id'));return;}
+  if(e.target.id==='modal'||e.target.closest('#mx'))closeProfile();
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&$('modal').classList.contains('open'))closeProfile();
+  const t=e.target;
+  if((e.key==='Enter'||e.key===' ')&&t.getAttribute&&t.getAttribute('data-id')){e.preventDefault();openProfile(t.getAttribute('data-id'));}
+});
+$('q').addEventListener('input',()=>{main.classList.add('noanim');render();});
+tabs();load();
+})();
+</script>
+</body></html>

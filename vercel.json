@@ -1,4 +1,11 @@
 {
+  "redirects": [
+    {
+      "source": "/leaderboard.html",
+      "destination": "/leaderboard",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/:path*",

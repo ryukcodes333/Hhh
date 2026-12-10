@@ -9,6 +9,7 @@ const path = require('node:path');
 const { isIP } = require('node:net');
 const db = require('./db');
 const { mountProfile, profileExtras } = require('./profileRoutes');
+const { mountLeaderboard } = require('./leaderboardRoutes');
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -387,10 +388,12 @@ app.get('/api/creators/top', async (_req, res) => {
 
 // Profile: cover / avatar / frame uploads and the user's own saved images (see profileRoutes.js)
 mountProfile(app, { db, requireSession });
+mountLeaderboard(app, { db, requireSession, sign });
 
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
 app.get('/dashboard', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'dashboard.html')));
 app.get('/guilds', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'guilds.html')));
+app.get('/leaderboard', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'leaderboard.html')));
 app.get('/poke-battle', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'poke-battle.html')));
 app.get('/eggbound', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'eggbound.html')));
 app.get('/signup', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));

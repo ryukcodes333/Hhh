@@ -21,6 +21,10 @@
       "destination": "/guilds.html"
     },
     {
+      "source": "/leaderboard",
+      "destination": "/leaderboard.html"
+    },
+    {
       "source": "/mafia",
       "destination": "/mafia.html"
     },

@@ -109,11 +109,15 @@
 
   async function load() {
     try {
-      const r = await fetch('/bapi/raid', {credentials: 'same-origin'});
-      const j = await r.json();
-      if (!r.ok) throw new Error(j.error || 'Request failed');
+      let r;
+      try { r = await fetch('/bapi/raid', {credentials: 'same-origin'}); }
+      catch (e) { throw new Error('Cannot reach the server. Check your connection.'); }
+      const raw = await r.text(); let j = null;
+      try { j = JSON.parse(raw); } catch (e) {}
+      if (!j) throw new Error('The raid server sent a bad reply (HTTP ' + r.status + '). It may be waking up or not updated yet. Open /bapi/ping to check.');
+      if (!r.ok) throw new Error(j.error || 'Request failed (HTTP ' + r.status + ').');
       d = j; error = '';
-    } catch (e) { error = 'Cannot reach the raid server. Check your connection.'; }
+    } catch (e) { error = e.message; }
     draw();
   }
   load(); setInterval(load, 5000); setInterval(draw, 1000);

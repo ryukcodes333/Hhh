@@ -9,11 +9,11 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://hhh-xu8h.onrender.com/api/:path*"
+      "destination": "https://hhh-975p.onrender.com/api/:path*"
     },
     {
       "source": "/health",
-      "destination": "https://hhh-xu8h.onrender.com/health"
+      "destination": "https://hhh-975p.onrender.com/health"
     },
     {
       "source": "/dashboard",

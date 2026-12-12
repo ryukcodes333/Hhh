@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Raid Battle · Eden</title>
+<meta name="description" content="Jump into the raid and hit the boss with your team. Every point of damage counts for the whole community.">
+<meta property="og:url" content="https://edencommunity.vercel.app/pokemon-raid">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Eden">
+<meta property="og:title" content="Raid Battle · Eden">
+<meta property="og:description" content="Jump into the raid and hit the boss with your team. Every point of damage counts for the whole community.">
+<meta property="og:image" content="https://edencommunity.vercel.app/assets/raid-og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Trainers and their Pokémon facing a giant legendary raid boss at sunset">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Raid Battle · Eden">
+<meta name="twitter:description" content="Jump into the raid and hit the boss with your team. Every point of damage counts for the whole community.">
+<meta name="twitter:image" content="https://edencommunity.vercel.app/assets/raid-og.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#090415;min-height:100%;overflow-x:hidden;touch-action:manipulation}
+  body{font-family:'Poppins',system-ui,sans-serif;color:#fff;-webkit-tap-highlight-color:transparent}
+  .lil{font-family:'Lilita One','Arial Black',Impact,sans-serif;letter-spacing:.5px;
+       text-shadow:-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,2px 2px 0 #000,0 3px 0 #000}
+  #app{max-width:760px;margin:0 auto;padding:10px 10px 40px}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;font-weight:600}
+  .top a{color:#c9b6ff;text-decoration:none;border:1px solid #3a2a66;border-radius:999px;padding:5px 12px}
+  #timer{background:#000;border:2px solid #3a3a3a;border-radius:999px;padding:4px 14px}
+
+  /* arena */
+  .arena{position:relative;height:340px;border-radius:18px;overflow:hidden;border:2px solid #3a2a66;
+         background:radial-gradient(circle at 72% 45%,#6b2fc4 0%,#4a1d96 35%,#2a0f5c 70%,#150733 100%)}
+  .vortex{position:absolute;left:78%;top:40%;width:900px;height:900px;margin:-450px 0 0 -450px;border-radius:50%;
+          background:repeating-conic-gradient(from 0deg,rgba(10,0,30,.6) 0 14deg,rgba(150,90,255,.12) 14deg 28deg);
+          -webkit-mask:radial-gradient(circle,transparent 8%,#000 30%,#000 55%,transparent 70%);
+          mask:radial-gradient(circle,transparent 8%,#000 30%,#000 55%,transparent 70%);
+          filter:blur(4px);animation:spin 40s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .floor{position:absolute;left:-40%;right:-40%;bottom:-120px;height:260px;transform:rotateX(62deg);transform-origin:50% 0;
+         background:repeating-linear-gradient(90deg,rgba(215,165,255,.35) 0 3px,transparent 3px 70px),
+                    repeating-linear-gradient(0deg,rgba(215,165,255,.35) 0 3px,transparent 3px 46px)}
+  .fighter{position:absolute;text-align:center;transition:opacity .6s,filter .6s}
+  .fighter img{display:block;image-rendering:pixelated}
+  .fighter.faint{opacity:.15;filter:grayscale(1)}
+  #boss{right:4%;bottom:70px;width:46%}
+  #boss img{width:100%;max-height:220px;object-fit:contain;animation:flame 1.6s ease-in-out infinite}
+  @keyframes flame{0%,100%{filter:drop-shadow(0 0 14px rgba(255,70,20,.85)) drop-shadow(0 0 34px rgba(255,140,0,.5))}
+                   50%{filter:drop-shadow(0 0 24px rgba(255,90,20,1)) drop-shadow(0 0 50px rgba(255,160,0,.8))}}
+  #me{left:6%;bottom:36px;width:36%}
+  #me img{margin:0 auto;max-height:150px;max-width:100%;object-fit:contain;transform:scaleX(-1);animation:bob 1.7s ease-in-out infinite}
+  @keyframes bob{0%,100%{translate:0 0}50%{translate:0 -7px}}
+  .fighter.hit img{animation:shake .35s linear}
+  @keyframes shake{0%,100%{translate:0 0}20%{translate:-9px 0}40%{translate:9px 0}60%{translate:-6px 0}80%{translate:6px 0}}
+  .pbar{height:10px;border:2px solid #000;border-radius:8px;background:#1a1a1a;overflow:hidden;margin:6px auto 0;width:110px}
+  .pbar i{display:block;height:100%;background:#5fe04a;transition:width .5s}
+  .pname{font-size:15px;margin-top:4px}
+  .dmg{position:absolute;left:50%;top:10%;font-size:34px;color:#ffe45e;opacity:0;pointer-events:none;z-index:5}
+  .dmg.show{animation:dmg 1s ease-out}
+  .dmg.red{color:#ff6a6a}
+  @keyframes dmg{0%{opacity:0;transform:translateY(20px) scale(.6)}15%{opacity:1;transform:translateY(0) scale(1.2)}100%{opacity:0;transform:translateY(-50px)}}
+  #bossInfo{position:absolute;left:12px;top:10px;width:min(60%,330px);z-index:3}
+  #bname{font-size:24px;line-height:1.1}
+  #bname span{font-size:17px;color:#ffd84a;margin-left:6px}
+  .hpbar{position:relative;height:26px;border:3px solid #000;border-radius:16px;background:#1a1a1a;overflow:hidden;margin-top:6px}
+  #hpfill{height:100%;width:100%;border-radius:12px;transition:width .7s ease-out,background .4s;background:linear-gradient(#7dff6a,#2fc424 55%,#1e9a16)}
+  #hptext{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px}
+  #toast{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(0,0,0,.8);border-radius:999px;padding:6px 16px;
+         font-size:13px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;z-index:6}
+  #toast.show{opacity:1}
+
+  /* controls */
+  .grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
+  @media(min-width:640px){.grid{grid-template-columns:1.3fr 1fr}}
+  .panel{background:#1a1230;border:1px solid #3a2a66;border-radius:16px;padding:12px}
+  .ph{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:10px}
+  .ph h2{font-size:16px;font-weight:700}
+  .ph span{color:#9aa3b2;font-weight:500}
+  .moves{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .move{font:inherit;text-align:left;color:#fff;background:#241a40;border:2px solid #3a2a66;border-radius:12px;padding:10px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+  .move:disabled{opacity:.45;cursor:not-allowed}
+  .move:not(:disabled):active{transform:scale(.97)}
+  .move strong{font-size:14px}
+  .move small{font-size:11px;color:#9aa3b2;font-weight:600;display:flex;justify-content:space-between}
+  .row{display:flex;gap:8px;margin-top:10px}
+  .btn{flex:1;font:inherit;font-size:14px;font-weight:700;color:#fff;background:#241a40;border:2px solid #3a2a66;border-radius:12px;padding:10px;cursor:pointer;text-align:center;text-decoration:none}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .btn.primary{background:linear-gradient(#ff8a4a,#e8321c);border-color:#7a1409}
+  .log{height:170px;overflow-y:auto;font-size:12px;line-height:1.5;color:#c9c2dd}
+  .log p{padding:3px 0;border-bottom:1px solid #2a2048;white-space:pre-line}
+  .stat{display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px}
+  .stat b{font-variant-numeric:tabular-nums}
+
+  /* modals */
+  .modal{position:fixed;inset:0;background:rgba(5,2,15,.8);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+  .modal.open{display:flex}
+  .mc{background:#1a1230;border:2px solid #3a2a66;border-radius:20px;padding:22px;max-width:420px;width:100%;text-align:center}
+  .mc h2{font-size:30px;margin-bottom:8px}
+  .mc p{font-size:14px;color:#c9c2dd;margin-bottom:14px;white-space:pre-line;max-height:40vh;overflow-y:auto}
+  .team{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+  .tm{font:inherit;color:#fff;background:#241a40;border:2px solid #3a2a66;border-radius:12px;padding:8px;cursor:pointer}
+  .tm img{height:56px;image-rendering:pixelated;display:block;margin:0 auto}
+  .tm span{display:block;font-size:13px;font-weight:600}
+  .tm small{font-size:11px;color:#9aa3b2}
+  .tm:disabled{opacity:.35;cursor:not-allowed}
+  #loading{padding:40px;text-align:center;color:#9aa3b2;font-size:14px;line-height:1.7}
+  #loading a{color:#3ee0d8}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="top"><a href="/raid-home">&larr; Raid Home</a><span id="timer">--</span></div>
+  <div id="loading">Starting your raid fight&hellip;</div>
+
+  <div id="game" hidden>
+    <div class="arena">
+      <div class="vortex"></div><div class="floor"></div>
+      <div id="bossInfo" class="lil">
+        <div id="bname"></div>
+        <div class="hpbar"><div id="hpfill"></div><div id="hptext"></div></div>
+      </div>
+      <div class="fighter" id="boss"><span class="dmg lil" id="bossDmg"></span><img id="bossImg" alt=""></div>
+      <div class="fighter" id="me">
+        <span class="dmg lil red" id="meDmg"></span>
+        <img id="meImg" alt="">
+        <div class="pbar"><i id="meBar"></i></div>
+        <div class="pname lil" id="meName"></div>
+      </div>
+      <div id="toast"></div>
+    </div>
+
+    <div class="grid">
+      <div class="panel">
+        <div class="ph"><h2>Choose your move</h2><span id="hint"></span></div>
+        <div class="moves" id="moves"></div>
+        <div class="row"><button class="btn" id="switchBtn">Switch</button><button class="btn" id="leaveBtn">Leave</button></div>
+      </div>
+      <div class="panel">
+        <div class="ph"><h2>Battle</h2><span id="turn"></span></div>
+        <div class="stat"><span>Your damage</span><b id="dealt">0</b></div>
+        <div class="stat"><span>Pok&eacute;mon left</span><b id="left">-</b></div>
+        <div class="log" id="log" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="switchModal"><div class="mc">
+  <h2 class="lil" style="font-size:26px">Choose your Pok&eacute;mon</h2>
+  <p id="switchHint">Switching uses your turn.</p>
+  <div class="team" id="team"></div>
+  <button class="btn" id="cancelSwitch">Cancel</button>
+</div></div>
+
+<div class="modal" id="endModal"><div class="mc">
+  <h2 class="lil" id="endTitle">Raid over</h2>
+  <p id="endText"></p>
+  <div class="row"><a class="btn" href="/raid-home">Raid Home</a><button class="btn primary" id="again">Fight again</button></div>
+</div></div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const fmt = n => Number(n).toLocaleString('en-US');
+  let st = null, busy = false, lastSeq = 0, first = true, prev = {}, ended = false, tick = null;
+
+  async function call(path, method, body) {
+    let r;
+    try { r = await fetch('/bapi/raid' + path, {method: method || 'GET', credentials: 'same-origin', headers: {'Content-Type': 'application/json'}, body: body ? JSON.stringify(body) : undefined}); }
+    catch (e) { const x = new Error('Cannot reach the raid server. Check your connection.'); x.status = 0; throw x; }
+    let d = null; try { d = await r.json(); } catch (e) {}
+    if (!d) { const x = new Error('The raid server did not answer properly (HTTP ' + r.status + ').'); x.status = r.status; throw x; }
+    if (!r.ok) { const x = new Error(d.error || 'Request failed'); x.status = r.status; throw x; }
+    return d;
+  }
+  function toast(t) { const el = $('toast'); el.textContent = t; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2600); }
+  function fx(id, dmgId, n) {
+    const f = $(id), d = $(dmgId);
+    f.classList.remove('hit'); void f.offsetWidth; f.classList.add('hit'); setTimeout(() => f.classList.remove('hit'), 400);
+    d.textContent = '-' + fmt(n); d.classList.remove('show'); void d.offsetWidth; d.classList.add('show');
+  }
+  function fatal(msg, login) {
+    $('game').hidden = true; $('loading').hidden = false;
+    $('loading').innerHTML = esc(msg) + '<br>' + (login ? '<a href="/login">Log in</a> &middot; ' : '') + '<a href="/raid-home">Back to Raid Home</a>';
+  }
+
+  function render(d) {
+    st = d;
+    $('loading').hidden = true; $('game').hidden = false;
+    const b = d.boss, m = d.you.mon;
+    $('bname').innerHTML = esc(b.name) + '<span>Lv. ' + b.lv + '</span>';
+    const pct = Math.max(0, b.hp / b.maxhp * 100), f = $('hpfill');
+    f.style.width = pct + '%';
+    f.style.background = pct > 50 ? 'linear-gradient(#7dff6a,#2fc424 55%,#1e9a16)' : pct > 20 ? 'linear-gradient(#ffe66a,#f0b400 55%,#b98500)' : 'linear-gradient(#ff8a8a,#e02b2b 55%,#a01212)';
+    $('hptext').textContent = fmt(b.hp) + ' / ' + fmt(b.maxhp);
+    if (b.art && $('bossImg').getAttribute('src') !== b.art) $('bossImg').src = b.art;
+    $('boss').classList.toggle('faint', !!b.fainted);
+    if (m.art && $('meImg').getAttribute('src') !== m.art) $('meImg').src = m.art;
+    $('meName').textContent = m.name + ' Lv ' + m.lv;
+    const mp = Math.max(0, m.hp / Math.max(1, m.maxhp) * 100), mb = $('meBar');
+    mb.style.width = mp + '%'; mb.style.background = mp > 50 ? '#5fe04a' : mp > 25 ? '#f0b400' : '#e02b2b';
+    $('me').classList.toggle('faint', !!m.fainted);
+
+    // hit effects from HP changes between polls
+    if (!first) {
+      if (prev.boss != null && b.hp < prev.boss) fx('boss', 'bossDmg', prev.boss - b.hp);
+      if (prev.me && prev.me.n === m.name && m.hp < prev.me.hp) fx('me', 'meDmg', prev.me.hp - m.hp);
+    }
+    prev = {boss: b.hp, me: {n: m.name, hp: m.hp}}; first = false;
+
+    $('dealt').textContent = fmt(d.dealt);
+    $('left').textContent = d.you.left + ' / ' + d.you.total;
+    $('turn').textContent = 'Turn ' + (d.turn + 1);
+    $('hint').textContent = d.over ? 'Fight finished' : d.mustSwitch ? 'Choose your next Pok\u00E9mon' : 'Your turn \u00B7 select a move';
+
+    const mv = $('moves'); mv.innerHTML = '';
+    d.moves.forEach(x => {
+      const e = document.createElement('button'); e.className = 'move'; e.disabled = busy || d.over;
+      e.innerHTML = '<strong>' + esc(x.name) + '</strong><small><span>' + esc(String(x.type).toUpperCase()) + '</span><span>' + (x.power || '\u2014') + '</span></small>';
+      e.onclick = () => act({t: 'move', i: x.i}); mv.appendChild(e);
+    });
+    $('switchBtn').disabled = d.over;
+    $('leaveBtn').disabled = d.over;
+
+    const log = $('log');
+    for (const h of d.hist) if (h.n > lastSeq) { const p = document.createElement('p'); p.textContent = h.t; log.appendChild(p); lastSeq = h.n; }
+    while (log.children.length > 60) log.firstElementChild.remove();
+    log.scrollTop = log.scrollHeight;
+
+    if (d.mustSwitch) openSwitch(true);
+    if (d.over && !ended) {
+      ended = true;
+      $('endTitle').textContent = d.won ? 'Boss defeated!' : d.result && /left|expired|ended/i.test(d.result) ? 'Raid over' : 'Defeated';
+      $('endText').textContent = 'You dealt ' + fmt(d.dealt) + ' damage.\n' + (d.result || '');
+      setTimeout(() => $('endModal').classList.add('open'), 900);
+    }
+  }
+
+  function openSwitch(forced) {
+    if (!st) return;
+    const box = $('team'); box.innerHTML = '';
+    st.you.team.forEach((p, i) => {
+      const b = document.createElement('button'); b.className = 'tm';
+      b.disabled = p.fainted || i === st.you.active;
+      b.innerHTML = '<img src="' + esc(p.art || '') + '" alt=""><span>' + esc(p.name) + '</span><small>' + (p.fainted ? 'Fainted' : p.hp + '/' + p.maxhp + ' HP') + '</small>';
+      b.onclick = () => { $('switchModal').classList.remove('open'); act({t: 'switch', i}); };
+      box.appendChild(b);
+    });
+    $('switchHint').textContent = forced ? 'Your Pok\u00E9mon fainted. Pick the next one.' : 'Switching uses your turn.';
+    $('cancelSwitch').hidden = !!forced;
+    $('switchModal').classList.add('open');
+  }
+
+  async function act(a) {
+    if (busy) return; busy = true;
+    document.querySelectorAll('.move').forEach(x => x.disabled = true);
+    try { render(await call('/act', 'POST', a)); }
+    catch (e) { toast(e.message); if (st) render(st); }
+    finally { busy = false; if (st) render(st); }
+  }
+
+  async function begin() {
+    try { first = true; ended = false; lastSeq = 0; $('log').innerHTML = ''; render(await call('/start', 'POST', {})); }
+    catch (e) { fatal(e.message, e.status === 401); return; }
+    clearInterval(tick);
+    tick = setInterval(() => {                       // countdown + gentle refresh (shared boss HP changes as others fight)
+      if (st && st.boss) { const s = Math.max(0, Math.floor((st.boss.ends - Date.now()) / 1000)); $('timer').textContent = '\u23F1 ' + Math.floor(s / 3600) + 'h ' + Math.floor(s % 3600 / 60) + 'm'; }
+    }, 1000);
+  }
+  async function refresh() {
+    if (busy || ended || !st) return;
+    try { render(await call('/fight')); } catch (e) { /* keep last state */ }
+  }
+  setInterval(refresh, 4000);
+
+  $('switchBtn').onclick = () => openSwitch(false);
+  $('cancelSwitch').onclick = () => $('switchModal').classList.remove('open');
+  $('leaveBtn').onclick = () => { if (confirm('Leave this fight? Damage you already dealt still counts.')) act({t: 'forfeit'}); };
+  $('again').onclick = () => { $('endModal').classList.remove('open'); begin(); };
+  begin();
+})();
+</script>
+</body>
+</html>

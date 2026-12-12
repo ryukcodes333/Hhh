@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Raid Home · Eden</title>
+<meta name="description" content="Team up with every trainer to take down the raid boss. Shared HP, live damage rankings and big rewards.">
+<meta property="og:url" content="https://edencommunity.vercel.app/raid-home">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Eden">
+<meta property="og:title" content="Raid Home · Eden">
+<meta property="og:description" content="Team up with every trainer to take down the raid boss. Shared HP, live damage rankings and big rewards.">
+<meta property="og:image" content="https://edencommunity.vercel.app/assets/raid-og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Trainers and their Pokémon facing a giant legendary raid boss at sunset">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Raid Home · Eden">
+<meta name="twitter:description" content="Team up with every trainer to take down the raid boss. Shared HP, live damage rankings and big rewards.">
+<meta name="twitter:image" content="https://edencommunity.vercel.app/assets/raid-og.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0f1115;color:#e8eaf0;font-family:'Poppins',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+  #app{max-width:720px;margin:0 auto;padding:18px 14px 50px}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:10px}
+  h1{font-size:26px;font-weight:700}
+  .sub{font-size:13px;color:#6b7280;font-weight:500}
+  .back{font-size:13px;font-weight:600;color:#9aa3b2;text-decoration:none;border:1px solid #262a33;border-radius:999px;padding:6px 14px}
+  h2{font-size:18px;font-weight:700;margin:26px 0 12px}
+  .card{background:#1a1d24;border:1px solid #262a33;border-radius:16px}
+  .boss{padding:18px;display:flex;gap:16px;align-items:center}
+  .boss img{width:140px;height:140px;object-fit:contain;image-rendering:pixelated;flex:none;
+            filter:drop-shadow(0 0 16px rgba(255,120,40,.55))}
+  .info{flex:1;min-width:0}
+  .info b{font-size:22px}
+  .lv{font-size:13px;color:#ffd84a;font-weight:600;margin-left:8px}
+  .types{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+  .types span{font-size:11px;font-weight:600;text-transform:uppercase;background:#262a33;border-radius:999px;padding:2px 9px;color:#c4cad6}
+  .meta{font-size:13px;color:#9aa3b2;margin-top:10px;display:flex;gap:14px;flex-wrap:wrap}
+  .bar{height:12px;border-radius:7px;background:#2a2e38;margin-top:10px;overflow:hidden}
+  .bar i{display:block;height:100%;background:#5fe04a;transition:width .6s}
+  .hp{font-size:12px;color:#9aa3b2;margin-top:5px;font-variant-numeric:tabular-nums}
+  .go{display:block;width:100%;margin-top:14px;font:inherit;font-size:18px;font-weight:700;color:#fff;text-align:center;text-decoration:none;
+      border:0;border-radius:14px;padding:14px;cursor:pointer;background:linear-gradient(#ff8a4a,#e8321c);box-shadow:0 4px 0 #7a1409}
+  .go:active{transform:translateY(3px);box-shadow:0 1px 0 #7a1409}
+  .go.alt{background:#262a33;box-shadow:0 4px 0 #14161c;color:#e8eaf0}
+  .note{font-size:12px;color:#6b7280;text-align:center;margin-top:10px}
+  .mine{font-size:13px;color:#3ee0d8;font-weight:600;margin-top:6px}
+  .top{padding:6px 16px}
+  .top div{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #262a33;font-size:14px}
+  .top div:last-child{border:0}
+  .top span:first-child{color:#9aa3b2}
+  .top b{font-variant-numeric:tabular-nums}
+  .empty{padding:26px;text-align:center;color:#6b7280;font-size:14px;line-height:1.6}
+  .empty code{background:#262a33;border-radius:6px;padding:2px 8px;color:#e8eaf0}
+  @media(max-width:480px){.boss{flex-direction:column;text-align:center}.types,.meta{justify-content:center}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div><h1>Raid Home</h1><div class="sub">One boss. Every trainer. Shared HP.</div></div>
+    <a class="back" href="/poke-battle">Arena</a>
+  </header>
+  <div id="view"><div class="card empty">Loading the raid…</div></div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const fmt = n => Number(n).toLocaleString('en-US');
+  const left = ms => {
+    const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
+    return h ? h + 'h ' + m + 'm' : m + ':' + String(s % 60).padStart(2, '0');
+  };
+  let d = null, error = '';
+
+  function draw() {
+    const v = $('view');
+    if (error && !d) { v.innerHTML = '<div class="card empty">' + esc(error) + '</div>'; return; }
+    if (!d) return;
+    if (!d.active || d.ends <= Date.now()) {
+      v.innerHTML = '<div class="card empty">There is no active raid boss right now.<br>Spawn one in the WhatsApp group with <code>.raid</code></div>';
+      return;
+    }
+    const pct = Math.max(0, d.hp / d.maxhp * 100);
+    const me = d.me;
+    let btn;
+    if (!me) btn = '<a class="go" href="/login">Log in to fight</a>';
+    else if (!me.started) btn = '<div class="note">Pick your starter first in WhatsApp: <b>.choose partner</b></div>';
+    else btn = '<a class="go" href="/pokemon-raid">' + (me.fighting ? 'Resume fight' : 'Fight!') + '</a>';
+    v.innerHTML =
+      '<div class="card boss">' + (d.art ? '<img src="' + esc(d.art) + '" alt="">' : '') +
+        '<div class="info"><b>' + esc(d.name) + '</b><span class="lv">Lv. ' + d.lv + '</span>' +
+        '<div class="types">' + d.types.map(t => '<span>' + esc(cap(t)) + '</span>').join('') + '</div>' +
+        '<div class="meta"><span>\u23F1 ' + left(d.ends - Date.now()) + ' left</span><span>' + d.fighters + ' trainer' + (d.fighters === 1 ? '' : 's') + ' fought</span></div>' +
+        '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="hp">' + fmt(d.hp) + ' / ' + fmt(d.maxhp) + ' HP</div>' +
+        (me && me.dmg ? '<div class="mine">Your damage: ' + fmt(me.dmg) + '</div>' : '') +
+        '</div></div>' + btn +
+      '<h2>Top damage</h2>' +
+      (d.top.length
+        ? '<div class="card top">' + d.top.map((r, i) => '<div><span>' + (i + 1) + '. ' + esc(r.name) + '</span><b>' + fmt(r.dmg) + '</b></div>').join('') + '</div>'
+        : '<div class="card empty">Nobody has attacked yet. Be the first!</div>');
+  }
+
+  async function load() {
+    try {
+      const r = await fetch('/bapi/raid', {credentials: 'same-origin'});
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || 'Request failed');
+      d = j; error = '';
+    } catch (e) { error = 'Cannot reach the raid server. Check your connection.'; }
+    draw();
+  }
+  load(); setInterval(load, 5000); setInterval(draw, 1000);
+})();
+</script>
+</body>
+</html>

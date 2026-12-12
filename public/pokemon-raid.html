@@ -46,11 +46,12 @@
   .fighter img{display:block;image-rendering:pixelated}
   .fighter.faint{opacity:.15;filter:grayscale(1)}
   #boss{right:4%;bottom:70px;width:46%}
-  #boss img{width:100%;max-height:220px;object-fit:contain;animation:flame 1.6s ease-in-out infinite}
+  #boss img{width:100%;height:220px;object-fit:contain;object-position:bottom;animation:flame 1.6s ease-in-out infinite}
   @keyframes flame{0%,100%{filter:drop-shadow(0 0 14px rgba(255,70,20,.85)) drop-shadow(0 0 34px rgba(255,140,0,.5))}
                    50%{filter:drop-shadow(0 0 24px rgba(255,90,20,1)) drop-shadow(0 0 50px rgba(255,160,0,.8))}}
   #me{left:6%;bottom:36px;width:36%}
-  #me img{margin:0 auto;max-height:150px;max-width:100%;object-fit:contain;transform:scaleX(-1);animation:bob 1.7s ease-in-out infinite}
+  #me img{margin:0 auto;height:140px;width:100%;object-fit:contain;object-position:bottom;animation:bob 1.7s ease-in-out infinite}
+  #me img.flip{transform:scaleX(-1)}
   @keyframes bob{0%,100%{translate:0 0}50%{translate:0 -7px}}
   .fighter.hit img{animation:shake .35s linear}
   @keyframes shake{0%,100%{translate:0 0}20%{translate:-9px 0}40%{translate:9px 0}60%{translate:-6px 0}80%{translate:6px 0}}
@@ -167,6 +168,22 @@
   const fmt = n => Number(n).toLocaleString('en-US');
   let st = null, busy = false, lastSeq = 0, first = true, prev = {}, ended = false, tick = null;
 
+  const SHOW = 'https://play.pokemonshowdown.com/sprites/';
+  const gif = (sid, sh, back) => SHOW + (back ? 'ani-back' : 'ani') + (sh ? '-shiny' : '') + '/' + sid + '.gif';
+  // animated sprite first, then the front gif, then the still picture
+  function sprite(img, sid, sh, back, art) {
+    const k = [sid, sh, back, art].join('|');
+    if (img.dataset.k === k) return; img.dataset.k = k;
+    let step = 0; img.classList.remove('flip');
+    img.onerror = () => {
+      step++;
+      if (step === 1 && back && sid) { img.classList.add('flip'); img.src = gif(sid, sh, false); }
+      else if (art && step <= 2) { if (back) img.classList.add('flip'); img.src = art; }
+      else img.onerror = null;
+    };
+    img.src = sid ? gif(sid, sh, back) : (art || '');
+  }
+
   async function call(path, method, body) {
     let r;
     try { r = await fetch('/bapi/raid' + path, {method: method || 'GET', credentials: 'same-origin', headers: {'Content-Type': 'application/json'}, body: body ? JSON.stringify(body) : undefined}); }
@@ -196,9 +213,9 @@
     f.style.width = pct + '%';
     f.style.background = pct > 50 ? 'linear-gradient(#7dff6a,#2fc424 55%,#1e9a16)' : pct > 20 ? 'linear-gradient(#ffe66a,#f0b400 55%,#b98500)' : 'linear-gradient(#ff8a8a,#e02b2b 55%,#a01212)';
     $('hptext').textContent = fmt(b.hp) + ' / ' + fmt(b.maxhp);
-    if (b.art && $('bossImg').getAttribute('src') !== b.art) $('bossImg').src = b.art;
+    sprite($('bossImg'), b.sid, b.sh, false, b.art);
     $('boss').classList.toggle('faint', !!b.fainted);
-    if (m.art && $('meImg').getAttribute('src') !== m.art) $('meImg').src = m.art;
+    sprite($('meImg'), m.sid, m.sh, true, m.art);
     $('meName').textContent = m.name + ' Lv ' + m.lv;
     const mp = Math.max(0, m.hp / Math.max(1, m.maxhp) * 100), mb = $('meBar');
     mb.style.width = mp + '%'; mb.style.background = mp > 50 ? '#5fe04a' : mp > 25 ? '#f0b400' : '#e02b2b';
@@ -245,7 +262,7 @@
     st.you.team.forEach((p, i) => {
       const b = document.createElement('button'); b.className = 'tm';
       b.disabled = p.fainted || i === st.you.active;
-      b.innerHTML = '<img src="' + esc(p.art || '') + '" alt=""><span>' + esc(p.name) + '</span><small>' + (p.fainted ? 'Fainted' : p.hp + '/' + p.maxhp + ' HP') + '</small>';
+      b.innerHTML = '<img src="' + esc(p.sid ? gif(p.sid, p.sh, false) : (p.art || '')) + '" onerror="this.onerror=null;this.src=\'' + esc(p.art || '') + '\'" alt=""><span>' + esc(p.name) + '</span><small>' + (p.fainted ? 'Fainted' : p.hp + '/' + p.maxhp + ' HP') + '</small>';
       b.onclick = () => { $('switchModal').classList.remove('open'); act({t: 'switch', i}); };
       box.appendChild(b);
     });

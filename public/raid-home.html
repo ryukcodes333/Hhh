@@ -77,6 +77,22 @@
     return h ? h + 'h ' + m + 'm' : m + ':' + String(s % 60).padStart(2, '0');
   };
   let d = null, error = '';
+  const SHOW = 'https://play.pokemonshowdown.com/sprites/';
+  const gif = (sid, sh, back) => SHOW + (back ? 'ani-back' : 'ani') + (sh ? '-shiny' : '') + '/' + sid + '.gif';
+  // animated sprite first, then the front gif, then the still picture
+  function sprite(img, sid, sh, back, art) {
+    const k = [sid, sh, back, art].join('|');
+    if (img.dataset.k === k) return; img.dataset.k = k;
+    let step = 0; img.classList.remove('flip');
+    img.onerror = () => {
+      step++;
+      if (step === 1 && back && sid) { img.classList.add('flip'); img.src = gif(sid, sh, false); }
+      else if (art && step <= 2) { if (back) img.classList.add('flip'); img.src = art; }
+      else img.onerror = null;
+    };
+    img.src = sid ? gif(sid, sh, back) : (art || '');
+  }
+
 
   function draw() {
     const v = $('view');
@@ -92,8 +108,9 @@
     if (!me) btn = '<a class="go" href="/login">Log in to fight</a>';
     else if (!me.started) btn = '<div class="note">Pick your starter first in WhatsApp: <b>.choose partner</b></div>';
     else btn = '<a class="go" href="/pokemon-raid">' + (me.fighting ? 'Resume fight' : 'Fight!') + '</a>';
+    const old = $('bimg');   // keep the same <img> across redraws so the GIF keeps animating
     v.innerHTML =
-      '<div class="card boss">' + (d.art ? '<img src="' + esc(d.art) + '" alt="">' : '') +
+      '<div class="card boss">' + '<img id="bimg" alt="">' +
         '<div class="info"><b>' + esc(d.name) + '</b><span class="lv">Lv. ' + d.lv + '</span>' +
         '<div class="types">' + d.types.map(t => '<span>' + esc(cap(t)) + '</span>').join('') + '</div>' +
         '<div class="meta"><span>\u23F1 ' + left(d.ends - Date.now()) + ' left</span><span>' + d.fighters + ' trainer' + (d.fighters === 1 ? '' : 's') + ' fought</span></div>' +
@@ -105,6 +122,9 @@
       (d.top.length
         ? '<div class="card top">' + d.top.map((r, i) => '<div><span>' + (i + 1) + '. ' + esc(r.name) + '</span><b>' + fmt(r.dmg) + '</b></div>').join('') + '</div>'
         : '<div class="card empty">Nobody has attacked yet. Be the first!</div>');
+    const nu = $('bimg');
+    if (old && old.dataset.k === [d.sid, d.sh, false, d.art].join('|')) nu.replaceWith(old);
+    else sprite(nu, d.sid, d.sh, false, d.art);
   }
 
   async function load() {

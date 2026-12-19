@@ -21,7 +21,7 @@
     },
     {
       "source": "/bapi/:path*",
-      "destination": "https://nenb-jute.onrender.com/bapi/:path*"
+      "destination": "https://the-black-knights-olb8.onrender.com/bapi/:path*"
     },
     {
       "source": "/guilds",
